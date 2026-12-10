@@ -26,6 +26,8 @@ application {
 }
 
 tasks.named<JavaExec>("run") {
+    // I percorsi passati con --args si leggono dalla cartella del progetto, non da quella del modulo.
+    workingDir = rootDir
     // Lanciato da Gradle su Windows, senza queste opzioni l'output perde le lettere accentate.
     jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
