@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 10 dicembre 2026
-**Fase attuale:** analisi. Nessuna riga di codice. Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
+**Fase attuale:** fase 0, scheletro del progetto per Android Studio. Il motore non è ancora iniziato. Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -22,6 +22,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Analisi della copia del gioco del maintainer: versione, file necessari, impronte SHA-256 | [Versione del gioco](07-versione-del-gioco.md) |
 | 2026-12-10 | La copia del maintainer parte in `metal-mutant-web`: compatibile con il motore di riferimento | [Versione del gioco](07-versione-del-gioco.md#4-da-verificare) |
 | 2026-12-10 | Architettura: moduli, ultime versioni verificate, metodo di porting e di verifica, piano a fasi | [Architettura](08-architettura.md) |
+| 2026-12-10 | Scheletro per Android Studio: Gradle KTS, version catalog, wrapper, moduli `core-vm`, `shared-ui`, `app-desktop`, `app-android`, `tools` con una schermata di prova | [Architettura](08-architettura.md#2-moduli) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -30,9 +31,10 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Conferma delle scelte aperte qui sotto.
-2. Lista di classi e risorse della fase 0 (scheletro, lettura della cartella, SHA-256), vedi [Architettura](08-architettura.md#6-piano-a-fasi).
-3. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
+1. Prima build in Android Studio sul PC del maintainer (app per PC e APK di debug).
+2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
+3. Lista di classi e risorse della fase 0 (scheletro, lettura della cartella, SHA-256), vedi [Architettura](08-architettura.md#6-piano-a-fasi).
+4. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
 
 ## Decisioni aperte
 

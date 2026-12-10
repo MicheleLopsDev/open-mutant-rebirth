@@ -4,7 +4,7 @@ Reimplementazione open source in Kotlin del motore di **Metal Mutant** (Silmaril
 
 *An open source Kotlin reimplementation of the Metal Mutant (Silmarils, 1991) engine, to play your own copy of the original game on Android and PC. No game files included.*
 
-> **Stato del progetto:** fase di analisi. Il codice non è ancora iniziato.
+> **Stato del progetto:** fase 0, scheletro del progetto. Il motore non è ancora iniziato.
 > A che punto siamo: [Stato del progetto](docs/00-stato.md). La documentazione completa è nella cartella [`docs/`](docs/README.md).
 
 ---
@@ -58,6 +58,13 @@ Per giocare devi procurarti la versione originale per MS-DOS e indicare all'app 
 | `:tools` | Strumenti per il PC: verifica dei file e confronto con il motore di riferimento |
 
 Dettagli in [Architettura](docs/08-architettura.md).
+
+## Aprire il progetto
+
+1. Clona il repository.
+2. In Android Studio scegli **File > Open** e seleziona la cartella del progetto.
+3. Attendi la sincronizzazione di Gradle (serve JDK 17 o superiore; quello incluso in Android Studio va bene).
+4. Esegui `app-android` per il telefono o l'emulatore, oppure il task `:app-desktop:run` per il PC.
 
 ## Documentazione
 
