@@ -1,0 +1,21 @@
+# Decisioni
+
+Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla tabella "Prese".
+
+## Prese
+
+| Data | Decisione | Motivo |
+| --- | --- | --- |
+| 2026-12-10 | Licenza GPLv3, come ScummVM e come il progetto precedente del maintainer | Chi modifica e ridistribuisce il motore deve restare open source; il codice MIT di riferimento si può usare dentro un progetto GPLv3 mantenendo la nota di copyright |
+| 2026-12-10 | Nessun file del gioco nel repository, nei test o nei pacchetti: l'utente indica la cartella con i suoi file originali | Il gioco non è libero |
+| 2026-12-10 | Nessuna emulazione di PC o MS-DOS: si reimplementa la macchina virtuale ALIS | Approccio ScummVM, codice più piccolo e portabile |
+| 2026-12-10 | Kotlin Multiplatform con Compose Multiplatform, Gradle Kotlin DSL e version catalog; progetto pienamente compatibile con Android Studio | Un solo motore per Android e PC; Android Studio è l'ambiente del maintainer |
+| 2026-12-10 | Il codice è un esempio per chi inizia con Kotlin: poche astrazioni, pochi commenti, niente framework di dependency injection (vedi [Stile del codice](05-stile-del-codice.md)) | Il progetto deve essere facile da seguire |
+| 2026-12-10 | Prima l'analisi, poi il codice; un documento per aspetto, più stato e decisioni aggiornati a ogni passo | Facile riprendere il lavoro e verificare lo stato |
+| 2026-12-10 | Commit preparati dall'assistente; push, release e pubblicazioni solo con l'ok scritto del maintainer | Il maintainer controlla cosa diventa pubblico |
+| 2026-12-10 | Prima di ogni sessione di sviluppo l'assistente presenta la lista di classi e risorse; il maintainer sceglie quelle che vuole scrivere | Allenamento nella scrittura Kotlin, con traccia e revisione |
+| 2026-12-10 | Nome "Open Mutant Rebirth", senza il marchio completo "Metal Mutant" | Il marchio non è libero; il nome del gioco compare solo per dire con cosa è compatibile |
+
+## Aperte
+
+Vedi [Revisione dell'analisi](03-revisione-analisi.md#5-decisioni-da-prendere).

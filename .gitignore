@@ -1,0 +1,39 @@
+# Gradle e build
+.gradle/
+build/
+.kotlin/
+gradle/gradle-daemon-jvm.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Chiavi di firma: non vanno mai nel repository
+*.jks
+*.keystore
+keystore.properties
+
+# File del gioco originale: il progetto non li distribuisce
+*.IO
+*.io
+*.FIC
+*.fic
+METAL.EXE
+*.EXE
+*.exe
+
+# Salvataggi del gioco originale e del motore
+*.SAV
+*.sav
+
+# Cartella dei giochi: resta solo sul tuo computer, tranne il suo LEGGIMI
+games/*
+!games/LEGGIMI.md

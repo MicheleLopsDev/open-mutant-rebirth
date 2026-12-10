@@ -1,0 +1,39 @@
+# Stato del progetto
+
+**Ultimo aggiornamento:** 10 dicembre 2026
+**Fase attuale:** analisi. Nessuna riga di codice.
+
+Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
+
+## In breve
+
+Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattributes` e la cartella `docs/`. L'analisi tecnica di partenza è in [Analisi tecnica](02-analisi-tecnica.md) ed è stata verificata in [Revisione dell'analisi](03-revisione-analisi.md): esistono già due reimplementazioni del motore sotto licenza MIT che giocano Metal Mutant, utili come riferimento.
+
+## Fatto
+
+| Data | Cosa | Documento |
+| --- | --- | --- |
+| 2026-12-10 | Repository avviato: README, LICENSE GPLv3, `.gitignore`, `.gitattributes`, `games/LEGGIMI.md` | [README](../README.md) |
+| 2026-12-10 | Analisi tecnica di partenza importata nei documenti | [Analisi tecnica](02-analisi-tecnica.md) |
+| 2026-12-10 | Prima revisione dell'analisi e ricerca dei progetti esistenti | [Revisione dell'analisi](03-revisione-analisi.md) |
+| 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
+
+## In corso
+
+- Nessuna attività in corso.
+
+## Prossimi passi
+
+1. Scegliere come usare i progetti di riferimento (vedi decisione aperta 1).
+2. Documento sull'analisi dei file del gioco (`.IO`, `.FIC`) con le versioni supportate e le impronte SHA-256.
+3. Documento di architettura con moduli, versioni delle librerie e piano a fasi.
+4. Scheletro del progetto per Android Studio (Gradle KTS, version catalog, moduli vuoti), solo dopo le scelte sopra.
+
+## Decisioni aperte
+
+L'elenco completo, con pro e contro, è in [Revisione dell'analisi](03-revisione-analisi.md#5-decisioni-da-prendere).
+
+1. Come usare `metal-mutant-web` e `ALIS`: porting guidato, solo verifica, o motore ALIS generico.
+2. Primo obiettivo: PC prima (come la roadmap) o Android prima.
+3. Audio su Android: `AudioTrack` o Oboe.
+4. `minSdk` di Android.

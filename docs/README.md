@@ -1,0 +1,22 @@
+# Documentazione di Open Mutant Rebirth
+
+Per sapere a che punto siamo: **[Stato del progetto](00-stato.md)**.
+
+Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
+
+1. [Decisioni](01-decisioni.md): scelte prese e scelte aperte.
+2. [Analisi tecnica](02-analisi-tecnica.md): il documento di partenza (gioco originale, architettura KMP, migliorie, rischi, roadmap).
+3. [Revisione dell'analisi](03-revisione-analisi.md): verifiche, correzioni, progetti esistenti da usare come riferimento, decisioni da prendere.
+4. [Licenze e marchi](04-licenze-e-marchi.md): cosa è libero, cosa no, e le regole che ne derivano.
+5. [Stile del codice](05-stile-del-codice.md): codice da esempio per chi inizia con Kotlin, pochi commenti, solo dove servono.
+
+## Flusso di lavoro
+
+- Prima i documenti di analisi, poi il codice.
+- Un documento separato per ogni aspetto del progetto, numerato (`NN-nome.md`).
+- [Stato del progetto](00-stato.md) aggiornato a ogni passo: fatto, in corso, prossimi passi, decisioni aperte.
+- [Decisioni](01-decisioni.md): ogni scelta con data e motivo, le più recenti in cima. Una scelta superata resta, segnata come superata.
+- Quando ci sono più modi di fare una cosa importante, l'assistente propone poche opzioni con quella consigliata; la scelta la fa il maintainer.
+- Prima di ogni sessione di sviluppo l'assistente presenta la lista di classi e risorse da implementare. Il maintainer sceglie quelle che vuole scrivere: per quelle riceve una traccia (cosa fa, ingressi e uscite, casi limite, casi di test) e poi una revisione. Il resto lo implementa l'assistente.
+- I commit vengono preparati dall'assistente; push, release e pubblicazioni solo con l'ok scritto del maintainer.
+- Un passo è "fatto" solo dopo la prova sul dispositivo vero (telefono o PC del maintainer).
