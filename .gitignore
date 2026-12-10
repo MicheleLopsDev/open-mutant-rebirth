@@ -37,3 +37,6 @@ METAL.EXE
 # Cartella dei giochi: resta solo sul tuo computer, tranne il suo LEGGIMI
 games/*
 !games/LEGGIMI.md
+
+# Catalogo locale dell'estrattore (contiene testo del gioco commerciale)
+catalog-local/
