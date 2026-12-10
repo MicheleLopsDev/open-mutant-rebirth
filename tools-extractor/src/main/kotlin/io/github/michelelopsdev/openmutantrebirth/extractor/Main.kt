@@ -14,11 +14,19 @@ private const val USAGE = """Uso:
   --hashes <cartella>       stampa nome, dimensione e SHA-256 di ogni file, nel formato di supported-game.json
   --compare-memory <file>   confronta ambiente DOS e tabelle con l'immagine salvata dal riferimento
   --compare-boot <cartella del gioco> <cartella dei riferimenti>
-                            avvia il motore con EGA, CGA e VGA e confronta memoria e registri con il riferimento"""
+                            avvia il motore con EGA, CGA e VGA e confronta memoria e registri con il riferimento
+  --compare-pass <cartella del gioco> <cartella dei riferimenti> <frame>
+                            per EGA, CGA e VGA esegue le passate degli script dei primi <frame> frame, ognuna
+                            dallo stato del riferimento, e le confronta con il riferimento"""
 
 fun main(args: Array<String>) {
     if (args.size == 3 && args[0] == "--compare-boot") {
         compareBoot(folderOrStop(File(args[1])), folderOrStop(File(args[2])))
+        return
+    }
+    if (args.size == 4 && args[0] == "--compare-pass") {
+        val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
+        comparePasses(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
         return
     }
     if (args.size != 2) stopWith(USAGE)
@@ -78,6 +86,23 @@ private fun compareBoot(gameFolder: File, referenceFolder: File) {
         } else {
             println("$name: $difference")
             allEqual = false
+        }
+    }
+    if (!allEqual) exitProcess(1)
+}
+
+private fun comparePasses(gameFolder: File, referenceFolder: File, frames: Int) {
+    val reference = PassReference(referenceFolder)
+    var allEqual = true
+    for ((display, name) in BootReference.DISPLAYS) {
+        for (frame in 0 until frames) {
+            val difference = reference.compare(readGameFolder(gameFolder), display, frame)
+            if (difference == null) {
+                println("$name, frame $frame: passata identica al riferimento.")
+            } else {
+                println("$name, frame $frame: $difference")
+                allEqual = false
+            }
         }
     }
     if (!allEqual) exitProcess(1)

@@ -2,14 +2,17 @@
 // - environment-and-tables.bin: dopo ambiente DOS e tabelle (docs/10-sessione-2-memoria.md).
 // - boot-<display>.bin e boot-<display>-registers.json: alla prima passata degli script, per i display
 //   3 (EGA), 2 (CGA) e 5 (VGA), con i file del gioco (docs/11-sessione-3-avvio.md).
-// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco]
+// - pass-<display>-<frame>-before.bin.gz, pass-<display>-<frame>-after.bin.gz e i due JSON dello stato:
+//   memoria e registri prima e dopo la passata degli script dei primi <frame> frame (docs/13-sessione-4-interprete.md).
+// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [, , webFolder, outputFolder, gameFolder] = process.argv;
+const [, , webFolder, outputFolder, gameFolder, framesArgument] = process.argv;
 if (!webFolder || !outputFolder) {
-    console.error('Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco]');
+    console.error('Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]');
     process.exit(1);
 }
 
@@ -44,5 +47,46 @@ if (gameFolder) {
         save(`boot-${display}.bin`, vm.mem.m);
         const registers = { es: vm.es, ds: vm.ds, si: vm.si, bx: vm.bx, bp: vm.bp };
         save(`boot-${display}-registers.json`, Buffer.from(JSON.stringify(registers) + '\n'));
+    }
+}
+
+// Lo stato della VM che non sta in memoria: registri, contatore del timer, palette inviata.
+function vmState(vm) {
+    const state = { es: vm.es, bp: vm.bp, ds: vm.ds, si: vm.si, dx: vm.dx, cx: vm.cx, bx: vm.bx, pit_count: vm.pit_count ?? 0 };
+    state.dac = vm.dac ? Array.from(vm.dac) : null;
+    return Buffer.from(JSON.stringify(state) + '\n');
+}
+
+const frames = Number(framesArgument ?? 0);
+if (gameFolder && frames > 0) {
+    await engine('index.js');
+    const vmModule = await engine('vm.js');
+    const frameEnd = await engine('frame_end.js');
+    const game = await engine('game.js');
+    const gameFiles = {};
+    for (const name of readdirSync(gameFolder)) {
+        const file = path.join(gameFolder, name);
+        if (statSync(file).isFile()) gameFiles[name] = readFileSync(file);
+    }
+    for (const display of [3, 2, 5]) {
+        files.mount(new files.Directory(gameFiles));
+        const run = new game.Game(display);
+        const vm = run.vm;
+        for (let frame = 0; frame < frames; frame++) {
+            const name = `pass-${display}-${frame}`;
+            save(`${name}-before.bin.gz`, gzipSync(vm.mem.m));
+            save(`${name}-before.json`, vmState(vm));
+            vmModule.script_pass(vm);
+            save(`${name}-after.bin.gz`, gzipSync(vm.mem.m));
+            save(`${name}-after.json`, vmState(vm));
+            // Il resto di Game.step: l'attesa del frame e la fine del frame.
+            let ticks = 0;
+            while (ticks === 0 || vm.g8(0x513) < vm.g8(0x512)) {
+                run.tick();
+                ticks += 1;
+            }
+            frameEnd.frame_end(vm);
+            run.frame += 1;
+        }
     }
 }

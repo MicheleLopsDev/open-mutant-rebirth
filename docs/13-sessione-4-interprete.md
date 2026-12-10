@@ -52,3 +52,33 @@ Tutte in `:engine-alis`, salvo dove indicato. Regola delle sessioni precedenti: 
 1. `node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco 3` registra anche le passate dei frame 0, 1 e 2.
 2. `--compare-pass games/metal-mutant/gioco games/metal-mutant/reference 3` e il test di confronto devono dire "identica" per ogni frame e display.
 3. Build completa con tutti i test verdi; `:app:assembleDebug` e `:desktop:run` funzionano ancora.
+
+## Implementazione
+
+*10 dicembre 2026.* Scritta tutta dall'assistente. Ogni file portato dice in cima da quale file di `metal-mutant-web` viene.
+
+| Modulo | File |
+| --- | --- |
+| `:engine-alis` | `OpcodeTables.kt` (con `Handler`, `SKIP`, `CONTINUE`), `ScriptVm.kt` (interprete e valutatore), `Scheduler.kt`, `FlowStatements.kt` (tutto `ops_flow.js`, con `ValueKind`), `Expressions.kt` (tutto `ops_expr.js`), `ViewStatements.kt`, `ObjectStatements.kt`; test `ExpressionsTest`, `ScriptTest` |
+| `:tools-extractor` | `PassReference.kt` (con `VmState`), `Main.kt` con `--compare-pass`, `reference/dump-reference.mjs` con le registrazioni delle passate; test `PassReferenceTest` |
+
+Scelte nel porting:
+
+- I gestori sono funzioni `(ScriptVm) -> Boolean` che restituiscono `SKIP` o `CONTINUE`, al posto del simbolo `SKIP` e di `undefined` del riferimento.
+- Le tabelle dei gestori si costruiscono in `OpcodeTables`, nello stesso ordine dei moduli del riferimento: i codici `0xe0`, `0xe2` e `0xe4` di `Expressions` sostituiscono quelli delle destinazioni, come in `metal-mutant-web`. Le ho controllate con le tabelle del riferimento in esecuzione.
+- La divisione con segno e le moltiplicazioni degli indici e di `random` usano `Long`.
+- `ScriptVm.runStatement` esegue una sola istruzione: la usa `runScript` e serve ai test.
+- L'espressione `0x9c` lancia `NotPortedYet`: la ricerca dei file arriva nella sessione 6.
+
+Test: 98 in tutto il progetto (13 nuovi), tutti verdi; i confronti con il riferimento hanno girato sui file veri. `:app:assembleDebug` e `:desktop:run` funzionano ancora.
+
+**Confronto con il riferimento**: le passate degli script dei frame 0, 1 e 2, ognuna partendo dallo stato del riferimento, danno **memoria, registri, contatore del timer e palette identici byte per byte** per EGA, CGA e VGA, al primo tentativo. Anche la passata del frame 0 partendo dal nostro avvio è identica. Lo dicono `--compare-pass` e i test di `PassReferenceTest`.
+
+Per rigenerare le registrazioni e confrontare:
+
+```
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco 3
+gradlew.bat :tools-extractor:run --args="--compare-pass games/metal-mutant/gioco games/metal-mutant/reference 3"
+```
+
+Il frame 3 cambia livello e usa istruzioni delle sessioni 6 e 7: lì il nostro motore si ferma con `NotPortedYet`. La prossima è la sessione 5, la fine del frame, che permette di far girare i frame 0-2 dall'avvio senza ripartire dallo stato del riferimento.
