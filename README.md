@@ -80,6 +80,7 @@ Dettagli in [Architettura](docs/08-architettura.md).
 | [Versione del gioco](docs/07-versione-del-gioco.md) | La copia supportata, i file necessari, le impronte SHA-256 |
 | [Architettura](docs/08-architettura.md) | Moduli, versioni, porting, verifica, piano a fasi |
 | [Sessione 1](docs/09-sessione-1-importazione.md) | Classi, risorse e test della prima sessione di sviluppo |
+| [Sessione 2](docs/10-sessione-2-memoria.md) | Classi, risorse e test della prima parte della fase 1: memoria, tabelle, ambiente DOS |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

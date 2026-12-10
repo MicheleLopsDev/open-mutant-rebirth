@@ -26,6 +26,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Stessa struttura di cartelle e moduli di Z-Machine Rebirth: `engine-alis`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`; versioni collaudate di Z-Machine Rebirth | [Architettura](08-architettura.md#2-moduli) |
 | 2026-12-10 | Lista di classi e risorse della sessione 1 (importazione del gioco sul PC) | [Sessione 1](09-sessione-1-importazione.md) |
 | 2026-12-10 | Sessione 1 scritta dall'assistente: importazione del gioco sul PC con verifica dei singoli file, `--verify` e `--hashes`, 29 test; provata sul PC del maintainer | [Sessione 1](09-sessione-1-importazione.md#7-implementazione) |
+| 2026-12-10 | Lista di classi e risorse della sessione 2 (memoria, tabelle del programma, ambiente DOS); fase 1 divisa in due sessioni | [Sessione 2](10-sessione-2-memoria.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -34,9 +35,9 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Fase 1, memoria e avvio: lista di classi e risorse per il porting della memoria da 2 MB e del caricamento di `MAIN.IO` (vedi [Architettura](08-architettura.md#6-piano-a-fasi)).
-2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
-3. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
+1. Il maintainer sceglie le classi della sessione 2 e conferma il prerequisito Node.js.
+2. Sessione 3: registri della VM, caricamento di `MAIN.IO`, avvio completo (vedi [Sessione 2](10-sessione-2-memoria.md#1-perché-la-fase-1-è-divisa-in-due-sessioni)).
+3. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte
 
