@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 10 dicembre 2026
-**Fase attuale:** fase 1, memoria e avvio. Memoria, tabelle e ambiente DOS sono portati e identici al riferimento; manca l'avvio vero e proprio (sessione 3). Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
+**Fase attuale:** fase 1 conclusa: memoria e avvio completo fino alla prima passata degli script sono portati e identici al riferimento per EGA, CGA e VGA. Prossima: fase 2, interprete e istruzioni. Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -29,15 +29,16 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Lista di classi e risorse della sessione 2 (memoria, tabelle del programma, ambiente DOS); fase 1 divisa in due sessioni | [Sessione 2](10-sessione-2-memoria.md) |
 | 2026-12-10 | Sessione 2 scritta dall'assistente: memoria, tabelle del programma, macchina e ambiente DOS; memoria identica byte per byte a `metal-mutant-web`; 62 test | [Sessione 2](10-sessione-2-memoria.md#7-implementazione) |
 | 2026-12-10 | Lista di classi e risorse della sessione 3 (avvio completo fino alla prima passata degli script) | [Sessione 3](11-sessione-3-avvio.md) |
+| 2026-12-10 | Sessione 3 scritta dall'assistente: VM, interrupt, I/O, caricatore di livelli e avvio; memoria e registri alla prima passata identici byte per byte a `metal-mutant-web` per EGA, CGA e VGA; 85 test | [Sessione 3](11-sessione-3-avvio.md#implementazione) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Sessione 3: porting dell'avvio e confronto con il riferimento per EGA, CGA e VGA (vedi [Sessione 3](11-sessione-3-avvio.md)).
+- Nessuna attività in corso.
 
 ## Prossimi passi
 
-1. Sessione 3: registri della VM, impostazione dell'hardware, caricamento di `MAIN.IO`, avvio completo; confronto con il riferimento alla prima passata degli script (vedi [Sessione 2](10-sessione-2-memoria.md#1-perché-la-fase-1-è-divisa-in-due-sessioni)).
+1. Fase 2: l'interprete degli script e le istruzioni (`vm.js` e i file `ops_*.js`), con la lista di classi e risorse prima del codice e il confronto con il riferimento passata per passata (vedi [Architettura](08-architettura.md#6-piano-a-fasi)).
 2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte

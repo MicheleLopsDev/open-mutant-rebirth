@@ -90,10 +90,10 @@ Test: 62 in tutto il progetto (33 nuovi in questa sessione), tutti verdi.
 Per rigenerare il riferimento (dalla cartella del progetto, con `metal-mutant-web` clonato in `C:\PERSONALE`):
 
 ```
-node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference/environment-and-tables.bin
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference
 gradlew.bat :tools-extractor:run --args="--compare-memory games/metal-mutant/reference/environment-and-tables.bin"
 ```
 
-In `local.properties` serve la riga `omr.reference.dir=games/metal-mutant/reference`. L'immagine resta fuori da git come tutta `games/`.
+Dalla sessione 3 lo script riceve la cartella di uscita (e, se c'è, quella del gioco per i riferimenti dell'avvio). In `local.properties` serve la riga `omr.reference.dir=games/metal-mutant/reference`. L'immagine resta fuori da git come tutta `games/`.
 
 Resta da verificare con il riferimento, nella sessione 3: registri della VM, impostazione dell'hardware, caricamento di `MAIN.IO` e la memoria alla prima passata degli script.

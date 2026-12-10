@@ -79,3 +79,32 @@ Tutte in `:engine-alis`, pacchetto `io.github.michelelopsdev.openmutantrebirth.e
 1. `node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco` scrive le immagini del riferimento.
 2. `--compare-boot games/metal-mutant/gioco games/metal-mutant/reference` e il test di confronto devono dire "identica" per i tre display.
 3. Build completa con tutti i test verdi; `:app:assembleDebug` e `:desktop:run` funzionano ancora.
+
+## Implementazione
+
+*10 dicembre 2026.* Scritta tutta dall'assistente, come chiesto dal maintainer. Ogni file portato dice in cima da quale file di `metal-mutant-web` viene.
+
+| Modulo | File |
+| --- | --- |
+| `:engine-alis` | `EngineException.kt` (più `ProgramExit`, `FatalError`, `EngineHang`), `ScriptVm.kt`, `FlowStatements.kt`, `IoStatements.kt` (con `DosFile` e `Mouse`), `Interrupts.kt`, `LifeStatements.kt` (con `Dos`, `LoaderFile`, `BitReader`), `Boot.kt`; test `FlowStatementsTest`, `IoStatementsTest`, `InterruptsTest`, `LifeStatementsTest`, `BootTest` |
+| `:tools-extractor` | `BootReference.kt` (con `BootRegisters`), `Main.kt` con `--compare-boot`, `reference/dump-reference.mjs` esteso; test `BootReferenceTest`; il test riceve anche `omr.game.dir` da `local.properties` |
+
+Scelte nel porting:
+
+- Le classi seguono i file del riferimento e hanno già il nome definitivo; per ora contengono solo quello che l'avvio chiama. Dove il riferimento ha più strade e l'avvio ne usa una sola (modalità di creazione dei file, campione in riproduzione, lettore dei campioni sul timer), le altre lanciano `NotPortedYet` con l'indirizzo della routine.
+- `ScriptVm` riceve i `GameFiles` e tiene il DOS del caricatore e la cartella dei salvataggi (copia fatta al primo uso): niente stato globale.
+- `formatNumber` e `fatalError` sono portati anche se all'avvio servono solo in caso di errore: il messaggio "Erreur1 :open" è lo stesso dell'originale.
+- `dump-reference.mjs` monta una cartella nuova per ogni display, come la nostra VM che riceve i suoi file.
+
+Test: 85 in tutto il progetto (22 nuovi in questa sessione), tutti verdi. `:app:assembleDebug` e `:desktop:run` funzionano ancora.
+
+**Confronto con il riferimento**: alla prima passata degli script la memoria (2 MB) e i registri `es`, `ds`, `si`, `bx`, `bp` sono **identici byte per byte** a quelli di `metal-mutant-web` per EGA, CGA e VGA, al primo tentativo. Lo dicono sia `--compare-boot` sia il test `l'avvio EGA, CGA e VGA è identico al riferimento`.
+
+Per rigenerare i riferimenti e confrontare (dalla cartella del progetto, con `metal-mutant-web` clonato in `C:\PERSONALE`):
+
+```
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco
+gradlew.bat :tools-extractor:run --args="--compare-boot games/metal-mutant/gioco games/metal-mutant/reference"
+```
+
+Con la fase 1 conclusa, la prossima è la fase 2: l'interprete degli script e le istruzioni, verificati passata per passata con il riferimento.
