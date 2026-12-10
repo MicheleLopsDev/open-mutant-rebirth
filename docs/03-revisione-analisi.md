@@ -48,11 +48,54 @@ Il codice MIT si può usare in un progetto GPLv3, conservando la nota di copyrig
 
 ### 5.1 Come usare i progetti di riferimento
 
+#### Dati misurati il 10 dicembre 2026
+
+| | `metal-mutant-web` | `maestun/alis` |
+| --- | --- | --- |
+| Linguaggio | JavaScript | C (SDL1/SDL2, Atari) |
+| Dimensione del motore | circa 10.800 righe in 19 file | circa 75.600 righe; per il solo PC, senza Atari e 3D, circa 30-40.000 |
+| File più grandi | rendering 1.400, opcode di vista 1.300, input/output 1.350, oggetti 1.300 | opcode 13.800, immagini 7.800, motore 3D di Deus 5.000, sistema 2.600 |
+| Giochi | Solo Metal Mutant | 20 giochi Silmarils, da Manhattan Dealers (1987) a Deus (1996) |
+| Fedeltà su Metal Mutant | Dichiarata identica all'originale, byte per byte, su 3.000 frame in VGA, EGA e CGA | "Playable": giocabile, nessun difetto grave trovato, non verificato fino in fondo |
+| Audio | Solo PC speaker | PC speaker, campioni, musica a tracker, emulatore AdLib (OPL), video FLI |
+| Ultimo aggiornamento | ottobre 2026 | ottobre 2026 |
+
+#### Le versioni di ALIS
+
+ALIS non è un motore unico: ogni generazione cambia memoria, contesto degli script e sprite. `maestun/alis` lo gestisce con molti controlli sul numero di versione e sul gioco.
+
+| Versione | Giochi |
+| --- | --- |
+| 1.x | Manhattan Dealers, Mad Show, Windsurf Willy, Targhan, Le Fétiche Maya, Colorado |
+| **2.x** | **Metal Mutant**, Starblade, Storm Master, Crystals of Arborea, Boston Bomb Club, Bunny Bricks, Transarctica, Ishar 1 e 2 |
+| 3.x | Ishar 3, Robinson's Requiem (con motore 3D) |
+| 4.x e oltre | Deus, Time Warriors e altri, in gran parte non funzionanti nemmeno in `maestun/alis` |
+
+Metal Mutant è nella generazione 2.x, la stessa di Ishar 1 e 2 e di Transarctica: estendere il motore a quella famiglia è realistico, mentre 3.x e successive sono un progetto a sé.
+
+#### Quanto è difficile un motore ALIS generico
+
+Rispetto al porting di `metal-mutant-web` serve in più:
+
+1. **Tre o quattro volte il codice**: circa 30-40.000 righe di C da capire e riscrivere, contro circa 11.000 di JavaScript.
+2. **Le differenze tra versioni**: ogni opcode e ogni struttura possono cambiare tra 1.x, 2.x e 3.x; il codice C le gestisce con condizioni sparse ovunque, difficili da rendere leggibili.
+3. **Audio molto più ricco**: gli altri giochi usano campioni, musica e la scheda AdLib, che richiede un emulatore OPL (in Kotlin non ne esiste uno pronto e collaudato).
+4. **Formati in più**: compressione degli script in più varianti, video FLI, file big endian delle versioni Atari e Amiga.
+5. **Fedeltà da verificare da soli**: `maestun/alis` non dichiara un confronto byte per byte, quindi per ogni gioco servono prove complete.
+6. **Un file originale per ogni gioco** da procurarsi e verificare.
+
+In sintesi: il porting di `metal-mutant-web` è un progetto da una persona, con un traguardo chiaro; un ALIS generico completo è un progetto da anni, come quello di `maestun/alis`, che ha più autori.
+
+#### Opzioni
+
 | Opzione | Pro | Contro |
 | --- | --- | --- |
-| **A. Porting guidato da `metal-mutant-web`** (consigliata): riscrivere in Kotlin, file per file, il motore JavaScript, con la nota MIT | Il più rapido e il più sicuro; fedeltà già verificata; un solo gioco, codice più piccolo | Il nostro codice dipende dalle scelte di struttura di un altro progetto; serve citare la fonte in ogni file portato |
-| B. Scrittura da zero, con i riferimenti usati solo come documentazione e per i test | Codice tutto nostro, strutturato come vogliamo | Molto più lento; ogni opcode va capito e riverificato |
-| C. Motore ALIS generico a partire da `maestun/alis` | Apre la strada a Ishar, Transarctica e altri giochi Silmarils | Molto più ambizioso; C più difficile da portare in Kotlin leggibile; esce dall'obiettivo del progetto |
+| A. Porting guidato da `metal-mutant-web`, solo Metal Mutant | Il più rapido e il più sicuro; fedeltà già verificata | Struttura legata a un solo gioco; estenderlo dopo richiede di riorganizzare |
+| B. Scrittura da zero, con i riferimenti usati solo come documentazione e per i test | Codice tutto nostro | Molto più lento; ogni opcode va capito e riverificato |
+| C. Motore ALIS generico, a partire da `maestun/alis` | Tutti i giochi Silmarils | Tre o quattro volte il lavoro, audio AdLib, versioni diverse, fedeltà da verificare; Metal Mutant arriva molto più tardi |
+| **D. Ibrida** (consigliata): porting di `metal-mutant-web`, ma con un motore ALIS 2.x separato dai dati del gioco, e `maestun/alis` come riferimento | Metal Mutant giocabile presto e fedele; nome e struttura pronti per Ishar 1-2, Transarctica e gli altri 2.x, uno alla volta | Un po' più di lavoro di progettazione all'inizio; ogni nuovo gioco resta un lavoro a parte (audio, verifiche) |
+
+Con l'opzione D il motore si chiamerebbe per quello che è (per esempio `:alis-vm` invece di `:core-vm`), le poche tabelle specifiche di Metal Mutant starebbero in un file di dati per gioco, e le parti che `metal-mutant-web` scrive solo per Metal Mutant verrebbero segnate per il confronto con `maestun/alis`.
 
 ### 5.2 Primo obiettivo
 
