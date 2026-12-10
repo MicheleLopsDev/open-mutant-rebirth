@@ -1,16 +1,16 @@
-# Ultime versioni stabili al 10 dicembre 2026 (vedi docs/08-architettura.md, punto 3).
-# Se Kotlin 2.5.0 o Compose 1.13.0 danno problemi, si torna a quelle provate in Z-Machine Rebirth:
-# Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 9.2.1, Gradle 9.4.1, SDK 36.
-# AGP 9.5 richiede Gradle 9.6 o superiore e JDK 17; supporta al massimo l'API 37.
+# Versioni provate in Z-Machine Rebirth (vedi docs/08-architettura.md, punto 3).
+# Le ultime (Kotlin 2.5.0, Compose 1.13.0, AGP 9.5.3, SDK 37) non compilano: androidx.compose 1.13
+# richiede compileSdk 37.1, che con l'SDK installato non c'è. Si torna alle versioni collaudate.
+# AGP 9.2 richiede Gradle 9.4.1 o superiore e JDK 17 o superiore.
 [versions]
-agp = "9.5.3"
-kotlin = "2.5.0"
-compose-multiplatform = "1.13.0"
+agp = "9.2.1"
+kotlin = "2.4.21"
+compose-multiplatform = "1.11.1"
 androidx-activity = "1.13.0"
 kotlinx-coroutines = "1.11.0"
 
-android-compileSdk = "37"
-android-targetSdk = "37"
+android-compileSdk = "36"
+android-targetSdk = "36"
 android-minSdk = "23"
 
 [libraries]
