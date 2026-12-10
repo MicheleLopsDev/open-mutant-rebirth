@@ -48,21 +48,26 @@ Le parti che cambiano tra piattaforme sono poche e stanno solo nei moduli `app-*
 
 ## 3. Versioni
 
-Verificate il 10 dicembre 2026 su Maven Central e sulle note di rilascio. Le ultime stabili, come chiede il maintainer.
+Valgono le regole di Z-Machine Rebirth: **versioni stabili e collaudate, non per forza le ultime**. Sono le stesse di Z-Machine Rebirth, già provate in Android Studio sul PC del maintainer.
 
 | Componente | Versione | Note |
 | --- | --- | --- |
-| Kotlin | 2.5.0 | Uscito a dicembre 2026 |
-| Compose Multiplatform | 1.13.0 | Basato su Jetpack Compose 1.13; minSdk minimo 21 |
-| Android Gradle Plugin | 9.5.3 | Ultima stabile (la 9.6 è in anteprima); richiede Gradle 9.6 o superiore e JDK 17 |
-| Gradle | 9.9.4 | Ultima stabile |
+| Kotlin | 2.4.21 | Come in Z-Machine Rebirth |
+| Compose Multiplatform | 1.11.1 | La 1.12 e la 1.13 portano androidx.compose che richiede compileSdk 37 o 37.1 |
+| Android Gradle Plugin | 9.2.1 | Richiede Gradle 9.4.1 o superiore e JDK 17 |
+| Gradle | 9.4.1 | Come in Z-Machine Rebirth |
 | kotlinx-coroutines | 1.11.0 | Solo in `:shared-ui`, per il ciclo di gioco |
-| kotlinx-serialization | 1.13.0 | Solo se servono file JSON (traduzioni, impostazioni più ricche) |
-| compileSdk / targetSdk | 37 / 37 | API 37 è il massimo supportato da AGP 9.5 |
-| minSdk | 23 | Proposta, vedi [Revisione](03-revisione-analisi.md#54-minsdk-di-android) |
+| kotlinx-serialization | 1.12.0 | Solo se servono file JSON (traduzioni, impostazioni), come in Z-Machine Rebirth |
+| compileSdk / targetSdk | 36 / 36 | Come in Z-Machine Rebirth |
+| minSdk | 23 | Come in Z-Machine Rebirth |
 | JDK | 21 (toolchain Temurin) | Serve `jpackage` per il pacchetto del PC, come in Z-Machine Rebirth |
 
-**Ripiego**: se Kotlin 2.5.0 o Compose 1.13.0, appena usciti, danno problemi in Android Studio, si torna alle versioni già provate in Z-Machine Rebirth (Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 9.2.1, Gradle 9.4.1, SDK 36), scrivendolo nel version catalog.
+Prova del 10 dicembre 2026: con Kotlin 2.5.0, Compose 1.13.0 e AGP 9.5.3 la build si fermava, perché androidx.compose 1.13 richiede compileSdk 37.1.
+
+### Prima il PC, poi Android
+
+In Z-Machine Rebirth si è partiti da Android e poi si è fatto il PC; qui è il contrario. Le fasi da 1 a 6 si provano sul PC (`:desktop:run`, configurazione di avvio **desktop** già pronta in Android Studio), Android arriva alla fase 7. Il modulo `:app` resta nel progetto e si compila sempre, così non si rompe nulla strada facendo.
+
 
 ## 4. Come si porta un file
 

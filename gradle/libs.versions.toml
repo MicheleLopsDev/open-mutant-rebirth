@@ -1,6 +1,5 @@
-# Versioni provate in Z-Machine Rebirth (vedi docs/08-architettura.md, punto 3).
-# Le ultime (Kotlin 2.5.0, Compose 1.13.0, AGP 9.5.3, SDK 37) non compilano: androidx.compose 1.13
-# richiede compileSdk 37.1, che con l'SDK installato non c'è. Si torna alle versioni collaudate.
+# Versioni stabili e collaudate, le stesse di Z-Machine Rebirth (vedi docs/08-architettura.md, punto 3).
+# Compose Multiplatform resta alla 1.11: dalla 1.12 androidx.compose richiede compileSdk 37 o più.
 # AGP 9.2 richiede Gradle 9.4.1 o superiore e JDK 17 o superiore.
 [versions]
 agp = "9.2.1"

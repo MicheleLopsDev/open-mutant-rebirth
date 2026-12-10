@@ -65,7 +65,7 @@ Dettagli in [Architettura](docs/08-architettura.md).
 1. Clona il repository.
 2. In Android Studio scegli **File > Open** e seleziona la cartella del progetto.
 3. Attendi la sincronizzazione di Gradle (serve JDK 17 o superiore; quello incluso in Android Studio va bene).
-4. Esegui `app` per il telefono o l'emulatore, oppure il task `:desktop:run` per il PC.
+4. Per il PC, che viene prima: scegli la configurazione **desktop** (task `:desktop:run`). Per il telefono o l'emulatore: la configurazione `app`.
 
 ## Documentazione
 
