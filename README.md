@@ -67,6 +67,7 @@ La suddivisione è ancora da confermare: vedi [Revisione dell'analisi](docs/03-r
 | [Revisione dell'analisi](docs/03-revisione-analisi.md) | Verifiche, correzioni e progetti esistenti da usare come riferimento |
 | [Licenze e marchi](docs/04-licenze-e-marchi.md) | Cosa è libero, cosa no, e cosa ne consegue |
 | [Stile del codice](docs/05-stile-del-codice.md) | Come scriviamo il codice e i commenti |
+| [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire
 

@@ -9,6 +9,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 3. [Revisione dell'analisi](03-revisione-analisi.md): verifiche, correzioni, progetti esistenti da usare come riferimento, decisioni da prendere.
 4. [Licenze e marchi](04-licenze-e-marchi.md): cosa è libero, cosa no, e le regole che ne derivano.
 5. [Stile del codice](05-stile-del-codice.md): codice da esempio per chi inizia con Kotlin, pochi commenti, solo dove servono.
+6. [Valutazione di Ultima VIII](06-valutazione-ultima8.md): quanto sarebbe difficile aggiungere Ultima VIII: Pagan, confronto con Metal Mutant.
 
 ## Flusso di lavoro
 

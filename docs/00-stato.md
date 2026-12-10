@@ -17,6 +17,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Analisi tecnica di partenza importata nei documenti | [Analisi tecnica](02-analisi-tecnica.md) |
 | 2026-12-10 | Prima revisione dell'analisi e ricerca dei progetti esistenti | [Revisione dell'analisi](03-revisione-analisi.md) |
 | 2026-12-10 | Valutazione di un motore ALIS generico: dati, versioni, difficoltà, opzione ibrida | [Revisione dell'analisi](03-revisione-analisi.md#51-come-usare-i-progetti-di-riferimento) |
+| 2026-12-10 | Valutazione di un porting di Ultima VIII: Pagan | [Valutazione di Ultima VIII](06-valutazione-ultima8.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -38,3 +39,4 @@ L'elenco completo, con pro e contro, è in [Revisione dell'analisi](03-revisione
 2. Primo obiettivo: PC prima (come la roadmap) o Android prima.
 3. Audio su Android: `AudioTrack` o Oboe.
 4. `minSdk` di Android.
+5. Se e quando fare Ultima VIII, in un repository separato (vedi [Valutazione di Ultima VIII](06-valutazione-ultima8.md)).
