@@ -32,15 +32,16 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Sessione 3 scritta dall'assistente: VM, interrupt, I/O, caricatore di livelli e avvio; memoria e registri alla prima passata identici byte per byte a `metal-mutant-web` per EGA, CGA e VGA; 85 test | [Sessione 3](11-sessione-3-avvio.md#implementazione) |
 | 2026-12-10 | Analisi della fase 2: divisione in quattro sessioni, verifica di ogni passata dallo stato del riferimento; lista di classi della sessione 4 | [Fase 2](12-fase-2-interprete.md), [Sessione 4](13-sessione-4-interprete.md) |
 | 2026-12-10 | Sessione 4 scritta dall'assistente: interprete, scheduler, flusso ed espressioni; passate dei frame 0-2 identiche byte per byte a `metal-mutant-web` per EGA, CGA e VGA; 98 test | [Sessione 4](13-sessione-4-interprete.md#implementazione) |
+| 2026-12-10 | Lista di classi e risorse della sessione 5 (fine del frame, disegno, ciclo del gioco) | [Sessione 5](14-sessione-5-fine-del-frame.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Nessuna attività in corso.
+- Sessione 5: fine del frame, disegno e ciclo del gioco; frame 0-2 dall'avvio (vedi [Sessione 5](14-sessione-5-fine-del-frame.md)).
 
 ## Prossimi passi
 
-1. Sessione 5: fine del frame e disegno, poi i frame 0-2 dall'avvio. Dopo, sessioni 6 e 7: oggetti, vita, ricerca e viste; suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
+1. Sessioni 6 e 7: oggetti, vita, ricerca e viste; suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
 2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte

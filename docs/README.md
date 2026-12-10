@@ -17,6 +17,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 11. [Sessione 3: avvio completo](11-sessione-3-avvio.md): lista di classi, risorse e test della seconda parte della fase 1, fino alla prima passata degli script.
 12. [Fase 2: interprete e istruzioni](12-fase-2-interprete.md): come gira il gioco nel riferimento, divisione della fase 2 in sessioni, metodo di verifica passata per passata.
 13. [Sessione 4: interprete, flusso ed espressioni](13-sessione-4-interprete.md): lista di classi, risorse e test della prima sessione della fase 2.
+14. [Sessione 5: fine del frame, disegno e ciclo del gioco](14-sessione-5-fine-del-frame.md): lista di classi, risorse e test della seconda sessione della fase 2.
 
 ## Flusso di lavoro
 
