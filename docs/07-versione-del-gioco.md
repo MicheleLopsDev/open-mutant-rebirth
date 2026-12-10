@@ -74,7 +74,7 @@ Il motore riconoscerà la versione controllando le impronte dei file `.IO` e di 
 
 ## 4. Da verificare
 
-1. **Compatibilità con `metal-mutant-web`**: il suo README non indica una versione precisa. La prima prova, sul PC del maintainer, è aprire la cartella `METALMUT` nella [versione online](https://kznsq.github.io/metal-mutant-web/) (i file restano nel browser, non vengono caricati da nessuna parte) e vedere se il gioco parte.
+1. **Compatibilità con `metal-mutant-web`**: verificata il 10 dicembre 2026. Il maintainer ha aperto la cartella `METALMUT` estratta dallo zip nella [versione online](https://kznsq.github.io/metal-mutant-web/) e il gioco parte. Questa copia è quindi la stessa che il motore di riferimento sa eseguire, e sarà il banco di prova del porting.
 2. **`SOS.FIC`**: capire se è davvero un salvataggio e se una copia "pulita" serve per iniziare una partita nuova.
 3. **`HIGH`**: capire a cosa serve.
 4. **Altre versioni** (francese, tedesca, altre edizioni): si aggiungono solo quando qualcuno le fornisce, con le loro impronte.
