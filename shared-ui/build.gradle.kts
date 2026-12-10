@@ -22,10 +22,14 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":engine-alis"))
-            implementation(project(":content-pack"))
+            // api perché App() riceve i GameFiles letti dalla piattaforma
+            api(project(":content-pack"))
             // api perché App() è una funzione @Composable usata dalle app
             api(libs.compose.runtime)
             implementation(libs.compose.foundation)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

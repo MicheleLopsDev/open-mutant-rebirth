@@ -18,6 +18,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared-ui"))
+    implementation(project(":content-pack"))
     implementation(compose.desktop.currentOs)
 }
 
