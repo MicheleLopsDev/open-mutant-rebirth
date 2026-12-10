@@ -12,6 +12,8 @@ Come in Z-Machine Rebirth: qui sotto la lista di classi e risorse. **Il maintain
 4. Se è tutto giusto copia i file nella sua cartella dei dati e mostra **Gioco installato**. Altrimenti dice quali file mancano o sono diversi, e non copia nulla. Il controllo è **bloccante**, come in Z-Machine Rebirth.
 5. Alla riapertura l'app trova il gioco già installato, senza ricontrollare.
 
+**Il controllo è sui singoli file, non sull'archivio.** Metal Mutant è difficile da trovare e ogni copia in giro sta in un archivio diverso (zip, immagini di floppy, cartelle copiate): l'impronta dello zip del maintainer non serve a riconoscere il gioco. Contano solo i file `.IO` e `CAC40.FIC`, con i loro nomi, dimensioni e impronte SHA-256. Da qualunque archivio vengano, l'utente estrae la cartella e la sceglie nell'app.
+
 Su Android la stessa logica arriverà alla fase 7; cambierà solo la scelta della cartella (Storage Access Framework).
 
 ## 2. Classi

@@ -6,6 +6,7 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-10 | Il gioco si riconosce dalle impronte SHA-256 dei singoli file (`.IO`, `CAC40.FIC`), non dello zip o dell'archivio | Decisione del maintainer: il gioco è difficile da reperire e ogni copia arriva in un archivio diverso |
 | 2026-12-10 | Versioni stabili e collaudate, le stesse di Z-Machine Rebirth (Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 9.2.1, Gradle 9.4.1, SDK 36, minSdk 23); supera la scelta delle ultime versioni | Il maintainer: valgono sempre le regole classiche; con le ultime la build non partiva |
 | 2026-12-10 | Prima il PC, poi Android (il contrario di Z-Machine Rebirth) | Il debug sul PC è più comodo; per il resto stesso modo di lavorare |
 | 2026-12-10 | Stessa struttura di cartelle e moduli di Z-Machine Rebirth (`engine-alis`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`, `games`), pacchetto base `io.github.michelelopsdev.openmutantrebirth` | Richiesta del maintainer: stesso modo di lavorare, si ritrova tutto dove se lo aspetta |

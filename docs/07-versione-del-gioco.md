@@ -8,7 +8,7 @@
 | --- | --- |
 | File | `Metal-Mutant_DOS_EN.zip` |
 | Dimensione | 419.702 byte |
-| SHA-256 | `8b890f063a5259f1ee02719b6a98f9dd625edc4febd100210345de9abb352032` |
+| SHA-256 | `8b890f063a5259f1ee02719b6a98f9dd625edc4febd100210345de9abb352032` (solo informativa: il gioco si riconosce dai singoli file, vedi punto 3) |
 | Piattaforma | MS-DOS |
 | Lingua | Inglese (dal nome dell'archivio; da confermare guardando il gioco) |
 | Contenuto | Cartella `metal-mutant/METALMUT/` con 42 file |
@@ -31,7 +31,7 @@ Le date dei file `.IO` (24 aprile 1986) non sono attendibili: probabilmente l'or
 
 ## 3. Impronte dei file del gioco
 
-Il motore riconoscerà la versione controllando le impronte dei file `.IO` e di `CAC40.FIC`. `SOS.FIC` e `HIGH` sono esclusi dal controllo perché possono cambiare giocando.
+Il motore riconoscerà la versione **solo** dalle impronte dei singoli file `.IO` e di `CAC40.FIC`, mai dall'archivio che li contiene: le copie del gioco circolano in archivi diversi. `SOS.FIC` e `HIGH` sono esclusi dal controllo perché possono cambiare giocando.
 
 | File | Byte | SHA-256 |
 | --- | --- | --- |
