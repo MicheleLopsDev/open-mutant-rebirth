@@ -33,14 +33,14 @@ tasks.named<JavaExec>("run") {
     jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
 
-// Il confronto con il riferimento legge la cartella delle immagini da local.properties, che non va su git.
+// I confronti con il riferimento leggono le cartelle delle immagini e del gioco da local.properties, che non va su git.
 tasks.named<Test>("test") {
     val localProperties = rootProject.file("local.properties")
     if (localProperties.exists()) {
         val properties = Properties()
         localProperties.inputStream().use { properties.load(it) }
-        properties.getProperty("omr.reference.dir")?.let { path ->
-            systemProperty("omr.reference.dir", rootProject.file(path).absolutePath)
+        for (name in listOf("omr.reference.dir", "omr.game.dir")) {
+            properties.getProperty(name)?.let { path -> systemProperty(name, rootProject.file(path).absolutePath) }
         }
     }
 }

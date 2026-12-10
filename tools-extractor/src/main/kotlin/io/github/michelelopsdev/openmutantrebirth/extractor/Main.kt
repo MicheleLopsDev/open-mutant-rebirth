@@ -12,9 +12,15 @@ import kotlin.system.exitProcess
 private const val USAGE = """Uso:
   --verify <cartella>       controlla che la cartella contenga la versione supportata di Metal Mutant
   --hashes <cartella>       stampa nome, dimensione e SHA-256 di ogni file, nel formato di supported-game.json
-  --compare-memory <file>   confronta ambiente DOS e tabelle con l'immagine salvata dal riferimento"""
+  --compare-memory <file>   confronta ambiente DOS e tabelle con l'immagine salvata dal riferimento
+  --compare-boot <cartella del gioco> <cartella dei riferimenti>
+                            avvia il motore con EGA, CGA e VGA e confronta memoria e registri con il riferimento"""
 
 fun main(args: Array<String>) {
+    if (args.size == 3 && args[0] == "--compare-boot") {
+        compareBoot(folderOrStop(File(args[1])), folderOrStop(File(args[2])))
+        return
+    }
     if (args.size != 2) stopWith(USAGE)
     val path = File(args[1])
     when (args[0]) {
@@ -60,4 +66,19 @@ private fun compareMemory(file: File) {
     } else {
         stopWith(difference.describe())
     }
+}
+
+private fun compareBoot(gameFolder: File, referenceFolder: File) {
+    val reference = BootReference(referenceFolder)
+    var allEqual = true
+    for ((display, name) in BootReference.DISPLAYS) {
+        val difference = reference.compare(readGameFolder(gameFolder), display)
+        if (difference == null) {
+            println("$name: identica al riferimento, memoria e registri.")
+        } else {
+            println("$name: $difference")
+            allEqual = false
+        }
+    }
+    if (!allEqual) exitProcess(1)
 }
