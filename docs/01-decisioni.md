@@ -6,6 +6,8 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-10 | Versione supportata: MS-DOS inglese dai floppy del maintainer, riconosciuta dalle impronte SHA-256 dei file `.IO` e di `CAC40.FIC` (vedi [Versione del gioco](07-versione-del-gioco.md)) | È la copia disponibile; le impronte garantiscono che il motore lavori sui file attesi |
+| 2026-12-10 | Solo Metal Mutant: porting guidato in Kotlin di `metal-mutant-web`, senza pensare per ora ad altri giochi ALIS né a Ultima VIII | Il traguardo più vicino e più sicuro; le altre idee restano documentate ([Revisione](03-revisione-analisi.md#51-come-usare-i-progetti-di-riferimento), [Ultima VIII](06-valutazione-ultima8.md)) |
 | 2026-12-10 | Licenza GPLv3, come ScummVM e come il progetto precedente del maintainer | Chi modifica e ridistribuisce il motore deve restare open source; il codice MIT di riferimento si può usare dentro un progetto GPLv3 mantenendo la nota di copyright |
 | 2026-12-10 | Nessun file del gioco nel repository, nei test o nei pacchetti: l'utente indica la cartella con i suoi file originali | Il gioco non è libero |
 | 2026-12-10 | Nessuna emulazione di PC o MS-DOS: si reimplementa la macchina virtuale ALIS | Approccio ScummVM, codice più piccolo e portabile |

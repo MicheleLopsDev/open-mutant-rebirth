@@ -10,6 +10,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 4. [Licenze e marchi](04-licenze-e-marchi.md): cosa è libero, cosa no, e le regole che ne derivano.
 5. [Stile del codice](05-stile-del-codice.md): codice da esempio per chi inizia con Kotlin, pochi commenti, solo dove servono.
 6. [Valutazione di Ultima VIII](06-valutazione-ultima8.md): quanto sarebbe difficile aggiungere Ultima VIII: Pagan, confronto con Metal Mutant.
+7. [Versione del gioco](07-versione-del-gioco.md): la copia supportata, i file necessari e le impronte SHA-256.
 
 ## Flusso di lavoro
 

@@ -26,7 +26,7 @@ Open Mutant Rebirth riscrive quella macchina virtuale in Kotlin, con l'approccio
 
 Questo progetto **non include nessun file del gioco**: né script, né grafica, né suoni, né l'eseguibile originale. Contiene solo il codice del motore, scritto da zero.
 
-Per giocare devi procurarti la versione originale per MS-DOS e indicare all'app la cartella che contiene i suoi file (`MAIN.IO` e gli altri `.IO`, `CAC40.FIC`, `SOS.FIC`). `METAL.EXE` non serve.
+Per giocare devi procurarti la versione originale per MS-DOS e indicare all'app la cartella che contiene i suoi file (`MAIN.IO` e gli altri `.IO`, `CAC40.FIC`, `SOS.FIC`). `METAL.EXE` non serve. La versione supportata è quella MS-DOS inglese descritta in [Versione del gioco](docs/07-versione-del-gioco.md).
 
 "Metal Mutant" e "Silmarils" sono marchi dei rispettivi proprietari. Open Mutant Rebirth è un progetto indipendente, non affiliato né approvato da loro. Dettagli in [Licenze e marchi](docs/04-licenze-e-marchi.md).
 
@@ -67,6 +67,7 @@ La suddivisione è ancora da confermare: vedi [Revisione dell'analisi](docs/03-r
 | [Revisione dell'analisi](docs/03-revisione-analisi.md) | Verifiche, correzioni e progetti esistenti da usare come riferimento |
 | [Licenze e marchi](docs/04-licenze-e-marchi.md) | Cosa è libero, cosa no, e cosa ne consegue |
 | [Stile del codice](docs/05-stile-del-codice.md) | Come scriviamo il codice e i commenti |
+| [Versione del gioco](docs/07-versione-del-gioco.md) | La copia supportata, i file necessari, le impronte SHA-256 |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

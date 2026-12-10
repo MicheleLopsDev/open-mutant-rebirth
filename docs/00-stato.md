@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 10 dicembre 2026
-**Fase attuale:** analisi. Nessuna riga di codice.
+**Fase attuale:** analisi. Nessuna riga di codice. Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -18,6 +18,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Prima revisione dell'analisi e ricerca dei progetti esistenti | [Revisione dell'analisi](03-revisione-analisi.md) |
 | 2026-12-10 | Valutazione di un motore ALIS generico: dati, versioni, difficoltà, opzione ibrida | [Revisione dell'analisi](03-revisione-analisi.md#51-come-usare-i-progetti-di-riferimento) |
 | 2026-12-10 | Valutazione di un porting di Ultima VIII: Pagan | [Valutazione di Ultima VIII](06-valutazione-ultima8.md) |
+| 2026-12-10 | Scelta: solo Metal Mutant, porting guidato di `metal-mutant-web` | [Decisioni](01-decisioni.md) |
+| 2026-12-10 | Analisi della copia del gioco del maintainer: versione, file necessari, impronte SHA-256 | [Versione del gioco](07-versione-del-gioco.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -26,17 +28,16 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Scegliere come usare i progetti di riferimento (vedi decisione aperta 1).
-2. Documento sull'analisi dei file del gioco (`.IO`, `.FIC`) con le versioni supportate e le impronte SHA-256.
-3. Documento di architettura con moduli, versioni delle librerie e piano a fasi.
-4. Scheletro del progetto per Android Studio (Gradle KTS, version catalog, moduli vuoti), solo dopo le scelte sopra.
+1. Il maintainer prova la sua copia nella versione online di `metal-mutant-web` (vedi [Versione del gioco](07-versione-del-gioco.md#4-da-verificare)).
+2. Documento di architettura: moduli, versioni delle librerie verificate, piano a fasi del porting file per file.
+3. Lista di classi e risorse della prima sessione di sviluppo.
+4. Scheletro del progetto per Android Studio (Gradle KTS, version catalog, moduli vuoti).
 
 ## Decisioni aperte
 
 L'elenco completo, con pro e contro, è in [Revisione dell'analisi](03-revisione-analisi.md#5-decisioni-da-prendere).
 
-1. Come usare `metal-mutant-web` e `ALIS`: porting guidato, scrittura da zero, motore ALIS generico o via ibrida (consigliata).
-2. Primo obiettivo: PC prima (come la roadmap) o Android prima.
-3. Audio su Android: `AudioTrack` o Oboe.
-4. `minSdk` di Android.
-5. Se e quando fare Ultima VIII, in un repository separato (vedi [Valutazione di Ultima VIII](06-valutazione-ultima8.md)).
+1. Primo obiettivo: PC prima (consigliato) o Android prima.
+2. Audio su Android: `AudioTrack` (consigliato) o Oboe.
+3. `minSdk` di Android: 23 (consigliato) o 26.
+4. Se e quando fare Ultima VIII, in un repository separato (vedi [Valutazione di Ultima VIII](06-valutazione-ultima8.md)).

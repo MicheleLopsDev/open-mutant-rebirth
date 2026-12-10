@@ -122,4 +122,4 @@ In entrambi i casi il motore sta nel modulo comune fin dal primo giorno.
 
 ### 5.5 Versione del gioco supportata
 
-Serve sapere da dove arriva la copia del maintainer (dischetti originali, archivio) per calcolare le impronte e scrivere nel README dove procurarsi il gioco. Al momento Metal Mutant non risulta in vendita sui negozi digitali (su GOG è solo nella lista dei desideri).
+Risolta: il maintainer ha fornito la sua copia MS-DOS inglese, dai floppy originali. Analisi e impronte in [Versione del gioco](07-versione-del-gioco.md).
