@@ -14,6 +14,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 8. [Architettura](08-architettura.md): moduli, versioni, come si porta il motore di riferimento, come si verifica, piano a fasi.
 9. [Sessione 1: importazione del gioco](09-sessione-1-importazione.md): lista di classi, risorse e test della prima sessione di sviluppo.
 10. [Sessione 2: memoria, tabelle e ambiente DOS](10-sessione-2-memoria.md): lista di classi, risorse e test della prima parte della fase 1.
+11. [Sessione 3: avvio completo](11-sessione-3-avvio.md): lista di classi, risorse e test della seconda parte della fase 1, fino alla prima passata degli script.
 
 ## Flusso di lavoro
 

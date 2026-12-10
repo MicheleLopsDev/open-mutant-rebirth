@@ -81,6 +81,7 @@ Dettagli in [Architettura](docs/08-architettura.md).
 | [Architettura](docs/08-architettura.md) | Moduli, versioni, porting, verifica, piano a fasi |
 | [Sessione 1](docs/09-sessione-1-importazione.md) | Classi, risorse e test della prima sessione di sviluppo |
 | [Sessione 2](docs/10-sessione-2-memoria.md) | Classi, risorse e test della prima parte della fase 1: memoria, tabelle, ambiente DOS |
+| [Sessione 3](docs/11-sessione-3-avvio.md) | Classi, risorse e test della seconda parte della fase 1: avvio completo fino alla prima passata |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

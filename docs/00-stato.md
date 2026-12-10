@@ -28,11 +28,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Sessione 1 scritta dall'assistente: importazione del gioco sul PC con verifica dei singoli file, `--verify` e `--hashes`, 29 test; provata sul PC del maintainer | [Sessione 1](09-sessione-1-importazione.md#7-implementazione) |
 | 2026-12-10 | Lista di classi e risorse della sessione 2 (memoria, tabelle del programma, ambiente DOS); fase 1 divisa in due sessioni | [Sessione 2](10-sessione-2-memoria.md) |
 | 2026-12-10 | Sessione 2 scritta dall'assistente: memoria, tabelle del programma, macchina e ambiente DOS; memoria identica byte per byte a `metal-mutant-web`; 62 test | [Sessione 2](10-sessione-2-memoria.md#7-implementazione) |
+| 2026-12-10 | Lista di classi e risorse della sessione 3 (avvio completo fino alla prima passata degli script) | [Sessione 3](11-sessione-3-avvio.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Nessuna attività in corso.
+- Sessione 3: porting dell'avvio e confronto con il riferimento per EGA, CGA e VGA (vedi [Sessione 3](11-sessione-3-avvio.md)).
 
 ## Prossimi passi
 
