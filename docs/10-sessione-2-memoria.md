@@ -66,3 +66,34 @@ Tutte in `:engine-alis`, pacchetto `io.github.michelelopsdev.openmutantrebirth.e
 Il maintainer indica i numeri delle classi che vuole scrivere lui, oppure dice "fai tutto tu". Classi consigliate per allenarsi: **4 `Memory`** (array di byte, little endian, casi limite) e **6 `ProgramData`**, almeno le tabelle calcolate con formule.
 
 Serve anche un sì per il prerequisito: **installare Node.js e clonare `metal-mutant-web` in `C:\PERSONALE`**, oppure fare la verifica in un altro modo.
+
+## 7. Implementazione
+
+*10 dicembre 2026.* Il maintainer ha chiesto all'assistente di scrivere tutto (anche nelle prossime sessioni) e di guardare il codice alla fine. Ogni file portato dice in cima da quale file di `metal-mutant-web` viene; la licenza MIT del riferimento è in `engine-alis/LICENSE-metal-mutant-web.txt`.
+
+| Modulo | File |
+| --- | --- |
+| `:engine-alis` | `MemoryLayout.kt`, `EngineMath.kt`, `EngineException.kt`, `Memory.kt`, `MemoryImage.kt` (con `FarPointer`), `ProgramData.kt` (con `ProgramTable`), `Machine.kt` (con `DisplayAdapter` e `ServiceNote`), `DosEnvironment.kt` (con `environmentAndTables`); test `MemoryTest`, `MemoryImageTest`, `EngineMathTest`, `ProgramDataTest`, `DosEnvironmentTest` |
+| `:tools-extractor` | `ReferenceImage.kt` (con `MemoryDifference`), `Main.kt` con `--compare-memory`, `reference/dump-reference.mjs`; test `ReferenceImageTest` |
+
+Scelte nel porting:
+
+- `Memory` lavora sull'array che riceve, senza copiarlo: è il `Memory.wrap` del riferimento, l'unico modo in cui lo usa `Image`. I messaggi d'errore sono quelli del riferimento.
+- `EngineException.kt` contiene solo `NotPortedYet`: per gli altri errori del riferimento bastano le eccezioni standard di Kotlin, come previsto.
+- `Machine` è una classe con parametri con nome e valori predefiniti, al posto dell'oggetto di impostazioni: un'impostazione sconosciuta non compila, quindi non serve l'errore del riferimento.
+- `DosEnvironment` non imposta ancora la cartella corrente di DOS (`LIFE.DOS.cwd`): arriva nella sessione 3, con la lettura dei file.
+
+Test: 62 in tutto il progetto (33 nuovi in questa sessione), tutti verdi.
+
+**Confronto con il riferimento**: la memoria dopo ambiente DOS e tabelle (display EGA, `machine_for(3)`) è **identica byte per byte** a quella di `metal-mutant-web`, al primo tentativo. Lo dicono sia `--compare-memory` sia il test `ambiente e tabelle sono identici al riferimento`.
+
+Per rigenerare il riferimento (dalla cartella del progetto, con `metal-mutant-web` clonato in `C:\PERSONALE`):
+
+```
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference/environment-and-tables.bin
+gradlew.bat :tools-extractor:run --args="--compare-memory games/metal-mutant/reference/environment-and-tables.bin"
+```
+
+In `local.properties` serve la riga `omr.reference.dir=games/metal-mutant/reference`. L'immagine resta fuori da git come tutta `games/`.
+
+Resta da verificare con il riferimento, nella sessione 3: registri della VM, impostazione dell'hardware, caricamento di `MAIN.IO` e la memoria alla prima passata degli script.
