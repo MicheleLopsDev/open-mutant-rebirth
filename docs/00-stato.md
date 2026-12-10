@@ -37,7 +37,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-- Sessione 5: fine del frame, disegno e ciclo del gioco; frame 0-2 dall'avvio (vedi [Sessione 5](14-sessione-5-fine-del-frame.md)).
+- Sessione 5: fine del frame, disegno e ciclo del gioco; frame 0-2 dall'avvio (vedi [Sessione 5](14-sessione-5-fine-del-frame.md)). **In pausa** su richiesta del maintainer, il 10 dicembre 2026: vedi [Stato del lavoro](14-sessione-5-fine-del-frame.md#stato-del-lavoro).
 
 ## Prossimi passi
 
