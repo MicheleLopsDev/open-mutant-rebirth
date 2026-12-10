@@ -19,8 +19,9 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core-vm")
+include(":engine-alis")
+include(":content-pack")
 include(":shared-ui")
-include(":app-desktop")
-include(":app-android")
-include(":tools")
+include(":app")
+include(":tools-extractor")
+include(":desktop")

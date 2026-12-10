@@ -35,13 +35,14 @@ Un porting fedele è pieno di indirizzi (`cs:[0x512]`) e di numeri di istruzione
 
 | Modulo | Tipo | Contenuto | Dipende da |
 | --- | --- | --- | --- |
-| `:core-vm` | Kotlin Multiplatform, solo codice comune | Il motore portato: memoria, avvio, interprete, istruzioni, rendering in un framebuffer 320x200, registro dei suoni, sintesi PCM dello speaker, controllo SHA-256 dei file | Solo la libreria standard |
-| `:shared-ui` | Kotlin Multiplatform + Compose Multiplatform | Schermata di gioco (Canvas con pixel nitidi), menu di pausa, impostazioni (video, audio, autosave), ciclo di gioco a 50 Hz, autosave | `:core-vm` |
-| `:app-desktop` | Kotlin JVM + Compose Desktop | `main()`, finestra, scelta della cartella, audio con `javax.sound.sampled`, tastiera | `:shared-ui` |
-| `:app-android` | Applicazione Android | `MainActivity`, scelta della cartella con Storage Access Framework, audio con `AudioTrack`, HUD touch | `:shared-ui` |
-| `:tools` | Kotlin JVM, riga di comando | Strumenti per il PC: verifica dei file, confronto con il motore di riferimento (vedi 5) | `:core-vm` |
+| `:engine-alis` | Kotlin Multiplatform, solo codice comune | Il motore portato: memoria, avvio, interprete, istruzioni, rendering in un framebuffer 320x200, registro dei suoni, sintesi PCM dello speaker, controllo SHA-256 dei file | Solo la libreria standard |
+| `:content-pack` | Kotlin Multiplatform, solo codice comune | Riconoscimento dei file del gioco e, più avanti, pacchetti di traduzione (come in Z-Machine Rebirth) | `:engine-alis` |
+| `:shared-ui` | Kotlin Multiplatform + Compose Multiplatform | Schermata di gioco (Canvas con pixel nitidi), menu di pausa, impostazioni (video, audio, autosave), ciclo di gioco a 50 Hz, autosave | `:engine-alis` |
+| `:desktop` | Kotlin JVM + Compose Desktop | `main()`, finestra, scelta della cartella, audio con `javax.sound.sampled`, tastiera | `:shared-ui` |
+| `:app` | Applicazione Android | `MainActivity`, scelta della cartella con Storage Access Framework, audio con `AudioTrack`, HUD touch | `:shared-ui` |
+| `:tools-extractor` | Kotlin JVM, riga di comando | Strumenti per il PC: verifica dei file, confronto con il motore di riferimento (vedi 5) | `:engine-alis` |
 
-Rispetto all'analisi iniziale si aggiungono `:shared-ui`, perché schermata e menu sono uguali su Android e PC (come in Z-Machine Rebirth), e `:tools` per le verifiche.
+Rispetto all'analisi iniziale si aggiungono `:shared-ui`, perché schermata e menu sono uguali su Android e PC (come in Z-Machine Rebirth), e `:tools-extractor` per le verifiche. I nomi dei moduli e delle cartelle sono gli stessi di Z-Machine Rebirth (`engine-alis` al posto di `engine-zmachine`), con il pacchetto base `io.github.michelelopsdev.openmutantrebirth`.
 
 Le parti che cambiano tra piattaforme sono poche e stanno solo nei moduli `app-*`: scelta della cartella, uscita audio, cartella dei dati. Si passano a `:shared-ui` come parametri, senza `expect`/`actual` dove basta una funzione.
 
@@ -76,7 +77,7 @@ Verificate il 10 dicembre 2026 su Maven Central e sulle note di rilascio. Le ult
 La regola: **il motore Kotlin deve produrre la stessa memoria del motore di riferimento, frame per frame.**
 
 - **Registrazioni di riferimento**: uno script Node esegue `metal-mutant-web` sui file del maintainer, con una sequenza di tasti fissa, e salva per ogni frame l'impronta della memoria (e ogni tanto la memoria intera). Le registrazioni restano sul PC, perché contengono dati del gioco.
-- **Test di confronto** in `:tools`: il motore Kotlin rifà la stessa partita e confronta le impronte; al primo frame diverso dice quale indirizzo è cambiato.
+- **Test di confronto** in `:tools-extractor`: il motore Kotlin rifà la stessa partita e confronta le impronte; al primo frame diverso dice quale indirizzo è cambiato.
 - **Test unitari** per le parti piccole: aritmetica, memoria, tabelle generate, palette, decodifica dei suoni.
 - I test che usano i file del gioco leggono il percorso da `local.properties`; se manca, non fanno nulla.
 

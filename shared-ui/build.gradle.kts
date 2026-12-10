@@ -14,14 +14,15 @@ kotlin {
     }
 
     android {
-        namespace = "io.github.michelelopsdev.openmutant.ui"
+        namespace = "io.github.michelelopsdev.openmutantrebirth.ui"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core-vm"))
+            implementation(project(":engine-alis"))
+            implementation(project(":content-pack"))
             // api perché App() è una funzione @Composable usata dalle app
             api(libs.compose.runtime)
             implementation(libs.compose.foundation)

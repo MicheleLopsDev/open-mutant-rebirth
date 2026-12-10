@@ -6,6 +6,7 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-10 | Stessa struttura di cartelle e moduli di Z-Machine Rebirth (`engine-alis`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`, `games`), pacchetto base `io.github.michelelopsdev.openmutantrebirth` | Richiesta del maintainer: stesso modo di lavorare, si ritrova tutto dove se lo aspetta |
 | 2026-12-10 | Versione supportata: MS-DOS inglese dai floppy del maintainer, riconosciuta dalle impronte SHA-256 dei file `.IO` e di `CAC40.FIC` (vedi [Versione del gioco](07-versione-del-gioco.md)) | È la copia disponibile; le impronte garantiscono che il motore lavori sui file attesi |
 | 2026-12-10 | Solo Metal Mutant: porting guidato in Kotlin di `metal-mutant-web`, senza pensare per ora ad altri giochi ALIS né a Ultima VIII | Il traguardo più vicino e più sicuro; le altre idee restano documentate ([Revisione](03-revisione-analisi.md#51-come-usare-i-progetti-di-riferimento), [Ultima VIII](06-valutazione-ultima8.md)) |
 | 2026-12-10 | Licenza GPLv3, come ScummVM e come il progetto precedente del maintainer | Chi modifica e ridistribuisce il motore deve restare open source; il codice MIT di riferimento si può usare dentro un progetto GPLv3 mantenendo la nota di copyright |

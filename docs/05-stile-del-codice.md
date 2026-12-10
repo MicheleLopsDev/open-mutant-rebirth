@@ -12,7 +12,7 @@ Il codice di Open Mutant Rebirth deve servire da **esempio per chi inizia a prog
 - **Funzioni brevi con nomi che dicono cosa fanno**: `readScriptHeader`, `runFrame`, `drawSprite`.
 - **Nomi per esteso**: `objectIndex` e non `objIdx`; le abbreviazioni solo se sono quelle del formato originale.
 - **Costrutti Kotlin di base**: `data class`, `when`, funzioni di estensione solo se rendono il codice più chiaro. Coroutine e Flow solo dove servono davvero (per esempio nella UI e nel ciclo di gioco).
-- **Il motore non conosce la piattaforma**: `:core-vm` è Kotlin puro, senza Android, senza Compose, senza file system diretto.
+- **Il motore non conosce la piattaforma**: `:engine-alis` è Kotlin puro, senza Android, senza Compose, senza file system diretto.
 
 ## 2. Commenti
 

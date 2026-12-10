@@ -51,11 +51,12 @@ Per giocare devi procurarti la versione originale per MS-DOS e indicare all'app 
 
 | Modulo | Ruolo |
 | --- | --- |
-| `:core-vm` | Motore in Kotlin puro: file del gioco, memoria, interprete ALIS, scheduler, framebuffer 320x200, sintesi audio |
+| `:engine-alis` | Motore in Kotlin puro: file del gioco, memoria, interprete ALIS, scheduler, framebuffer 320x200, sintesi audio |
+| `:content-pack` | Riconoscimento dei file del gioco e pacchetti di traduzione |
 | `:shared-ui` | Interfaccia Compose comune: schermata di gioco, menu, impostazioni, autosave |
-| `:app-desktop` | App per PC: finestra, scelta della cartella, audio, tastiera |
-| `:app-android` | App Android: scelta della cartella del gioco, audio, HUD touch |
-| `:tools` | Strumenti per il PC: verifica dei file e confronto con il motore di riferimento |
+| `:desktop` | App per PC: finestra, scelta della cartella, audio, tastiera |
+| `:app` | App Android: scelta della cartella del gioco, audio, HUD touch |
+| `:tools-extractor` | Strumenti per il PC: verifica dei file e confronto con il motore di riferimento |
 
 Dettagli in [Architettura](docs/08-architettura.md).
 
@@ -64,7 +65,7 @@ Dettagli in [Architettura](docs/08-architettura.md).
 1. Clona il repository.
 2. In Android Studio scegli **File > Open** e seleziona la cartella del progetto.
 3. Attendi la sincronizzazione di Gradle (serve JDK 17 o superiore; quello incluso in Android Studio va bene).
-4. Esegui `app-android` per il telefono o l'emulatore, oppure il task `:app-desktop:run` per il PC.
+4. Esegui `app` per il telefono o l'emulatore, oppure il task `:desktop:run` per il PC.
 
 ## Documentazione
 

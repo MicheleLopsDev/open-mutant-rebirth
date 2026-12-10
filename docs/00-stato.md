@@ -23,6 +23,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | La copia del maintainer parte in `metal-mutant-web`: compatibile con il motore di riferimento | [Versione del gioco](07-versione-del-gioco.md#4-da-verificare) |
 | 2026-12-10 | Architettura: moduli, ultime versioni verificate, metodo di porting e di verifica, piano a fasi | [Architettura](08-architettura.md) |
 | 2026-12-10 | Scheletro per Android Studio: Gradle KTS, version catalog, wrapper, moduli `core-vm`, `shared-ui`, `app-desktop`, `app-android`, `tools` con una schermata di prova | [Architettura](08-architettura.md#2-moduli) |
+| 2026-12-10 | Stessa struttura di cartelle e moduli di Z-Machine Rebirth: `engine-alis`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`; versioni collaudate di Z-Machine Rebirth | [Architettura](08-architettura.md#2-moduli) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
