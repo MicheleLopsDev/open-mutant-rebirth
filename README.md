@@ -82,6 +82,8 @@ Dettagli in [Architettura](docs/08-architettura.md).
 | [Sessione 1](docs/09-sessione-1-importazione.md) | Classi, risorse e test della prima sessione di sviluppo |
 | [Sessione 2](docs/10-sessione-2-memoria.md) | Classi, risorse e test della prima parte della fase 1: memoria, tabelle, ambiente DOS |
 | [Sessione 3](docs/11-sessione-3-avvio.md) | Classi, risorse e test della seconda parte della fase 1: avvio completo fino alla prima passata |
+| [Fase 2](docs/12-fase-2-interprete.md) | Interprete e istruzioni: divisione in sessioni e verifica passata per passata |
+| [Sessione 4](docs/13-sessione-4-interprete.md) | Classi, risorse e test della prima sessione della fase 2: interprete, flusso ed espressioni |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

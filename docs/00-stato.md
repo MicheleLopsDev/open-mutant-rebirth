@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 10 dicembre 2026
-**Fase attuale:** fase 1 conclusa: memoria e avvio completo fino alla prima passata degli script sono portati e identici al riferimento per EGA, CGA e VGA. Prossima: fase 2, interprete e istruzioni. Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
+**Fase attuale:** fase 2, interprete e istruzioni (fase 1 conclusa: memoria e avvio identici al riferimento per EGA, CGA e VGA). Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -30,15 +30,16 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Sessione 2 scritta dall'assistente: memoria, tabelle del programma, macchina e ambiente DOS; memoria identica byte per byte a `metal-mutant-web`; 62 test | [Sessione 2](10-sessione-2-memoria.md#7-implementazione) |
 | 2026-12-10 | Lista di classi e risorse della sessione 3 (avvio completo fino alla prima passata degli script) | [Sessione 3](11-sessione-3-avvio.md) |
 | 2026-12-10 | Sessione 3 scritta dall'assistente: VM, interrupt, I/O, caricatore di livelli e avvio; memoria e registri alla prima passata identici byte per byte a `metal-mutant-web` per EGA, CGA e VGA; 85 test | [Sessione 3](11-sessione-3-avvio.md#implementazione) |
+| 2026-12-10 | Analisi della fase 2: divisione in quattro sessioni, verifica di ogni passata dallo stato del riferimento; lista di classi della sessione 4 | [Fase 2](12-fase-2-interprete.md), [Sessione 4](13-sessione-4-interprete.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Nessuna attività in corso.
+- Sessione 4: interprete, flusso ed espressioni; confronto delle passate dei frame 0-2 (vedi [Sessione 4](13-sessione-4-interprete.md)).
 
 ## Prossimi passi
 
-1. Fase 2: l'interprete degli script e le istruzioni (`vm.js` e i file `ops_*.js`), con la lista di classi e risorse prima del codice e il confronto con il riferimento passata per passata (vedi [Architettura](08-architettura.md#6-piano-a-fasi)).
+1. Sessioni 5-7 della fase 2: fine del frame e disegno; oggetti, vita, ricerca e viste; suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
 2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte

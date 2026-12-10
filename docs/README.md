@@ -15,6 +15,8 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 9. [Sessione 1: importazione del gioco](09-sessione-1-importazione.md): lista di classi, risorse e test della prima sessione di sviluppo.
 10. [Sessione 2: memoria, tabelle e ambiente DOS](10-sessione-2-memoria.md): lista di classi, risorse e test della prima parte della fase 1.
 11. [Sessione 3: avvio completo](11-sessione-3-avvio.md): lista di classi, risorse e test della seconda parte della fase 1, fino alla prima passata degli script.
+12. [Fase 2: interprete e istruzioni](12-fase-2-interprete.md): come gira il gioco nel riferimento, divisione della fase 2 in sessioni, metodo di verifica passata per passata.
+13. [Sessione 4: interprete, flusso ed espressioni](13-sessione-4-interprete.md): lista di classi, risorse e test della prima sessione della fase 2.
 
 ## Flusso di lavoro
 
