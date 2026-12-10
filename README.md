@@ -51,11 +51,13 @@ Per giocare devi procurarti la versione originale per MS-DOS e indicare all'app 
 
 | Modulo | Ruolo |
 | --- | --- |
-| `:core-vm` | Motore in Kotlin puro: file del gioco, memoria, interprete ALIS, scheduler, framebuffer 320x200, sintesi audio, stato dei comandi |
-| `:app-android` | App Android: scelta della cartella del gioco, schermo, audio, HUD touch |
-| `:app-desktop` | App per PC: scelta della cartella, finestra, audio, tastiera e gamepad |
+| `:core-vm` | Motore in Kotlin puro: file del gioco, memoria, interprete ALIS, scheduler, framebuffer 320x200, sintesi audio |
+| `:shared-ui` | Interfaccia Compose comune: schermata di gioco, menu, impostazioni, autosave |
+| `:app-desktop` | App per PC: finestra, scelta della cartella, audio, tastiera |
+| `:app-android` | App Android: scelta della cartella del gioco, audio, HUD touch |
+| `:tools` | Strumenti per il PC: verifica dei file e confronto con il motore di riferimento |
 
-La suddivisione è ancora da confermare: vedi [Revisione dell'analisi](docs/03-revisione-analisi.md).
+Dettagli in [Architettura](docs/08-architettura.md).
 
 ## Documentazione
 
@@ -68,6 +70,7 @@ La suddivisione è ancora da confermare: vedi [Revisione dell'analisi](docs/03-r
 | [Licenze e marchi](docs/04-licenze-e-marchi.md) | Cosa è libero, cosa no, e cosa ne consegue |
 | [Stile del codice](docs/05-stile-del-codice.md) | Come scriviamo il codice e i commenti |
 | [Versione del gioco](docs/07-versione-del-gioco.md) | La copia supportata, i file necessari, le impronte SHA-256 |
+| [Architettura](docs/08-architettura.md) | Moduli, versioni, porting, verifica, piano a fasi |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

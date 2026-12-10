@@ -21,6 +21,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Scelta: solo Metal Mutant, porting guidato di `metal-mutant-web` | [Decisioni](01-decisioni.md) |
 | 2026-12-10 | Analisi della copia del gioco del maintainer: versione, file necessari, impronte SHA-256 | [Versione del gioco](07-versione-del-gioco.md) |
 | 2026-12-10 | La copia del maintainer parte in `metal-mutant-web`: compatibile con il motore di riferimento | [Versione del gioco](07-versione-del-gioco.md#4-da-verificare) |
+| 2026-12-10 | Architettura: moduli, ultime versioni verificate, metodo di porting e di verifica, piano a fasi | [Architettura](08-architettura.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -29,9 +30,9 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Documento di architettura: moduli, versioni delle librerie verificate, piano a fasi del porting file per file.
-2. Lista di classi e risorse della prima sessione di sviluppo.
-3. Scheletro del progetto per Android Studio (Gradle KTS, version catalog, moduli vuoti).
+1. Conferma delle scelte aperte qui sotto.
+2. Lista di classi e risorse della fase 0 (scheletro, lettura della cartella, SHA-256), vedi [Architettura](08-architettura.md#6-piano-a-fasi).
+3. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
 
 ## Decisioni aperte
 
