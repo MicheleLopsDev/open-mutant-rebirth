@@ -1,0 +1,26 @@
+package io.github.michelelopsdev.openmutantrebirth.content
+
+import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
+
+// Copia il gioco nella cartella dei dati dell'app, ma solo se è la versione supportata.
+class GameInstaller(dataFolder: String, private val game: SupportedGame) {
+    val gameFolder = "$dataFolder/games/${game.id}"
+    private val propertiesPath = "$gameFolder/game.properties"
+
+    // game.properties si scrive per ultimo: se manca, l'installazione non è finita.
+    fun isInstalled(): Boolean = fileExists(propertiesPath)
+
+    fun install(files: GameFiles): VerificationResult {
+        val result = GameVerifier(game).verify(files)
+        if (result != VerificationResult.Recognized) return result
+
+        for (name in game.requiredFileNames()) {
+            writeFile("$gameFolder/$name", files.read(name)!!)
+        }
+        writeSettings(
+            propertiesPath,
+            mapOf("id" to game.id, "version" to game.version.toString(), "installedOn" to today()),
+        )
+        return result
+    }
+}
