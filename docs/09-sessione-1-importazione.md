@@ -68,3 +68,28 @@ Il JSON si legge con **kotlinx.serialization** (versione 1.12.0, la stessa di Z-
 ## 6. Da scegliere
 
 Il maintainer indica i numeri delle classi che vuole scrivere lui (per esempio "1, 4"). Classi consigliate per allenarsi: **1 `GameFiles`** (strutture dati di base) e **4 `GameVerifier`** (logica con risultati diversi e test). Se dice "fai tutto tu", le scrive l'assistente.
+
+## 7. Implementazione
+
+*10 dicembre 2026.* Il maintainer ha chiesto all'assistente di scrivere tutte le classi. Le soluzioni già collaudate in Z-Machine Rebirth (SHA-256 e file con `expect`/`actual`, JSON con kotlinx.serialization, cartella dei dati, test con il percorso in `local.properties`) sono riprese così come sono, con i nomi adattati.
+
+| Modulo | File |
+| --- | --- |
+| `:engine-alis` | `GameFiles.kt`; test `GameFilesTest.kt` |
+| `:content-pack` | `Sha256.kt`, `ResourceReader.kt`, `FileStorage.kt` (comuni, con le versioni `jvm` e `android`), `SupportedGame.kt`, `GameVerifier.kt`, `GameInstaller.kt`, `GameFolderReader.kt` (solo `jvm`), risorsa `supported-game.json`; test `Sha256Test`, `SupportedGameTest`, `GameVerifierTest`, `GameInstallerTest`, `GameFolderReaderTest`, `MetalMutantCopyTest` |
+| `:desktop` | `DataFolder.kt`, `FolderPicker.kt`, `Main.kt` |
+| `:shared-ui` | `ImportScreen.kt` (con `ImportState` e `importStateFor`), `App.kt`; test `ImportStateTest` |
+| `:app` | `MainActivity.kt`: passa a `App` la cartella privata; la scelta della cartella arriva con la fase 7 |
+| `:tools-extractor` | `Main.kt` con `--verify` e `--hashes` |
+
+Differenze dalla lista:
+
+- **`GameFolderReader` sta in `:content-pack` (parte `jvm`) e non in `:desktop`**: serve anche a `:tools-extractor`, che non dipende da `:desktop`. Così non c'è codice doppio.
+- **Niente stato "verifica in corso"**: la verifica di 34 file dura una frazione di secondo.
+- `GameVerifier` controlla prima i file mancanti, poi quelli diversi. Il messaggio "Non trovo MAIN.IO in questa cartella" lo scrive la schermata quando fra i mancanti c'è `MAIN.IO`.
+- `GameInstaller` copia solo i file richiesti (i 34 controllati più `SOS.FIC`) e scrive `game.properties` per ultimo: se l'installazione si interrompe, il gioco non risulta installato.
+- `supported-game.json` è stato generato dai file della copia del maintainer e confrontato con la tabella di [Versione del gioco](07-versione-del-gioco.md#3-impronte-dei-file-del-gioco): tutti i 34 file coincidono.
+
+Test: 29, tutti verdi, compreso `MetalMutantCopyTest` sulla copia vera (con `omr.game.dir=games/metal-mutant/gioco` in `local.properties`). `--verify games/metal-mutant/gioco` stampa "Riconosciuto: Metal Mutant, MS-DOS, lingua en".
+
+**Prova sul PC del maintainer** (10 dicembre 2026, `:desktop:run`): scelta la cartella `games\metal-mutant\gioco`, l'app mostra "Gioco installato." e copia in `%APPDATA%\OpenMutantRebirth\games\metal-mutant` i 35 file richiesti, identici agli originali, più `game.properties`. Alla riapertura mostra subito "Gioco installato.".
