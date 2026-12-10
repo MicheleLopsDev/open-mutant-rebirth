@@ -79,6 +79,7 @@ Dettagli in [Architettura](docs/08-architettura.md).
 | [Stile del codice](docs/05-stile-del-codice.md) | Come scriviamo il codice e i commenti |
 | [Versione del gioco](docs/07-versione-del-gioco.md) | La copia supportata, i file necessari, le impronte SHA-256 |
 | [Architettura](docs/08-architettura.md) | Moduli, versioni, porting, verifica, piano a fasi |
+| [Sessione 1](docs/09-sessione-1-importazione.md) | Classi, risorse e test della prima sessione di sviluppo |
 | [Valutazione di Ultima VIII](docs/06-valutazione-ultima8.md) | Difficoltà di un eventuale porting di Ultima VIII: Pagan |
 
 ## Contribuire

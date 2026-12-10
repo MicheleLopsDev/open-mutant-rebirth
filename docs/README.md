@@ -12,6 +12,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 6. [Valutazione di Ultima VIII](06-valutazione-ultima8.md): quanto sarebbe difficile aggiungere Ultima VIII: Pagan, confronto con Metal Mutant.
 7. [Versione del gioco](07-versione-del-gioco.md): la copia supportata, i file necessari e le impronte SHA-256.
 8. [Architettura](08-architettura.md): moduli, versioni, come si porta il motore di riferimento, come si verifica, piano a fasi.
+9. [Sessione 1: importazione del gioco](09-sessione-1-importazione.md): lista di classi, risorse e test della prima sessione di sviluppo.
 
 ## Flusso di lavoro
 

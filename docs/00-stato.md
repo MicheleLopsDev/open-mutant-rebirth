@@ -24,6 +24,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Architettura: moduli, ultime versioni verificate, metodo di porting e di verifica, piano a fasi | [Architettura](08-architettura.md) |
 | 2026-12-10 | Scheletro per Android Studio: Gradle KTS, version catalog, wrapper, moduli `core-vm`, `shared-ui`, `app-desktop`, `app-android`, `tools` con una schermata di prova | [Architettura](08-architettura.md#2-moduli) |
 | 2026-12-10 | Stessa struttura di cartelle e moduli di Z-Machine Rebirth: `engine-alis`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`; versioni collaudate di Z-Machine Rebirth | [Architettura](08-architettura.md#2-moduli) |
+| 2026-12-10 | Lista di classi e risorse della sessione 1 (importazione del gioco sul PC) | [Sessione 1](09-sessione-1-importazione.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
@@ -32,10 +33,9 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Prima build in Android Studio sul PC del maintainer (app per PC e APK di debug).
+1. Il maintainer sceglie le classi della sessione 1 che vuole scrivere.
 2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
-3. Lista di classi e risorse della fase 0 (scheletro, lettura della cartella, SHA-256), vedi [Architettura](08-architettura.md#6-piano-a-fasi).
-4. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
+3. Script Node per le registrazioni di riferimento, da eseguire sul PC del maintainer.
 
 ## Decisioni aperte
 

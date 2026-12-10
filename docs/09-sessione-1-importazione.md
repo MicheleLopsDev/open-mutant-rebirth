@@ -1,0 +1,68 @@
+# Sessione 1: importazione del gioco
+
+*Scritto il 10 dicembre 2026.* Prima sessione di sviluppo della fase 0 (vedi [Architettura](08-architettura.md#6-piano-a-fasi)): sul PC si sceglie la cartella del gioco, l'app controlla che sia la versione supportata e la copia nella sua cartella dei dati. Il motore non parte ancora.
+
+Come in Z-Machine Rebirth: qui sotto la lista di classi e risorse. **Il maintainer sceglie quelle che vuole scrivere**; per quelle riceve una traccia (cosa fa, ingressi e uscite, casi limite, test) e poi una revisione. Il resto lo scrive l'assistente.
+
+## 1. Cosa deve succedere
+
+1. Sul PC l'utente apre l'app e preme **Scegli la cartella del gioco**.
+2. Sceglie la cartella `METALMUT` (o quella che contiene `MAIN.IO`).
+3. L'app legge i file, controlla nomi e impronte SHA-256 con la versione supportata ([Versione del gioco](07-versione-del-gioco.md)).
+4. Se è tutto giusto copia i file nella sua cartella dei dati e mostra **Gioco installato**. Altrimenti dice quali file mancano o sono diversi, e non copia nulla. Il controllo è **bloccante**, come in Z-Machine Rebirth.
+5. Alla riapertura l'app trova il gioco già installato, senza ricontrollare.
+
+Su Android la stessa logica arriverà alla fase 7; cambierà solo la scelta della cartella (Storage Access Framework).
+
+## 2. Classi
+
+| # | Classe | Modulo | Cosa fa | Difficoltà |
+| --- | --- | --- | --- | --- |
+| 1 | `GameFiles` | `:engine-alis` | I file del gioco in memoria, con i nomi in maiuscolo come in DOS: `read`, `write`, `has`, `names`, `copy`. È il `Directory` di `files.js`, portato | Facile |
+| 2 | `Sha256` | `:content-pack` | Impronta SHA-256 di un array di byte, in esadecimale minuscolo. `expect`/`actual` di poche righe con `java.security.MessageDigest` per Android e PC | Facile |
+| 3 | `SupportedGame` | `:content-pack` | Descrizione della versione supportata letta da `supported-game.json`: titolo, piattaforma, lingua, elenco dei file con dimensione e impronta, file esclusi dal controllo | Facile |
+| 4 | `GameVerifier` | `:content-pack` | Confronta i file letti con `SupportedGame`. Risultato: `Recognized`, oppure `MissingFiles(nomi)`, oppure `DifferentFiles(nomi)` | Media |
+| 5 | `GameInstaller` | `:content-pack` | Se la verifica passa, copia i file nella cartella dei dati (`games/metal-mutant/`) e scrive `game.properties` con versione e data; dice se il gioco è già installato | Media |
+| 6 | `DataFolder` | `:desktop` | Cartella dei dati sul PC: `%APPDATA%\OpenMutantRebirth` su Windows, `~/Library/Application Support/OpenMutantRebirth` su macOS, `~/.local/share/open-mutant-rebirth` su Linux | Facile |
+| 7 | `FolderPicker` | `:desktop` | Finestra "Scegli cartella" di sistema (`JFileChooser` in modalità cartelle: `FileDialog` di Windows non sceglie cartelle) | Facile |
+| 8 | `GameFolderReader` | `:desktop` | Legge tutti i file di una cartella del PC in un `GameFiles`, ignorando le sottocartelle | Facile |
+| 9 | `ImportScreen` | `:shared-ui` | Schermata Compose: pulsante, stato (nessun gioco, verifica in corso, installato, errore con l'elenco dei file) | Media |
+| 10 | `App` (modifica) | `:shared-ui` | Mostra `ImportScreen` se il gioco non è installato, altrimenti la schermata nera di prova con "Gioco installato" | Facile |
+| 11 | `Main` (modifica) | `:tools-extractor` | Due comandi: `--verify <cartella>` stampa il risultato di `GameVerifier`; `--hashes <cartella>` stampa nomi, dimensioni e impronte nel formato di `supported-game.json`, per aggiungere altre versioni in futuro | Facile |
+
+Niente framework: gli oggetti si creano in `Main` e in `App` e si passano a mano.
+
+## 3. Risorse
+
+| Risorsa | Dove | Contenuto |
+| --- | --- | --- |
+| `supported-game.json` | `:content-pack`, risorse comuni | La versione MS-DOS inglese: 33 file `.IO` e `CAC40.FIC` con byte e SHA-256 (dalla tabella di [Versione del gioco](07-versione-del-gioco.md#3-impronte-dei-file-del-gioco)); `SOS.FIC` richiesto ma escluso dal controllo dell'impronta; `METAL.EXE`, `HIGH` e gli altri file ignorati |
+| Testi della schermata | `:shared-ui` | In italiano, scritti nel codice per ora; le traduzioni dell'interfaccia si valutano più avanti |
+
+Il JSON si legge con **kotlinx.serialization** (versione 1.12.0, la stessa di Z-Machine Rebirth), come da regola del progetto: dati in file JSON separati dal codice.
+
+## 4. Test
+
+| Test | Modulo | File del gioco? |
+| --- | --- | --- |
+| `GameFiles` legge un file con il nome in minuscolo o maiuscolo | `:engine-alis` | No |
+| `GameFiles.copy` non condivide i byte con l'originale | `:engine-alis` | No |
+| L'impronta di "abc" è quella nota dello standard SHA-256 | `:content-pack` | No |
+| `supported-game.json` si legge e ha 34 file da controllare | `:content-pack` | No |
+| `GameVerifier` dice quali file mancano (cartella finta) | `:content-pack` | No |
+| `GameVerifier` dice quali file sono diversi (cartella finta) | `:content-pack` | No |
+| `GameVerifier` ignora `SOS.FIC` modificato | `:content-pack` | No |
+| `GameInstaller` non copia nulla se la verifica fallisce | `:content-pack` | No |
+| La copia del maintainer è riconosciuta | `:desktop` o `:tools-extractor` | Sì: percorso da `local.properties` (`omr.game.dir=games/metal-mutant/gioco`); se manca, il test non fa nulla |
+
+## 5. Casi limite
+
+- Nomi dei file in minuscolo (copie da Linux o da altri archivi): si confrontano in maiuscolo.
+- Cartella con file in più (`DP30.COM`, file di antivirus): si ignorano.
+- `SOS.FIC` diverso perché contiene un salvataggio: si accetta.
+- Cartella sbagliata (per esempio quella sopra `METALMUT`): messaggio "Non trovo `MAIN.IO` in questa cartella".
+- Gioco già installato e nuova importazione: si sovrascrive solo dopo una verifica riuscita.
+
+## 6. Da scegliere
+
+Il maintainer indica i numeri delle classi che vuole scrivere lui (per esempio "1, 4"). Classi consigliate per allenarsi: **1 `GameFiles`** (strutture dati di base) e **4 `GameVerifier`** (logica con risultati diversi e test). Se dice "fai tutto tu", le scrive l'assistente.
