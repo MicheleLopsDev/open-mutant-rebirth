@@ -5,6 +5,7 @@ import io.github.michelelopsdev.openmutantrebirth.content.VerificationResult
 import io.github.michelelopsdev.openmutantrebirth.content.loadSupportedGame
 import io.github.michelelopsdev.openmutantrebirth.content.readGameFolder
 import io.github.michelelopsdev.openmutantrebirth.content.sha256Hex
+import io.github.michelelopsdev.openmutantrebirth.engine.NotPortedYet
 import io.github.michelelopsdev.openmutantrebirth.engine.environmentAndTables
 import java.io.File
 import kotlin.system.exitProcess
@@ -132,7 +133,12 @@ private fun comparePasses(gameFolder: File, referenceFolder: File, frames: Int) 
     var allEqual = true
     for ((display, name) in BootReference.DISPLAYS) {
         for (frame in 0 until frames) {
-            val difference = reference.compare(readGameFolder(gameFolder), display, frame)
+            // Una passata che arriva a un'istruzione non ancora portata non ferma il confronto delle altre.
+            val difference = try {
+                reference.compare(readGameFolder(gameFolder), display, frame)
+            } catch (missing: NotPortedYet) {
+                missing.message
+            }
             if (difference == null) {
                 println("$name, frame $frame: passata identica al riferimento.")
             } else {

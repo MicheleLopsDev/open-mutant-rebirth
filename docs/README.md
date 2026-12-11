@@ -18,6 +18,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 12. [Fase 2: interprete e istruzioni](12-fase-2-interprete.md): come gira il gioco nel riferimento, divisione della fase 2 in sessioni, metodo di verifica passata per passata.
 13. [Sessione 4: interprete, flusso ed espressioni](13-sessione-4-interprete.md): lista di classi, risorse e test della prima sessione della fase 2.
 14. [Sessione 5: fine del frame, disegno e ciclo del gioco](14-sessione-5-fine-del-frame.md): lista di classi, risorse e test della seconda sessione della fase 2.
+15. [Sessione 6: le istruzioni dell'introduzione](15-sessione-6.md): lista di classi della terza sessione della fase 2, divisa in blocchi brevi.
 
 ## Flusso di lavoro
 

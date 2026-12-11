@@ -1,6 +1,6 @@
 # Stato del progetto
 
-**Ultimo aggiornamento:** 10 dicembre 2026
+**Ultimo aggiornamento:** 11 dicembre 2026
 **Fase attuale:** fase 2, interprete e istruzioni (fase 1 conclusa: memoria e avvio identici al riferimento per EGA, CGA e VGA). Obiettivo: solo Metal Mutant, con porting guidato di `metal-mutant-web`.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
@@ -33,16 +33,19 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Analisi della fase 2: divisione in quattro sessioni, verifica di ogni passata dallo stato del riferimento; lista di classi della sessione 4 | [Fase 2](12-fase-2-interprete.md), [Sessione 4](13-sessione-4-interprete.md) |
 | 2026-12-10 | Sessione 4 scritta dall'assistente: interprete, scheduler, flusso ed espressioni; passate dei frame 0-2 identiche byte per byte a `metal-mutant-web` per EGA, CGA e VGA; 98 test | [Sessione 4](13-sessione-4-interprete.md#implementazione) |
 | 2026-12-10 | Lista di classi e risorse della sessione 5 (fine del frame, disegno, ciclo del gioco) | [Sessione 5](14-sessione-5-fine-del-frame.md) |
+| 2026-12-11 | Sessione 5 scritta dall'assistente in quattro blocchi brevi: fine del frame, disegno EGA/VGA e CGA, ciclo del gioco, schermo nella finestra del PC; fine del frame identica al riferimento nei frame 0-99, frame 0-2 identici dal nostro avvio, logo Silmarils identico pixel per pixel; 119 test | [Sessione 5](14-sessione-5-fine-del-frame.md#implementazione) |
+| 2026-12-11 | Lista di classi della sessione 6, divisa in blocchi brevi | [Sessione 6](15-sessione-6.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Sessione 5: fine del frame, disegno e ciclo del gioco; frame 0-2 dall'avvio (vedi [Sessione 5](14-sessione-5-fine-del-frame.md)). **In pausa** su richiesta del maintainer, il 10 dicembre 2026: vedi [Stato del lavoro](14-sessione-5-fine-del-frame.md#stato-del-lavoro).
+- Nulla: la sessione 5 è conclusa. Si aspetta il via del maintainer per il blocco 6a.
 
 ## Prossimi passi
 
-1. Sessioni 6 e 7: oggetti, vita, ricerca e viste; suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
-2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
+1. Sessione 6, in blocchi brevi: le istruzioni che l'introduzione usa fino al frame 185 (vedi [Sessione 6](15-sessione-6.md)).
+2. Sessione 7: suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
+3. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte
 

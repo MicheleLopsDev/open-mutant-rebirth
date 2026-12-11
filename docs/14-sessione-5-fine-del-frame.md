@@ -56,7 +56,7 @@ Come nella sessione 4, scrive tutto l'assistente; il maintainer guarda il codice
 
 ## Stato del lavoro
 
-*11 dicembre 2026.* Su richiesta del maintainer il resto della sessione è diviso in **blocchi brevi**: ognuno ha un solo obiettivo e un punto di controllo; alla fine di un blocco l'assistente si ferma, manda un resoconto breve e aspetta. Tutto su `main`, nessun ramo a parte.
+**Sessione conclusa l'11 dicembre 2026.** Su richiesta del maintainer il resto della sessione è diviso in **blocchi brevi**: ognuno ha un solo obiettivo e un punto di controllo; alla fine di un blocco l'assistente si ferma, manda un resoconto breve e aspetta. Tutto su `main`, nessun ramo a parte.
 
 Fatto prima della divisione (classi 1-4 della tabella):
 
@@ -72,7 +72,7 @@ Blocchi:
 | 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | Fatto |
 | 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames`; i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3 | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Fatto |
 | 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Fatto |
-| 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Da fare |
+| 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Fatto (push dei blocchi 5a-5c già fatta l'11 dicembre con l'ok del maintainer) |
 
 ### Blocco 5a, fatto
 
@@ -106,3 +106,41 @@ Punto di controllo, schermate in `build/` (non versionate):
 - `screenshot-sessione-5.png`: la finestra con il gioco installato. È nera, come deve: nei frame 0-2 il gioco non disegna ancora; in basso il messaggio "Fermo al frame 3", per `file_exists` (sessione 6).
 - `screenshot-sessione-5-frame-99.png`: la finestra con il frame 99 del riferimento, il logo Silmarils a scala 3 e pixel nitidi.
 - `riferimento-<display>-99.png` per EGA, CGA e VGA: il logo con i colori di ogni scheda. Confrontati con lo schermo di metal-mutant-web dopo 100 frame: identici pixel per pixel su tutti e tre.
+
+## Implementazione
+
+*11 dicembre 2026.* Scritta tutta dall'assistente, in quattro blocchi brevi (5a-5d). Ogni file portato dice in cima da quale file di `metal-mutant-web` viene.
+
+| Modulo | File | Cosa fa |
+| --- | --- | --- |
+| `:engine-alis` | `EgaVideo.kt` | I 64 KB della memoria EGA, un indice di colore per pixel, con le tre pagine |
+| | `EgaRender.kt` | Disegno EGA/VGA: cancellazione, copie (con lo XOR `0x0d` su EGA), disegno di un nodo, puntatore del mouse |
+| | `CgaRender.kt` | Le stesse routine sul percorso CGA, nella memoria normale |
+| | `Palette.kt` | I 16 colori mostrati da EGA, VGA e CGA; la pagina CGA come indici di colore |
+| | `FrameEnd.kt` | La fine del frame `0x2d12`: viste, telecamera, nodi nuovi, cambiati e rimossi, proiezione, ridisegno |
+| | `Game.kt` (con `Screen`) | Il ciclo del gioco: `tick` a 50 Hz, `step` (un frame), `screen` (l'immagine mostrata) |
+| | `ScriptVm.kt` | `video`: la memoria EGA, creata alla prima fine del frame |
+| `:content-pack` | `FileStorage` (`readFile`), `GameInstaller.installedFiles` | Rilegge il gioco installato |
+| `:shared-ui` | `GameScreen.kt`, `PixelImage` (PC e Android), `App.kt` | Avvia il gioco installato (VGA) e mostra lo schermo a scala intera e pixel nitidi; si ferma con un messaggio alla prima istruzione non portata |
+| `:tools-extractor` | `FrameReference.kt`, `Screenshot.kt`, `Main.kt`, `reference/dump-reference.mjs` | Registrazioni delle fini dei frame; `--compare-frame-end`, `--compare-frames`, `--screenshot`, `--reference-screenshot`; `--compare-pass` ora va avanti anche dopo una passata che si ferma su un'istruzione non portata |
+| `:desktop` | test `GameWindowTest` | Le schermate della finestra con il test di Compose |
+
+Test nuovi: `FrameEndTest`, `RenderTest`, `GameTest`, `FrameReferenceTest`, `GameWindowTest` e due in `GameInstallerTest`. In tutto il progetto **119 test, tutti verdi**; i confronti con il riferimento hanno girato sui file veri. `gradlew build` e `:app:assembleDebug` passano; `:desktop:run` apre la finestra con il gioco installato, che si ferma al frame 3 con il messaggio previsto.
+
+**Confronto con il riferimento**:
+
+| Blocco | Cosa | Risultato |
+| --- | --- | --- |
+| 5a | Fine del frame dallo stato del riferimento, frame 0-99 | Memoria e memoria video identiche su EGA, CGA e VGA |
+| 5b | Frame completi dal nostro avvio con `Game.step` | Frame 0-2 identici (memoria, registri, tick, memoria video); il frame 3 usa `file_exists` (sessione 6) |
+| 5c | Lo schermo del frame 99 (logo Silmarils) | Identico pixel per pixel allo schermo di `metal-mutant-web` su EGA, CGA e VGA |
+
+Per rigenerare le registrazioni e confrontare:
+
+```
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco 3
+gradlew.bat :tools-extractor:run --args="--compare-frame-end games/metal-mutant/gioco games/metal-mutant/reference 3"
+gradlew.bat :tools-extractor:run --args="--compare-frames games/metal-mutant/gioco games/metal-mutant/reference 3"
+```
+
+La prossima è la [sessione 6](15-sessione-6.md): le istruzioni che l'introduzione usa fino al frame 185.

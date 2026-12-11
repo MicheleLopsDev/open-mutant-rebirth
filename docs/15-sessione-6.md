@@ -1,0 +1,59 @@
+# Sessione 6: le istruzioni dell'introduzione
+
+*Scritto l'11 dicembre 2026.* Terza sessione della fase 2 (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)). L'obiettivo è far girare l'introduzione **dal nostro avvio** fino al frame 185, identica al riferimento, memoria video compresa, su EGA, CGA e VGA. Il frame 186 è il primo che usa l'audio (`tone_fade`, `0x6d`): l'audio è della sessione 7.
+
+Come le precedenti, la scrive l'assistente, salvo le classi che il maintainer sceglie di scrivere lui. È divisa fin da subito in **blocchi brevi**: ognuno ha un solo obiettivo e un punto di controllo; alla fine di un blocco l'assistente si ferma, manda un resoconto breve e aspetta il via.
+
+## 1. Cosa serve davvero
+
+Per non portare codice che l'introduzione non usa, ho misurato quali istruzioni esegue il riferimento nei primi 300 frame (VGA) e le ho confrontate con le tabelle del nostro motore. Mancano solo queste:
+
+| Codice | Gestore nel riferimento | File | Primo frame |
+| --- | --- | --- | --- |
+| espressione `0x9c` | `file_exists` | `ops_expr.js` | 3 |
+| `0x40` | `create` (con `spawn`) | `ops_life.js` | 3 |
+| `0x45` | `load` | `ops_life.js` | 3 |
+| `0x47` | `set_view` | `ops_objects.js` | 3 |
+| `0x62`, `0x64` | spengono i bit 0 e 1 del byte -0x24 dell'oggetto | `ops_objects.js` | 3 |
+| `0x66` | `flush_messages` | `ops_objects.js` | 3 |
+| `0x6a` | `frame_ticks` | `ops_objects.js` | 3 |
+| `0x4e` | `show_view` | `ops_view.js` | 3 |
+| `0x68` | `palette` | `ops_view.js` | 3 |
+| `0xbe` | `palette_record` | `ops_view.js` | 3 |
+| `0xba` | `font` | `ops_view.js` | 3 |
+| `0x49`, `0xa7` | `_draw` (aggiunge un nodo da disegnare) | `ops_view.js` | 3, 8 |
+| `0x4b` | `_remove_slot_nodes` | `ops_view.js` | 4 |
+| `0x6d` | `tone_fade` | `ops_io.js` | 186: sessione 7 |
+
+I gestori sono corti (da 2 a 18 righe), ma chiamano routine di aiuto più lunghe (`spawn`, l'inserimento dei nodi per profondità, le palette): le elenca ogni blocco quando parte.
+
+Oggi, partendo dallo stato del riferimento, le passate VGA dei frame 0-185 vanno così: **123 già identiche**, 60 si fermano su `0x49`, una su `0x4b` (frame 4), una su `0xa7` (frame 8), una su `file_exists` (frame 3, che poi usa quasi tutte le altre).
+
+Restano fuori, perché l'introduzione non li usa: `ops_search.js` (la ricerca degli oggetti) e il resto di `ops_objects.js`, `ops_life.js` e `ops_view.js`. Arriveranno quando servono alla partita.
+
+## 2. Blocchi
+
+| Blocco | Obiettivo | Classi | Punto di controllo |
+| --- | --- | --- | --- |
+| 6a | Il disegno degli oggetti: `0x49`, `0xa7`, `0x4b`, con l'inserimento dei nodi per profondità | `ViewStatements` (aggiunte) | Dallo stato del riferimento, le passate dei frame 4-185 identiche su EGA, CGA e VGA |
+| 6b | Oggetti e vita: `0x9c` `file_exists`, `0x40` `create`, `0x45` `load`, `0x47`, `0x62`, `0x64`, `0x66`, `0x6a` | `Expressions`, `LifeStatements`, `ObjectStatements` (aggiunte) | La passata del frame 3 supera tutte queste istruzioni; ognuna ha il suo test |
+| 6c | Viste, palette e carattere: `0x4e` `show_view`, `0x68` `palette`, `0xbe` `palette_record`, `0xba` `font` | `ViewStatements` (aggiunte) | Dallo stato del riferimento, le passate dei frame 0-185 tutte identiche, palette inviata compresa |
+| 6d | L'introduzione dal nostro avvio | Nessuna classe nuova; registrazioni dei frame 0-185 | `--compare-frames` dei frame 0-185 dal nostro avvio identico (memoria, registri, tick, memoria video) e schermata della finestra a un frame dell'introduzione; build completa, sezione Implementazione, il maintainer dà l'ok per la push |
+
+## 3. Verifica
+
+- Le registrazioni di 186 frame per tre display occupano circa 85 MB; stanno in `games/metal-mutant/reference/`, fuori da git:
+
+```
+node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web games/metal-mutant/reference games/metal-mutant/gioco 186
+```
+
+- `--compare-pass` dice per ogni frame se la passata è identica o su quale istruzione si ferma: è il controllo dei blocchi 6a-6c.
+- `--compare-frames` fa girare i frame dal nostro avvio: è il controllo del blocco 6d.
+- I test con il riferimento restano sui frame 0-2, veloci; i confronti lunghi si lanciano a mano.
+
+## 4. Punti di attenzione
+
+- Il frame 3 cambia livello: `load` carica una classe dal disco con il caricatore già portato nella sessione 3 (`LifeStatements`).
+- `_draw` scrive i nodi che la fine del frame (sessione 5) poi proietta e disegna: un errore qui si vede anche nella memoria video, che il blocco 6d confronta.
+- `file_exists` è la prima istruzione che guarda i file del gioco dallo script: deve leggere la stessa cartella del caricatore, senza scrivere nulla.
