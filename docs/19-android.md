@@ -48,7 +48,7 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 | Blocco | Stato |
 | --- | --- |
 | 19a | Scritto l'11 dicembre 2026; manca la prova sul telefono |
-| 19b | Da fare |
+| 19b | Scritto l'11 dicembre 2026; manca la prova sul telefono |
 | 19c | Da fare |
 | 19d | Da fare |
 | 19e | Da fare |
@@ -59,3 +59,13 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 - `GameFolderReader.kt` (`:app`) elenca i file della cartella con `DocumentsContract` e li legge con `contentResolver`, senza librerie nuove; le sottocartelle si saltano, come sul PC.
 - **Controllo:** build completa, test e `:app:assembleDebug` passano. Il codice Android non ha test automatici (servirebbe un emulatore): la prova è sul telefono del maintainer. Al momento del blocco non c'era un telefono né un emulatore collegato.
 - **Come provarlo:** copiare la cartella del gioco sul telefono, installare `app/build/outputs/apk/debug/app-debug.apk` con `adb install -r`, toccare "Scegli la cartella del gioco" e scegliere la cartella: deve comparire il gioco installato e, toccandolo, l'introduzione.
+
+### Blocco 19b
+
+- **Suono:** `SoundPlayer.android.kt` usa `AudioTrack` in streaming (16 bit mono, `USAGE_GAME`, circa 100 ms di buffer) e scrive con `WRITE_NON_BLOCKING`: quello che non ci sta si scarta, così il gioco non aspetta. I campioni sono quelli di `SpeakerSound`, con volume e muto come sul PC.
+- **Stessi campioni del PC:** la conversione a 16 bit è una sola funzione comune, `pcm16`, usata da `JavaSoundPlayer` e da `AudioTrack` (test `Pcm16Test`).
+- **Secondo piano:** `MainActivity` segna `inBackground` in `onPause` e lo toglie in `onResume`; `GameScreen` lo tratta come la pausa (il frame non gira, i tasti si scartano) e al ritorno riparte dall'orologio di adesso. La pausa scelta con il pulsante resta com'è.
+- **Thread del frame:** era già a posto, il frame gira su `Dispatchers.Default` fuori dal thread dell'interfaccia.
+- **Schermo acceso** mentre l'app è aperta (`FLAG_KEEP_SCREEN_ON`).
+- **Controllo:** build completa, test e `:app:assembleDebug` passano; manca la prova sul telefono.
+- **Da provare sul telefono:** il suono si sente e segue volume e muto; premendo Home il gioco si ferma (e il suono tace), tornando all'app riprende da dove era; lo schermo non si spegne mentre si gioca.

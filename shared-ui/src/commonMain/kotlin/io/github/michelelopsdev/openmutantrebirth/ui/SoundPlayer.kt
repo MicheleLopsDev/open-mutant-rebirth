@@ -8,3 +8,7 @@ interface SoundPlayer {
 }
 
 expect fun openSoundPlayer(rate: Int): SoundPlayer
+
+// I campioni a 16 bit con segno, come li vogliono sia il PC sia Android.
+fun pcm16(samples: FloatArray): ShortArray =
+    ShortArray(samples.size) { (samples[it].coerceIn(-1f, 1f) * 32767).toInt().toShort() }

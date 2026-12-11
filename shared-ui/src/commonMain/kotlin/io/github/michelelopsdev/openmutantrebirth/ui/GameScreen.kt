@@ -52,12 +52,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Mostra il gioco con una barra in alto: suono, volume, pausa e scheda video, salvati in settingsPath. I file che il
-// gioco scrive vanno a onFileSaved.
+// gioco scrive vanno a onFileSaved. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
 @Composable
 fun GameScreen(
     files: GameFiles,
     settingsPath: String? = null,
     onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> },
+    inBackground: Boolean = false,
 ) {
     var settings by remember { mutableStateOf(settingsPath?.let { GameSettings.load(it) } ?: GameSettings()) }
     var paused by remember { mutableStateOf(false) }
@@ -87,7 +88,7 @@ fun GameScreen(
         }
         // Cambiare scheda video riavvia il gioco, come sul PC vero.
         key(settings.display) {
-            GamePlayer(files, settings, paused, focus, onFileSaved)
+            GamePlayer(files, settings, paused || inBackground, focus, onFileSaved)
         }
     }
 }

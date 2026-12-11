@@ -23,11 +23,11 @@ private class JavaSoundPlayer(rate: Int) : SoundPlayer {
 
     override fun play(samples: FloatArray) {
         val output = line ?: return
-        val bytes = ByteArray(samples.size * 2)
-        for (k in samples.indices) {
-            val value = (samples[k] * 32767).toInt()
-            bytes[2 * k] = value.toByte()
-            bytes[2 * k + 1] = (value shr 8).toByte()
+        val values = pcm16(samples)
+        val bytes = ByteArray(values.size * 2)
+        for (k in values.indices) {
+            bytes[2 * k] = values[k].toByte()
+            bytes[2 * k + 1] = (values[k].toInt() shr 8).toByte()
         }
         if (output.available() >= bytes.size) output.write(bytes, 0, bytes.size)
     }
