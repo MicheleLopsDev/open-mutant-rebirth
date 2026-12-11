@@ -11,13 +11,39 @@ class TouchKeysTest {
     }
 
     @Test
-    fun `la croce preme le frecce del PC, due in diagonale`() {
+    fun `la croce preme le frecce del PC e in diagonale i tasti delle diagonali`() {
         assertEquals(setOf(PcKeyboard.scancode(Key.DirectionRight)), TouchKeys.dpad(80f, 0f, 100f))
         assertEquals(setOf(PcKeyboard.scancode(Key.DirectionUp)), TouchKeys.dpad(0f, -80f, 100f))
-        assertEquals(
-            setOf(PcKeyboard.scancode(Key.DirectionLeft), PcKeyboard.scancode(Key.DirectionDown)),
-            TouchKeys.dpad(-70f, 70f, 100f),
+        assertEquals(setOf(PcKeyboard.scancode(Key.MoveHome)), TouchKeys.dpad(-70f, -70f, 100f))
+        assertEquals(setOf(PcKeyboard.scancode(Key.PageUp)), TouchKeys.dpad(70f, -70f, 100f))
+        assertEquals(setOf(PcKeyboard.scancode(Key.MoveEnd)), TouchKeys.dpad(-70f, 70f, 100f))
+        assertEquals(setOf(PcKeyboard.scancode(Key.PageDown)), TouchKeys.dpad(70f, 70f, 100f))
+    }
+
+    @Test
+    fun `due frecce del gamepad tenute insieme diventano la diagonale e poi tornano freccia`() {
+        val sent = mutableListOf<Pair<Int, Boolean>>()
+        val combiner = ArrowCombiner { scancode, down -> sent += scancode to down }
+        combiner.key(TouchKeys.UP, true)
+        combiner.key(TouchKeys.RIGHT, true)
+        combiner.key(TouchKeys.UP, false)
+        combiner.key(TouchKeys.RIGHT, false)
+        val expected = listOf(
+            TouchKeys.UP to true,
+            TouchKeys.UP to false, TouchKeys.UP_RIGHT to true,
+            TouchKeys.UP_RIGHT to false, TouchKeys.RIGHT to true,
+            TouchKeys.RIGHT to false,
         )
+        assertEquals(expected, sent)
+        assertEquals(false, combiner.key(TouchKeys.SHIFT, true))
+    }
+
+    @Test
+    fun `il tastierino numerico e i tasti funzione arrivano come nel motore di riferimento`() {
+        assertEquals(TouchKeys.UP_LEFT, PcKeyboard.scancode(Key.NumPad7))
+        assertEquals(TouchKeys.DOWN_RIGHT, PcKeyboard.scancode(Key.NumPad3))
+        assertEquals(TouchKeys.F1, PcKeyboard.scancode(Key.F1))
+        assertEquals(TouchKeys.F3, PcKeyboard.scancode(Key.F3))
     }
 
     @Test

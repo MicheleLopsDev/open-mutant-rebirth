@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 },
                 inBackground = inBackground.value,
                 touchControls = !controllerConnected.value,
+                combineArrows = true,
             )
         }
     }

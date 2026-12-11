@@ -55,7 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Mostra il gioco con una barra in alto: suono, volume, pausa e scheda video, salvati in settingsPath. I file che il
-// gioco scrive vanno a onFileSaved. Con touchControls (Android, senza gamepad né tastiera) si possono usare i tasti a schermo. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
+// gioco scrive vanno a onFileSaved. Con touchControls (Android, senza gamepad né tastiera) si possono usare i tasti a schermo. Con combineArrows (Android) due frecce tenute insieme sul gamepad diventano la diagonale del gioco. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
 @Composable
 fun GameScreen(
     files: GameFiles,
@@ -63,6 +63,7 @@ fun GameScreen(
     onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> },
     inBackground: Boolean = false,
     touchControls: Boolean = false,
+    combineArrows: Boolean = false,
 ) {
     var settings by remember { mutableStateOf(settingsPath?.let { GameSettings.load(it) } ?: GameSettings()) }
     var paused by remember { mutableStateOf(false) }
@@ -118,7 +119,8 @@ fun GameScreen(
     val player: @Composable () -> Unit = {
         key(settings.display) {
             GamePlayer(
-                files, settings, paused || inBackground, focus, touchControls && settings.touchControls, onFileSaved,
+                files, settings, paused || inBackground, focus, touchControls && settings.touchControls, combineArrows,
+                onFileSaved,
                 onTouchMoved = { positions -> change(settings.copy(touchPositions = positions)) },
             )
         }
@@ -157,6 +159,7 @@ private fun GamePlayer(
     paused: Boolean,
     focus: FocusRequester,
     touchControls: Boolean,
+    combineArrows: Boolean,
     onFileSaved: (name: String, content: ByteArray?) -> Unit,
     onTouchMoved: (Map<String, TouchPosition>) -> Unit,
 ) {
@@ -175,6 +178,7 @@ private fun GamePlayer(
             game.vm.beforeKeyRead = { deliverKeys(game, keys) }
         }
     }
+    val arrows = remember { ArrowCombiner { scancode, down -> keys.trySend(KeyEvent(game.frame, scancode, down)) } }
     val player = remember { openSoundPlayer(SOUND_RATE) }
     DisposableEffect(player) { onDispose { player.close() } }
     var image by remember { mutableStateOf(imageOf(game.screen())) }
@@ -216,11 +220,13 @@ private fun GamePlayer(
     Box(
         modifier = Modifier.fillMaxSize().focusRequester(focus).focusable().onKeyEvent { event ->
             val scancode = PcKeyboard.scancode(event.key) ?: return@onKeyEvent false
-            when (event.type) {
-                KeyEventType.KeyDown -> keys.trySend(KeyEvent(game.frame, scancode, down = true))
-                KeyEventType.KeyUp -> keys.trySend(KeyEvent(game.frame, scancode, down = false))
+            val down = when (event.type) {
+                KeyEventType.KeyDown -> true
+                KeyEventType.KeyUp -> false
                 else -> return@onKeyEvent false
             }
+            if (combineArrows && arrows.key(scancode, down)) return@onKeyEvent true
+            keys.trySend(KeyEvent(game.frame, scancode, down))
             true
         },
     ) {

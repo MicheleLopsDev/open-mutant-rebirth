@@ -51,20 +51,72 @@ object TouchKeys {
     const val SHIFT = 0x2A
     const val ALT = 0x38
     const val SPACE = 0x39
+    const val F1 = 0x3B
+    const val F2 = 0x3C
+    const val F3 = 0x3D
+    const val UP_LEFT = 0x47 // Home, il 7 del tastierino
     const val UP = 0x48
+    const val UP_RIGHT = 0x49 // PgSu, il 9
     const val LEFT = 0x4B
     const val RIGHT = 0x4D
+    const val DOWN_LEFT = 0x4F // Fine, l'1
     const val DOWN = 0x50
+    const val DOWN_RIGHT = 0x51 // PgGiù, il 3
 
-    // Oltre un terzo del raggio dal centro la croce preme la freccia; in diagonale ne preme due.
+    // Oltre un terzo del raggio dal centro la croce preme la freccia.
     private const val DEAD_ZONE = 0.35f
 
-    // Le frecce premute con il dito in (dx, dy) dal centro della croce, di raggio radius (y cresce verso il basso).
-    fun dpad(dx: Float, dy: Float, radius: Float): Set<Int> = buildSet {
-        if (dx < -DEAD_ZONE * radius) add(LEFT)
-        if (dx > DEAD_ZONE * radius) add(RIGHT)
-        if (dy < -DEAD_ZONE * radius) add(UP)
-        if (dy > DEAD_ZONE * radius) add(DOWN)
+    // Il tasto premuto con il dito in (dx, dy) dal centro della croce, di raggio radius (y cresce verso il basso).
+    fun dpad(dx: Float, dy: Float, radius: Float): Set<Int> {
+        val arrows = buildSet {
+            if (dx < -DEAD_ZONE * radius) add(LEFT)
+            if (dx > DEAD_ZONE * radius) add(RIGHT)
+            if (dy < -DEAD_ZONE * radius) add(UP)
+            if (dy > DEAD_ZONE * radius) add(DOWN)
+        }
+        return setOfNotNull(direction(arrows))
+    }
+
+    // Il gioco ha un tasto a sé per ogni diagonale (Home, PgSu, Fine, PgGiù, come 7, 9, 1, 3 del tastierino):
+    // due frecce insieme fanno solo la prima mossa. Così le frecce tenute insieme diventano un tasto solo.
+    fun direction(arrows: Set<Int>): Int? {
+        val up = UP in arrows && DOWN !in arrows
+        val down = DOWN in arrows && UP !in arrows
+        val left = LEFT in arrows && RIGHT !in arrows
+        val right = RIGHT in arrows && LEFT !in arrows
+        return when {
+            up && left -> UP_LEFT
+            up && right -> UP_RIGHT
+            down && left -> DOWN_LEFT
+            down && right -> DOWN_RIGHT
+            up -> UP
+            down -> DOWN
+            left -> LEFT
+            right -> RIGHT
+            else -> null
+        }
+    }
+
+    val ARROWS = setOf(UP, DOWN, LEFT, RIGHT)
+}
+
+// Le frecce del gamepad (o della tastiera, su Android) tenute insieme diventano la diagonale del gioco: tiene le
+// frecce giù e manda a send il rilascio del tasto di prima e la pressione di quello nuovo.
+class ArrowCombiner(private val send: (scancode: Int, down: Boolean) -> Unit) {
+    private val held = mutableSetOf<Int>()
+    private var sent: Int? = null
+
+    // Falso se il tasto non è una freccia: allora va mandato così com'è.
+    fun key(scancode: Int, down: Boolean): Boolean {
+        if (scancode !in TouchKeys.ARROWS) return false
+        if (down) held += scancode else held -= scancode
+        val now = TouchKeys.direction(held)
+        if (now != sent) {
+            sent?.let { send(it, false) }
+            now?.let { send(it, true) }
+            sent = now
+        }
+        return true
     }
 }
 
@@ -90,8 +142,11 @@ object TouchLayout {
     const val SHIFT = "shift"
     const val MENU = "menu"
 
-    // I tasti del menu, ognuno con il suo nome per le posizioni salvate.
+    // I tasti del menu, ognuno con il suo nome per le posizioni salvate. F1-F3 cambiano forma.
     val MENU_KEYS = listOf(
+        MenuKey("f1", "F1", TouchKeys.F1),
+        MenuKey("f2", "F2", TouchKeys.F2),
+        MenuKey("f3", "F3", TouchKeys.F3),
         MenuKey("tasto1", "1", TouchKeys.ONE),
         MenuKey("tasto2", "2", TouchKeys.TWO),
         MenuKey("tasto3", "3", TouchKeys.THREE),
@@ -106,7 +161,7 @@ object TouchLayout {
         put(SPACE, TouchPosition(0.93f, 0.72f))
         put(SHIFT, TouchPosition(0.93f, 0.44f))
         put(MENU, TouchPosition(0.93f, 0.16f))
-        MENU_KEYS.forEachIndexed { index, key -> put(key.id, TouchPosition(0.5f + (index - 3) * 0.075f, 0.2f)) }
+        MENU_KEYS.forEachIndexed { index, key -> put(key.id, TouchPosition(0.5f + (index - 4.5f) * 0.07f, 0.2f)) }
     }
 
     fun position(control: String, saved: Map<String, TouchPosition>): TouchPosition =
@@ -240,7 +295,8 @@ private fun TouchButton(label: String, scancode: Int, onKey: ((Int, Boolean) -> 
 }
 
 // La croce: quattro frecce grandi a croce, su e giù sull'asse verticale, sinistra e destra su quello orizzontale.
-// Si tocca tutto il quadrato, così il dito che scivola passa da una freccia all'altra e in diagonale ne preme due.
+// Si tocca tutto il quadrato, così il dito che scivola passa da una freccia all'altra; in diagonale manda il tasto
+// della diagonale.
 @Composable
 private fun DirectionPad(onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
     var pressing = Modifier as Modifier

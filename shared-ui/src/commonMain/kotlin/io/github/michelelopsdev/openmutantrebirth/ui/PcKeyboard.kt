@@ -42,6 +42,15 @@ object PcKeyboard {
         put(Key.PageDown, 0x51)
         put(Key.Insert, 0x52)
         put(Key.Delete, 0x53)
+        // Il tastierino numerico, come nel motore di riferimento: 7, 9, 1, 3 sono le diagonali.
+        put(Key.NumPad7, 0x47)
+        put(Key.NumPad8, 0x48)
+        put(Key.NumPad9, 0x49)
+        put(Key.NumPad4, 0x4B)
+        put(Key.NumPad6, 0x4D)
+        put(Key.NumPad1, 0x4F)
+        put(Key.NumPad2, 0x50)
+        put(Key.NumPad3, 0x51)
         // Il gamepad: la croce è già quella delle frecce; i pulsanti sono quelli a tocco.
         put(Key.ButtonA, 0x39)
         put(Key.ButtonB, 0x2A)

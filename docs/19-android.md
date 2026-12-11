@@ -102,3 +102,12 @@ Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza re
 - **Barra in alto:** centrata. Su Android sta sopra il gioco e si nasconde dopo 4 secondi senza tocchi; toccando la striscia in alto, dove resta un piccolo `▾`, ricompare. Sul PC resta fissa sopra il gioco come prima.
 - **Menu "Tasti":** `1`, `2`, `3`, Invio, Esc, Ctrl e Alt compaiono in fila al centro in alto e si spostano uno per uno con "Sposta", come gli altri tasti. "Ripristina" li rimette tutti a posto. Il menu si chiude da solo dopo 6 secondi senza tocchi.
 - **Controllo:** build completa, test e `:app:assembleDebug` passano. Le schermate della finestra di prova sono `build/screenshot-sessione-19c-tasti.png`, `-menu.png` e `-barra.png`.
+
+### Diagonali e cambio di forma
+
+- **Il gioco ha un tasto a sé per ogni diagonale:** Home, PgSu, Fine e PgGiù (7, 9, 1, 3 del tastierino), come dice il README del motore di riferimento. Prova sul PC: su + destra insieme fanno la stessa mossa di destra, PgSu un'altra. Shift è sparo e uso, Shift + Fine salva sotto un modulo di sopravvivenza, F1-F3 cambiano forma.
+- **Croce a schermo:** in diagonale manda il tasto della diagonale (`TouchKeys.direction`), non più due frecce.
+- **Gamepad su Android:** `ArrowCombiner` trasforma due frecce tenute insieme nella diagonale, e torna alla freccia sola quando se ne lascia una (`combineArrows`, solo su Android: sul PC le diagonali sono già sulla tastiera).
+- **Tastiera del PC:** Home, PgSu, Fine, PgGiù e F1-F3 c'erano già; ora vale anche il tastierino numerico (7, 8, 9, 4, 6, 1, 2, 3), come nel riferimento.
+- **Menu "Tasti":** F1, F2 e F3 in testa alla fila, spostabili come gli altri.
+- **Controllo:** `TouchKeysTest` (6 casi, con le diagonali della croce, del gamepad e del tastierino), build completa e `:app:assembleDebug` passano.

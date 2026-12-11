@@ -18,6 +18,7 @@ fun App(
     pickGameFolder: (onPicked: (GameFiles) -> Unit) -> Unit,
     inBackground: Boolean = false,
     touchControls: Boolean = false,
+    combineArrows: Boolean = false,
 ) {
     val installer = remember { GameInstaller(dataFolder, loadSupportedGame()) }
     var state by remember {
@@ -30,6 +31,7 @@ fun App(
             onFileSaved = installer::saveFile,
             inBackground = inBackground,
             touchControls = touchControls,
+            combineArrows = combineArrows,
         )
         return
     }
