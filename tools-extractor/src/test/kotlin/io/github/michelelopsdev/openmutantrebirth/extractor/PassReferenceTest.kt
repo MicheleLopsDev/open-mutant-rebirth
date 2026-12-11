@@ -32,15 +32,15 @@ class PassReferenceTest {
         }
     }
 
-    // I frame 4-10 aggiungono e tolgono i nodi da disegnare (0x49, 0x4b, 0xa7). Servono le registrazioni di almeno
-    // 11 frame; con meno il test non controlla nulla.
+    // Il frame 3 cambia livello e crea gli oggetti; i frame 4-10 aggiungono e tolgono i nodi da disegnare (0x49, 0x4b,
+    // 0xa7). Servono le registrazioni di almeno 11 frame; con meno il test non controlla nulla.
     @Test
-    fun `le passate dei frame 4-10, che aggiungono e tolgono gli oggetti da disegnare, sono identiche al riferimento`() {
+    fun `le passate dei frame 3-10, con il cambio di livello e gli oggetti da disegnare, sono identiche al riferimento`() {
         val (gameFolder, referenceFolder) = folders() ?: return
-        if (!File(referenceFolder, "pass-5-10-before.bin.gz").isFile) return println("Mancano le registrazioni dei frame 4-10")
+        if (!File(referenceFolder, "pass-5-10-before.bin.gz").isFile) return println("Mancano le registrazioni dei frame 3-10")
         val reference = PassReference(referenceFolder)
         for ((display, name) in BootReference.DISPLAYS) {
-            for (frame in 4..10) {
+            for (frame in 3..10) {
                 assertNull(reference.compare(readGameFolder(gameFolder), display, frame), "$name, frame $frame")
             }
         }

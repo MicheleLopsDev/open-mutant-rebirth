@@ -64,7 +64,7 @@ node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web 
 | --- | --- |
 | 6a | Fatto, 11 dicembre 2026 |
 | 6b | Fatto, 11 dicembre 2026 |
-| 6c | Da fare |
+| 6c | Fatto, 11 dicembre 2026 |
 | 6d | Da fare |
 
 ### Blocco 6a, fatto
@@ -84,3 +84,10 @@ Punto di controllo: dallo stato del riferimento, **le passate dei frame 0-2 e 4-
 - Test: `FilePatternTest`, `ObjectStatementsTest`, `file_exists` in `IoStatementsTest`, `changeDirectory` in `LifeStatementsTest`. In tutto 131 test, tutti verdi.
 
 Punto di controllo: il frame 3, dallo stato del riferimento, ora supera tutte le istruzioni del blocco su EGA, CGA e VGA e si ferma su `0xba` (il carattere), che è nel blocco 6c; le altre passate restano identiche (555 su 558). Il nostro avvio è identico fino al frame 2 e si ferma nello stesso punto del frame 3.
+
+### Blocco 6c, fatto
+
+- `ViewStatements`: `0x4e` (`showView`, con `unlinkView`), `0x68` (`palette`) e `0xbe` (`paletteRecord`), che caricano un record di palette della classe, e `0xba` (`font`).
+- Test: `ViewStatementsTest` (vista mostrata e spostata in fondo, vista tolta in mezzo alla lista, palette negativa, carattere) e in `PassReferenceTest` le passate dei frame 3-10. In tutto 135 test, tutti verdi.
+
+Punto di controllo: dallo stato del riferimento, **tutte le 558 passate dei frame 0-185 sono identiche** su EGA, CGA e VGA, palette inviata compresa. In più, `--compare-frames` dice già che **i frame 0-185 dal nostro avvio sono identici** al riferimento sui tre display, memoria video compresa: al blocco 6d restano la schermata della finestra, la sezione Implementazione e la build completa.

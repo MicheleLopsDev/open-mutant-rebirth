@@ -23,6 +23,10 @@ object ViewStatements {
         statements[0xBC] = ::basePalette
         statements[0xCF] = ::priority
         statements[0xD7] = ::paletteLock
+        statements[0x4E] = ::showView
+        statements[0x68] = ::palette
+        statements[0xBA] = ::font
+        statements[0xBE] = ::paletteRecord
     }
 
     private fun esAddress(vm: ScriptVm, offset: Int): Int = vm.es * 16 + (offset and 0xFFFF)
@@ -78,6 +82,36 @@ object ViewStatements {
         vm.memory.write16(esAddress(vm, previous + main + 4), view)
     }
 
+    // Toglie la vista dalla lista delle viste, se c'è.
+    fun unlinkView(vm: ScriptVm, view: Int) {
+        val main = vm.global16(MAIN_RECORD)
+        var previous = vm.global16(VIEW_LIST)
+        if (previous == 0) return
+        if (previous == view) {
+            vm.setGlobal16(VIEW_LIST, vm.memory.read16(esAddress(vm, view + main + 4)))
+            return
+        }
+        while (true) {
+            val next = vm.memory.read16(esAddress(vm, previous + main + 4))
+            if (next == view) {
+                vm.memory.write16(esAddress(vm, previous + main + 4), vm.memory.read16(esAddress(vm, view + main + 4)))
+                return
+            }
+            if (next == 0) return
+            previous = next
+        }
+    }
+
+    // Codice 0x21aa: la vista non è più nascosta (bit 6), è cambiata (bit 7) e va in fondo alla lista.
+    fun showView(vm: ScriptVm): Boolean {
+        val view = vm.fetch16()
+        val address = esAddress(vm, view + vm.global16(MAIN_RECORD))
+        vm.memory.write8(address, (vm.memory.read8(address) and 0xBF) or 0x80)
+        unlinkView(vm, view)
+        appendView(vm, view)
+        return CONTINUE
+    }
+
     // L'asse della profondità: il prodotto vettoriale dei due assi della vista (byte con segno a +0x20..+0x25)
     // nelle parole +0x26, +0x27, +0x28. Le parole si sovrappongono, come nell'originale.
     fun crossProduct(vm: ScriptVm, record: Int): Int {
@@ -110,6 +144,55 @@ object ViewStatements {
             programPalette(vm)
         }
         vm.setGlobal8(0x471, 0)
+    }
+
+    // Codice 0x49eb: la palette da una grafica della classe dell'oggetto. Un valore negativo su CGA sceglie una
+    // palette CGA con il BIOS, che qui non serve: la palette della CGA è fissa.
+    fun palette(vm: ScriptVm): Boolean {
+        vm.setGlobal8(DisplayNodes.SOURCE, 0)
+        if (vm.evaluate() == SKIP) return CONTINUE
+        if (vm.dx and 0x8000 != 0) {
+            vm.setGlobal8(0x471, 0)
+            return CONTINUE
+        }
+        paletteFromRecord(vm)
+        return CONTINUE
+    }
+
+    // 0xbe: come 0x68, con un secondo valore che resta sulla pila.
+    fun paletteRecord(vm: ScriptVm): Boolean {
+        vm.setGlobal8(DisplayNodes.SOURCE, 0)
+        if (vm.evaluate() == SKIP || vm.evaluateKeep() == SKIP) return CONTINUE
+        paletteFromRecord(vm)
+        return CONTINUE
+    }
+
+    // La parte finale di 0x68 e 0xbe: con cs:[0x422] acceso carica la grafica DX se è un record di palette
+    // (tipo 0xfe); in ogni caso toglie il blocco cs:[0x471].
+    private fun paletteFromRecord(vm: ScriptVm) {
+        if (vm.global8(0x422) != 0) {
+            val entry = DisplayNodes.graphicEntry(vm, vm.dx)
+            val record = EgaRender.follow(vm.memory, entry.segment, entry.offset) // codice 0x2940
+            vm.cx = ((entry.offset + vm.memory.read16(EgaRender.linear(entry))) and 0xFFFF) shr 4
+            val address = EgaRender.linear(record)
+            if (vm.memory.read8(address) == 0xFE) loadPaletteRecord(vm, address)
+        }
+        vm.setGlobal8(0x471, 0)
+    }
+
+    // 0xba: il carattere del testo, cinque valori in cs:[0x41d], [0x415], [0x417] (byte), [0x419] (byte), [0x41b].
+    fun font(vm: ScriptVm): Boolean {
+        val values = mutableListOf<Int>()
+        repeat(5) {
+            if (vm.evaluate() == SKIP) return CONTINUE
+            values += vm.dx
+        }
+        vm.setGlobal16(0x41D, values[0])
+        vm.setGlobal16(0x415, values[1])
+        vm.setGlobal8(0x417, values[2])
+        vm.setGlobal8(0x419, values[3])
+        vm.setGlobal16(0x41B, values[4])
+        return CONTINUE
     }
 
     // Codice 0x4adb: se non è bloccata, rimette la palette di base cs:0x5e9 (solo VGA).
