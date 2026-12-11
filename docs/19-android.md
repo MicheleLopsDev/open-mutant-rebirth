@@ -51,7 +51,7 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 | 19b | Fatto e provato sul razr, 11 dicembre 2026 |
 | 19c | Fatto in tre giri più le diagonali, provato sul razr, 11 dicembre 2026 |
 | 19d | Fatto, 11 dicembre 2026; schermata dal razr |
-| 19e | Da fare |
+| 19e | Fatto, 11 dicembre 2026: pre-release `v0.2.0-test` con l'APK |
 
 Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non ancora provati sul telefono (al PC non c'era nessun dispositivo collegato). Il 19c è stato scritto la sera stessa.
 
@@ -125,3 +125,43 @@ Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza re
 - La croce è una griglia 3 x 3 con il centro vuoto: le quattro frecce e, negli angoli, le quattro diagonali (Home, PgSu, Fine, PgGiù). Le frecce sono triangoli disegnati (`Canvas`), perché i caratteri delle frecce sul telefono erano piccoli.
 - **Dentro la banda nera:** `ScreenLayout` calcola la scala del gioco lasciando ai lati almeno 160 dp (una croce di tre tasti da 48 dp e un margine); se non ci stanno, il gioco scende di un passo. La croce prende il 92% della banda, tra 144 e 180 dp, e sta al centro della banda sinistra; Spazio, Shift e "Tasti" al centro di quella destra. Sul razr (524 pixel per 160 dp) il gioco resta a scala 6 e la banda è di 536 pixel.
 - "Ripristina" torna a queste posizioni calcolate. Test: `GameSettingsTest` (scala e banda del razr, scala che scende).
+
+### Blocco 19e
+
+- `versionName` `0.2.0-test`, `versionCode` 2. L'APK è quello di debug (firmato con la chiave di debug), come per Z-Machine Rebirth, rinominato `open-mutant-rebirth-0.2.0-test.apk`.
+- Pubblicazione con l'ok scritto del maintainer ("fai tutte le publicazioni"): push di `main`, tag annotato `v0.2.0-test`, pre-release su GitHub (non "latest") con l'APK.
+- La versione per PC resta la `0.1.0-test`: lo zip non si rifà in questo blocco.
+
+Note della release:
+
+> Prima versione di prova per **Android**. È un APK firmato con la chiave di debug, non adatto al Play Store, come le versioni di prova di Z-Machine Rebirth. Può contenere errori.
+>
+> **I file del gioco non sono inclusi.** Serve la propria copia di Metal Mutant per MS-DOS (la cartella `METALMUT` con i file `.IO`).
+>
+> ## Installazione
+>
+> 1. Copiare la cartella `METALMUT` del gioco sul telefono, per esempio in `Download/METALMUT`.
+> 2. Installare `open-mutant-rebirth-0.2.0-test.apk`; Android chiede di permettere le app da origini sconosciute.
+> 3. Aprire l'app, toccare **Scegli la cartella del gioco**, aprire `Download`, poi `METALMUT`, e toccare **Usa questa cartella** e **Consenti**. L'app controlla l'impronta SHA-256 di ogni file e copia il gioco nella sua cartella privata.
+>
+> ## Novità
+>
+> - Il gioco su Android, solo in orizzontale e a schermo intero; le barre di sistema tornano con uno swipe dal bordo.
+> - Il suono dello speaker, con volume e muto; il gioco si ferma quando l'app va in secondo piano.
+> - I tasti a schermo, facoltativi:
+>   - una croce a 8 direzioni, con le diagonali del gioco (Home, PgSu, Fine, PgGiù);
+>   - Spazio e Shift;
+>   - il menu **Tasti**, con F1-F3 per cambiare forma, 1-3, Invio, Esc, Ctrl e Alt.
+> - Si possono spostare (**Sposta**, **Blocca**, **Ripristina**) e se ne sceglie la trasparenza.
+> - Gamepad e tastiera: quando sono collegati, i tasti a schermo si nascondono da soli. Sul gamepad A è Spazio, B Shift, Start Invio, Select Esc, e due frecce insieme danno la diagonale.
+> - La barra in alto si nasconde dopo 4 secondi; per farla tornare si tocca il `▾`.
+> - I salvataggi e le impostazioni restano nella cartella dell'app.
+>
+> Provata su un motorola razr 60 ultra (Android 16). Dalla API 23 (Android 6) in su.
+>
+> ## Impronta
+>
+> `open-mutant-rebirth-0.2.0-test.apk`
+> SHA-256: `756f09d8a7e4b9da167863ef69b053177f604c644307e8e24a7a82aee5f7ceca`
+>
+> Sorgente: tag `v0.2.0-test`. Licenza GPLv3.
