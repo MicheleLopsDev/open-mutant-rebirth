@@ -7,11 +7,13 @@
         android:label="Open Mutant Rebirth"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
-        <!-- configChanges: ruotando il telefono l'Activity non viene ricreata e la partita in corso non si perde. -->
+        <!-- configChanges: ruotando il telefono l'Activity non viene ricreata e la partita in corso non si perde.
+             sensorLandscape: il gioco è 320 x 200, sta solo in orizzontale (in un verso o nell'altro). -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="sensorLandscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

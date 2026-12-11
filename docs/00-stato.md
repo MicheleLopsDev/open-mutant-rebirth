@@ -38,6 +38,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-11 | Sessione 6 scritta dall'assistente in quattro blocchi brevi: disegno degli oggetti, oggetti e vita, viste, palette e carattere; l'introduzione gira dal nostro avvio fino al frame 185 identica al riferimento su EGA, CGA e VGA, memoria video compresa; 135 test | [Sessione 6](15-sessione-6.md#implementazione) |
 | 2026-12-11 | Piano della sessione 7, diviso in blocchi brevi | [Sessione 7](16-sessione-7.md) |
 | 2026-12-11 | Sessione 7, blocchi 7a-7c: il primo suono e il registro dei suoni, distruzione e scaricamento, messaggi e lettura dei file; tutta l'introduzione e il menu dal nostro avvio, frame 0-1500, identici al riferimento su EGA, CGA e VGA, memoria video e suoni compresi | [Sessione 7](16-sessione-7.md#stato-del-lavoro) |
+| 2026-12-11 | Android, blocco 19d: solo orizzontale, schermo intero, notch | [Versione Android](19-android.md#blocco-19d) |
 | 2026-12-11 | Diagonali del gioco (Home, PgSu, Fine, PgGiù) dalla croce, dal gamepad e dal tastierino; F1-F3 nel menu "Tasti" | [Versione Android](19-android.md#diagonali-e-cambio-di-forma) |
 | 2026-12-11 | Android, blocco 19c, terzo giro: croce vera, trasparenza dei tasti, barra centrata che si nasconde, tasti del menu spostabili | [Versione Android](19-android.md#blocco-19c-terzo-giro) |
 | 2026-12-11 | Android, blocco 19c, secondo giro: tasti a schermo facoltativi, ridotti e spostabili, nascosti con gamepad o tastiera | [Versione Android](19-android.md#blocco-19c-secondo-giro) |
@@ -61,7 +62,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Android: blocchi 19a (cartella del gioco), 19b (suono e pausa) e 19c (comandi a tocco e gamepad) scritti, da provare sul telefono; poi 19d schermo (vedi [Versione Android](19-android.md#stato-del-lavoro))
+1. Android: blocchi 19a-19d fatti e provati sul razr del maintainer; resta il 19e, APK `0.2.0-test` come pre-release (solo con l'ok scritto del maintainer) (vedi [Versione Android](19-android.md#stato-del-lavoro))
 
 ## Decisioni aperte
 

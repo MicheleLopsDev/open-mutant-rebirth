@@ -47,10 +47,10 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 
 | Blocco | Stato |
 | --- | --- |
-| 19a | Scritto l'11 dicembre 2026; manca la prova sul telefono |
-| 19b | Scritto l'11 dicembre 2026; manca la prova sul telefono |
-| 19c | Scritto l'11 dicembre 2026; manca la prova sul telefono |
-| 19d | Da fare |
+| 19a | Fatto e provato sul razr del maintainer, 11 dicembre 2026 |
+| 19b | Fatto e provato sul razr, 11 dicembre 2026 |
+| 19c | Fatto in tre giri più le diagonali, provato sul razr, 11 dicembre 2026 |
+| 19d | Fatto, 11 dicembre 2026; schermata dal razr |
 | 19e | Da fare |
 
 Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non ancora provati sul telefono (al PC non c'era nessun dispositivo collegato). Il 19c è stato scritto la sera stessa.
@@ -111,3 +111,11 @@ Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza re
 - **Tastiera del PC:** Home, PgSu, Fine, PgGiù e F1-F3 c'erano già; ora vale anche il tastierino numerico (7, 8, 9, 4, 6, 1, 2, 3), come nel riferimento.
 - **Menu "Tasti":** F1, F2 e F3 in testa alla fila, spostabili come gli altri.
 - **Controllo:** `TouchKeysTest` (6 casi, con le diagonali della croce, del gamepad e del tastierino), build completa e `:app:assembleDebug` passano.
+
+### Blocco 19d
+
+- **Solo orizzontale:** `android:screenOrientation="sensorLandscape"`, in un verso o nell'altro.
+- **Schermo intero:** le barre di sistema si nascondono (`WindowInsetsControllerCompat`, già incluso con `activity-compose`) e tornano per un momento con uno swipe dal bordo; tornando all'app si nascondono di nuovo (`onWindowFocusChanged`).
+- **Notch:** `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` dalla API 28, mentre la barra, i tasti e il gioco restano nella zona sicura (`safeDrawingPadding`).
+- **Immagine:** era già a scala intera, centrata e senza filtro (`PixelPerfect`). Sul razr (2992 x 1224) la scala è 6, cioè 1920 x 1200.
+- **Controllo:** build completa, test e `:app:assembleDebug` passano. Schermata dal razr: schermo intero senza barre, croce e tasti nelle bande ai lati.

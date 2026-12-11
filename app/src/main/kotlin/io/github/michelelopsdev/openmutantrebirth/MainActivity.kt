@@ -6,10 +6,14 @@ import android.os.Build
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.ui.App
 
@@ -42,6 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Lo schermo resta acceso: si gioca senza toccare lo schermo per molti secondi.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        showFullScreen()
         getSystemService(InputManager::class.java).registerInputDeviceListener(devices, null)
         checkControllers()
         setContent {
@@ -61,6 +66,27 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(devices)
         super.onDestroy()
+    }
+
+    // Schermo intero: le barre di sistema si nascondono e tornano per un momento con uno swipe dal bordo. Il gioco
+    // usa anche la zona accanto al notch; la barra e i tasti restano nella zona sicura (safeDrawingPadding).
+    private fun showFullScreen() {
+        enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    // Tornando all'app (dopo Home o un altro schermo) le barre si nascondono di nuovo.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) showFullScreen()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
