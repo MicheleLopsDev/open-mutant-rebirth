@@ -4,6 +4,10 @@
 //   3 (EGA), 2 (CGA) e 5 (VGA), con i file del gioco (docs/11-sessione-3-avvio.md).
 // - pass-<display>-<frame>-before.bin.gz, pass-<display>-<frame>-after.bin.gz e i due JSON dello stato:
 //   memoria e registri prima e dopo la passata degli script dei primi <frame> frame (docs/13-sessione-4-interprete.md).
+// - end-<display>-<frame>-before.bin.gz, end-<display>-<frame>-after.bin.gz, end-<display>-<frame>.json: memoria
+//   prima e dopo la fine del frame, registri e tick del frame; per EGA e VGA anche la memoria video (un indice di
+//   colore per pixel) prima e dopo, end-<display>-<frame>-video-before.bin.gz e -video-after.bin.gz; prima del
+//   frame 0 la memoria video non c'è ancora (docs/14-sessione-5-fine-del-frame.md).
 // Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -85,7 +89,15 @@ if (gameFolder && frames > 0) {
                 run.tick();
                 ticks += 1;
             }
+            const end = `end-${display}-${frame}`;
+            save(`${end}-before.bin.gz`, gzipSync(vm.mem.m));
+            const state = JSON.parse(vmState(vm).toString());
+            state.ticks = ticks;
+            save(`${end}.json`, Buffer.from(JSON.stringify(state) + '\n'));
+            if (vm.video?.pix) save(`${end}-video-before.bin.gz`, gzipSync(vm.video.pix));
             frameEnd.frame_end(vm);
+            save(`${end}-after.bin.gz`, gzipSync(vm.mem.m));
+            if (vm.video?.pix) save(`${end}-video-after.bin.gz`, gzipSync(vm.video.pix));
             run.frame += 1;
         }
     }

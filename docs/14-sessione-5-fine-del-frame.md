@@ -69,7 +69,16 @@ Blocchi:
 
 | Blocco | Obiettivo | Punto di controllo | Stato |
 | --- | --- | --- | --- |
-| 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | In corso |
-| 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames` | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Da fare |
+| 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | Fatto |
+| 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames`; i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3 | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Da fare |
 | 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Da fare |
 | 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Da fare |
+
+### Blocco 5a, fatto
+
+- `FrameEnd.kt`: tutto `frame_end.js`; la scelta tra `EgaRender` e `CgaRender` segue cs:[0x422]. `ScriptVm.video` è la memoria EGA, creata alla prima fine del frame sul percorso EGA/VGA.
+- `dump-reference.mjs` registra per ogni display e frame `end-<display>-<frame>-before/after.bin.gz` (memoria), `end-<display>-<frame>.json` (registri e tick del frame) e, per EGA e VGA, `end-<display>-<frame>-video-before/after.bin.gz` (memoria video, un indice di colore per pixel; prima del frame 0 non c'è ancora).
+- `FrameReference` e `--compare-frame-end <gioco> <riferimenti> <frame>`: la fine del frame dallo stato del riferimento, confrontata con memoria e memoria video del riferimento.
+- Test: `FrameEndTest` (ordine di inserimento, `shift32`, `divide32`) e `FrameReferenceTest` (frame 0-2).
+
+Punto di controllo: identico per i frame 0, 1 e 2 su EGA, CGA e VGA. Nei frame 0-2 però la fine del frame scrive pochissimo (10-11 byte, nessun pixel): il gioco comincia a disegnare dal frame 3. Per questo il confronto è stato fatto anche sui frame 0-99, con registrazioni fuori dal repository, ed è identico per tutti e tre i display.

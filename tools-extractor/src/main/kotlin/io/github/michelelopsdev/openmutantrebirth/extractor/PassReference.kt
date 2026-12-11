@@ -19,6 +19,19 @@ data class VmState(
     val pitCount: Int,
     val palette: List<Int>?,
 ) {
+    // Rimette questo stato nella VM.
+    fun restore(vm: ScriptVm) {
+        vm.es = es
+        vm.bp = bp
+        vm.ds = ds
+        vm.si = si
+        vm.dx = dx
+        vm.cx = cx
+        vm.bx = bx
+        vm.pitCount = pitCount
+        vm.palette = palette?.let { values -> ByteArray(values.size) { values[it].toByte() } }
+    }
+
     companion object {
         fun of(vm: ScriptVm) = VmState(
             vm.es, vm.bp, vm.ds, vm.si, vm.dx, vm.cx, vm.bx, vm.pitCount,
@@ -47,7 +60,7 @@ class PassReference(private val folder: File) {
     fun compare(files: GameFiles, display: Int, frame: Int): String? {
         val name = "pass-$display-$frame"
         val vm = ScriptVm(Memory(readImage(File(folder, "$name-before.bin.gz"))), files)
-        restore(vm, VmState.read(File(folder, "$name-before.json")))
+        VmState.read(File(folder, "$name-before.json")).restore(vm)
         Scheduler.scriptPass(vm)
         return compareWithAfter(vm, display, frame)
     }
@@ -63,17 +76,7 @@ class PassReference(private val folder: File) {
         return null
     }
 
-    private fun restore(vm: ScriptVm, state: VmState) {
-        vm.es = state.es
-        vm.bp = state.bp
-        vm.ds = state.ds
-        vm.si = state.si
-        vm.dx = state.dx
-        vm.cx = state.cx
-        vm.bx = state.bx
-        vm.pitCount = state.pitCount
-        vm.palette = state.palette?.let { values -> ByteArray(values.size) { values[it].toByte() } }
-    }
-
-    private fun readImage(file: File): ByteArray = GZIPInputStream(file.inputStream()).use { it.readBytes() }
 }
+
+// Un'immagine salvata con gzip dal riferimento.
+fun readImage(file: File): ByteArray = GZIPInputStream(file.inputStream()).use { it.readBytes() }

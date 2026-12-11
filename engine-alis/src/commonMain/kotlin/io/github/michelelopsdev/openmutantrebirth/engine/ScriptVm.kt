@@ -39,6 +39,9 @@ class ScriptVm(val memory: Memory, val gameFiles: GameFiles) {
     // La palette inviata alla scheda video (vm.dac nel riferimento): null finché non se ne invia una.
     var palette: ByteArray? = null
 
+    // La memoria EGA del percorso EGA/VGA, creata alla prima fine del frame; resta null sul percorso CGA.
+    var video: EgaVideo? = null
+
     // Lo stato dei tasti Shift, Ctrl e Alt dal BIOS (INT 16h AH=02h); null vale 0x0d come nel riferimento.
     var shiftFlags: Int? = null
 
