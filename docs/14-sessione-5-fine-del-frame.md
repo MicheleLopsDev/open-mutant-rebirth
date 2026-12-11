@@ -35,7 +35,7 @@ Come nella sessione 4, scrive tutto l'assistente; il maintainer guarda il codice
 | `EgaRender`: un riempimento colora solo i pixel tra le maschere dei bordi | No |
 | `EgaRender`: la copia sullo schermo applica lo XOR `0x0d` su EGA e nessuno su VGA | No |
 | `CgaRender`: l'indirizzo di un pixel alterna le righe pari e dispari a `0x2000` | No |
-| `Palette`: un colore VGA di livello 7 è bianco pieno; l'attributo `0x420` è marrone | No |
+| `Palette`: un colore VGA di livello 7 vale 56/63 nel DAC (227, non il bianco pieno: corretto nel blocco 5b); l'attributo `0x420` è marrone | No |
 | `FrameEnd`: l'inserimento ordina per profondità, poi priorità e posto | No |
 | Fine del frame 0, 1 e 2 dallo stato del riferimento, memoria e memoria video identiche | Sì |
 | Frame 0, 1 e 2 dal nostro avvio con `Game.step`, memoria, registri, tick e memoria video identici | Sì |
@@ -70,7 +70,7 @@ Blocchi:
 | Blocco | Obiettivo | Punto di controllo | Stato |
 | --- | --- | --- | --- |
 | 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | Fatto |
-| 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames`; i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3 | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Da fare |
+| 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames`; i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3 | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Fatto |
 | 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Da fare |
 | 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Da fare |
 
@@ -82,3 +82,13 @@ Blocchi:
 - Test: `FrameEndTest` (ordine di inserimento, `shift32`, `divide32`) e `FrameReferenceTest` (frame 0-2).
 
 Punto di controllo: identico per i frame 0, 1 e 2 su EGA, CGA e VGA. Nei frame 0-2 però la fine del frame scrive pochissimo (10-11 byte, nessun pixel): il gioco comincia a disegnare dal frame 3. Per questo il confronto è stato fatto anche sui frame 0-99, con registrazioni fuori dal repository, ed è identico per tutti e tre i display.
+
+### Blocco 5b, fatto
+
+- `Game.kt` da `game.js`: `tick` (il gestore del timer 0x70e1 e, se passa l'interrupt, il tick del BIOS), `step` (passata, attesa di cs:[0x512] tick, fine del frame) e `screen` (indici di colore e 16 colori della pagina mostrata). Con un campione sullo speaker il vettore del timer punta al lettore dei campioni: per ora `tick` si ferma con `NotPortedYet`, arriva con l'audio.
+- `FrameReference.compareFrames` e `--compare-frames <gioco> <riferimenti> <frame>`: i frame dal nostro avvio con `Game.step`, e dopo ognuno memoria, registri, tick del frame e memoria video confrontati con il riferimento. Se il gioco arriva a un'istruzione non ancora portata, il confronto dice fino a quale frame è identico.
+- Test: `GameTest` (tick, vettore del timer altrove, grandezza dello schermo), `RenderTest` (i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3) e il confronto dei frame 0-2 dal nostro avvio in `FrameReferenceTest`.
+
+Punto di controllo: i frame 0, 1 e 2 dal nostro avvio sono identici al riferimento su EGA, CGA e VGA, memoria video compresa. Oltre non si può ancora andare: la passata del frame 3 usa `file_exists` (0x5cef), che arriva nella sessione 6; il frame 3 è proprio il primo in cui il gioco disegna. La fine del frame da sola resta verificata sui frame 0-99 (blocco 5a).
+
+Nella tabella dei test, il colore VGA di livello 7 non è il bianco pieno, come c'era scritto, ma 56/63 nel DAC (227): così fanno il riferimento e il nostro codice.

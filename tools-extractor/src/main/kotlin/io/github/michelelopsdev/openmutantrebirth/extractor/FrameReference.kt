@@ -2,8 +2,10 @@ package io.github.michelelopsdev.openmutantrebirth.extractor
 
 import io.github.michelelopsdev.openmutantrebirth.engine.EgaVideo
 import io.github.michelelopsdev.openmutantrebirth.engine.FrameEnd
+import io.github.michelelopsdev.openmutantrebirth.engine.Game
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.engine.Memory
+import io.github.michelelopsdev.openmutantrebirth.engine.NotPortedYet
 import io.github.michelelopsdev.openmutantrebirth.engine.ScriptVm
 import java.io.File
 
@@ -21,6 +23,31 @@ class FrameReference(private val folder: File) {
         val difference = ReferenceImage(readImage(File(folder, "$name-after.bin.gz"))).firstDifference(vm.memory.bytes)
         if (difference != null) return difference.describe()
         return compareVideo(vm.video, File(folder, "$name-video-after.bin.gz"))
+    }
+
+    // I primi frames frame dal nostro avvio, con Game.step: dopo ogni frame memoria, registri, tick del frame e
+    // memoria video si confrontano con il riferimento dopo la fine dello stesso frame. null se coincidono tutti.
+    fun compareFrames(files: GameFiles, display: Int, frames: Int): String? {
+        val game = Game.start(files, display)
+        for (frame in 0 until frames) {
+            val name = "end-$display-$frame"
+            val ticks = try {
+                game.step()
+            } catch (missing: NotPortedYet) {
+                return "frame $frame: identici fino al frame precedente, poi ${missing.message}"
+            }
+            val state = File(folder, "$name.json")
+            val expectedTicks = Regex("\"ticks\"\\s*:\\s*(\\d+)").find(state.readText())?.groupValues?.get(1)?.toInt()
+            val difference = ReferenceImage(readImage(File(folder, "$name-after.bin.gz"))).firstDifference(game.vm.memory.bytes)?.describe()
+                ?: VmState.read(state).let { expected ->
+                    val found = VmState.of(game.vm)
+                    if (expected != found) "Stato diverso: atteso $expected, trovato $found." else null
+                }
+                ?: if (ticks != expectedTicks) "Tick del frame diversi: attesi $expectedTicks, trovati $ticks." else null
+                ?: compareVideo(game.vm.video, File(folder, "$name-video-after.bin.gz"))
+            if (difference != null) return "frame $frame: $difference"
+        }
+        return null
     }
 
     private fun compareVideo(video: EgaVideo?, expectedFile: File): String? {

@@ -20,7 +20,10 @@ private const val USAGE = """Uso:
                             dallo stato del riferimento, e le confronta con il riferimento
   --compare-frame-end <cartella del gioco> <cartella dei riferimenti> <frame>
                             per EGA, CGA e VGA esegue la fine dei primi <frame> frame, ognuna dallo stato del
-                            riferimento, e confronta memoria e memoria video con il riferimento"""
+                            riferimento, e confronta memoria e memoria video con il riferimento
+  --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame>
+                            per EGA, CGA e VGA esegue i primi <frame> frame dal nostro avvio e dopo ognuno
+                            confronta memoria, registri, tick e memoria video con il riferimento"""
 
 fun main(args: Array<String>) {
     if (args.size == 3 && args[0] == "--compare-boot") {
@@ -35,6 +38,11 @@ fun main(args: Array<String>) {
     if (args.size == 4 && args[0] == "--compare-frame-end") {
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
         compareFrameEnds(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
+        return
+    }
+    if (args.size == 4 && args[0] == "--compare-frames") {
+        val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
+        compareFrames(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
         return
     }
     if (args.size != 2) stopWith(USAGE)
@@ -128,6 +136,21 @@ private fun compareFrameEnds(gameFolder: File, referenceFolder: File, frames: In
                 println("$name, frame $frame: $difference")
                 allEqual = false
             }
+        }
+    }
+    if (!allEqual) exitProcess(1)
+}
+
+private fun compareFrames(gameFolder: File, referenceFolder: File, frames: Int) {
+    val reference = FrameReference(referenceFolder)
+    var allEqual = true
+    for ((display, name) in BootReference.DISPLAYS) {
+        val difference = reference.compareFrames(readGameFolder(gameFolder), display, frames)
+        if (difference == null) {
+            println("$name: i frame da 0 a ${frames - 1} dal nostro avvio sono identici al riferimento, memoria video compresa.")
+        } else {
+            println("$name, $difference")
+            allEqual = false
         }
     }
     if (!allEqual) exitProcess(1)
