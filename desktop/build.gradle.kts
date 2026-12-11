@@ -9,7 +9,7 @@ plugins {
 }
 
 // Quella mostrata nel titolo della finestra; jpackage vuole solo numeri, quindi il pacchetto usa packageVersion.
-val appVersion = "0.1.0-test"
+val appVersion = "0.2.0-test"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -54,7 +54,7 @@ compose.desktop {
 
         nativeDistributions {
             packageName = "Open Mutant Rebirth"
-            packageVersion = "0.1.0"
+            packageVersion = "0.2.0"
             description = "Motore ALIS per giocare la propria copia di Metal Mutant"
             vendor = "MicheleLopsDev"
             licenseFile.set(rootProject.file("LICENSE"))

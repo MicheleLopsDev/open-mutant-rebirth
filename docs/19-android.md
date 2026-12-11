@@ -130,7 +130,7 @@ Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza re
 
 - `versionName` `0.2.0-test`, `versionCode` 2. L'APK è quello di debug (firmato con la chiave di debug), come per Z-Machine Rebirth, rinominato `open-mutant-rebirth-0.2.0-test.apk`.
 - Pubblicazione con l'ok scritto del maintainer ("fai tutte le publicazioni"): push di `main`, tag annotato `v0.2.0-test`, pre-release su GitHub (non "latest") con l'APK.
-- La versione per PC resta la `0.1.0-test`: lo zip non si rifà in questo blocco.
+- Poi, su richiesta del maintainer, anche la versione per PC è passata a `0.2.0-test`, in un commit dopo il tag in cui cambia solo il numero; lo zip per Windows è allegato alla stessa pre-release.
 
 Note della release:
 
