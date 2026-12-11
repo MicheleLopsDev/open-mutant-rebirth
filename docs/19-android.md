@@ -53,6 +53,8 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 | 19d | Da fare |
 | 19e | Da fare |
 
+Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non ancora provati sul telefono (al PC non c'era nessun dispositivo collegato). Si riprende dal 19c, comandi a tocco e gamepad, dopo la prova del maintainer.
+
 ### Blocco 19a
 
 - `MainActivity` apre il selettore di sistema delle cartelle (`OpenDocumentTree`, nessun permesso). Poi legge i file fuori dal thread dell'interfaccia e li passa ad `App`, che li installa con `GameInstaller` come sul PC: impronta SHA-256 di ogni file, copia nella cartella dei dati dell'app (`filesDir`).

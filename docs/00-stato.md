@@ -57,7 +57,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Android: blocchi 19a (cartella del gioco) e 19b (suono e pausa in secondo piano) scritti, da provare sul telefono; poi 19c comandi a tocco (vedi [Versione Android](19-android.md#stato-del-lavoro))
+1. Android: blocchi 19a (cartella del gioco) e 19b (suono e pausa in secondo piano) scritti, da provare sul telefono (nessun dispositivo al PC durante la sessione); si riprende dal 19c, comandi a tocco e gamepad (vedi [Versione Android](19-android.md#stato-del-lavoro))
 
 ## Decisioni aperte
 
