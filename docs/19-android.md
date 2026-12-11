@@ -119,3 +119,9 @@ Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza re
 - **Notch:** `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` dalla API 28, mentre la barra, i tasti e il gioco restano nella zona sicura (`safeDrawingPadding`).
 - **Immagine:** era già a scala intera, centrata e senza filtro (`PixelPerfect`). Sul razr (2992 x 1224) la scala è 6, cioè 1920 x 1200.
 - **Controllo:** build completa, test e `:app:assembleDebug` passano. Schermata dal razr: schermo intero senza barre, croce e tasti nelle bande ai lati.
+
+### Croce a 8 direzioni
+
+- La croce è una griglia 3 x 3 con il centro vuoto: le quattro frecce e, negli angoli, le quattro diagonali (Home, PgSu, Fine, PgGiù). Le frecce sono triangoli disegnati (`Canvas`), perché i caratteri delle frecce sul telefono erano piccoli.
+- **Dentro la banda nera:** `ScreenLayout` calcola la scala del gioco lasciando ai lati almeno 160 dp (una croce di tre tasti da 48 dp e un margine); se non ci stanno, il gioco scende di un passo. La croce prende il 92% della banda, tra 144 e 180 dp, e sta al centro della banda sinistra; Spazio, Shift e "Tasti" al centro di quella destra. Sul razr (524 pixel per 160 dp) il gioco resta a scala 6 e la banda è di 536 pixel.
+- "Ripristina" torna a queste posizioni calcolate. Test: `GameSettingsTest` (scala e banda del razr, scala che scende).

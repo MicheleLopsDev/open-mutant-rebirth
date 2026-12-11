@@ -1,5 +1,6 @@
 package io.github.michelelopsdev.openmutantrebirth.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -36,7 +38,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
@@ -137,6 +142,10 @@ data class TouchPosition(val x: Float, val y: Float) {
 // Dove stanno i comandi se il giocatore non li ha spostati: la croce e i due tasti grandi nelle bande nere ai lati
 // del gioco, i tasti del menu "Tasti" in fila al centro in alto.
 object TouchLayout {
+    // La banda nera accanto al gioco deve tenere almeno una croce di tre tasti da 48 dp, con un po' di margine.
+    val MIN_SIDE = 160.dp
+    val MAX_DPAD = 180.dp
+
     const val DPAD = "croce"
     const val SPACE = "spazio"
     const val SHIFT = "shift"
@@ -156,16 +165,20 @@ object TouchLayout {
         MenuKey("alt", "Alt", TouchKeys.ALT),
     )
 
-    val DEFAULTS: Map<String, TouchPosition> = buildMap {
-        put(DPAD, TouchPosition(0.09f, 0.62f))
-        put(SPACE, TouchPosition(0.93f, 0.72f))
-        put(SHIFT, TouchPosition(0.93f, 0.44f))
-        put(MENU, TouchPosition(0.93f, 0.16f))
+    // Le posizioni per uno schermo di width x height pixel con bande nere larghe band pixel ai lati del gioco:
+    // la croce al centro della banda sinistra, Spazio, Shift e "Tasti" al centro di quella destra.
+    fun defaults(width: Int, height: Int, band: Int): Map<String, TouchPosition> = buildMap {
+        val left = band / 2f / width
+        val right = 1f - left
+        put(DPAD, TouchPosition(left, 0.62f))
+        put(SPACE, TouchPosition(right, 0.74f))
+        put(SHIFT, TouchPosition(right, 0.47f))
+        put(MENU, TouchPosition(right, 0.2f))
         MENU_KEYS.forEachIndexed { index, key -> put(key.id, TouchPosition(0.5f + (index - 4.5f) * 0.07f, 0.2f)) }
     }
 
-    fun position(control: String, saved: Map<String, TouchPosition>): TouchPosition =
-        saved[control] ?: DEFAULTS.getValue(control)
+    fun position(control: String, saved: Map<String, TouchPosition>, defaults: Map<String, TouchPosition>): TouchPosition =
+        saved[control] ?: defaults.getValue(control)
 }
 
 data class MenuKey(val id: String, val label: String, val scancode: Int)
@@ -188,7 +201,6 @@ fun TouchControls(
     onKey: (scancode: Int, down: Boolean) -> Unit,
     onMoved: (Map<String, TouchPosition>) -> Unit,
 ) {
-    var positions by remember(saved) { mutableStateOf(TouchLayout.DEFAULTS.keys.associateWith { TouchLayout.position(it, saved) }) }
     var moving by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var menuUses by remember { mutableStateOf(0) }
@@ -208,8 +220,15 @@ fun TouchControls(
         }
     }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val width = with(LocalDensity.current) { maxWidth.toPx() }
-        val height = with(LocalDensity.current) { maxHeight.toPx() }
+        val density = LocalDensity.current
+        val width = with(density) { maxWidth.toPx() }
+        val height = with(density) { maxHeight.toPx() }
+        val side = with(density) { TouchLayout.MIN_SIDE.roundToPx() }
+        val band = ScreenLayout.band(width.toInt(), height.toInt(), side)
+        val defaults = TouchLayout.defaults(width.toInt(), height.toInt(), band)
+        var positions by remember(saved, defaults) { mutableStateOf(defaults.keys.associateWith { TouchLayout.position(it, saved, defaults) }) }
+        // La croce sta nella banda, con un margine, senza scendere sotto tre tasti da 48 dp.
+        val dpadSize = with(density) { (band * 0.92f).toDp() }.coerceIn(144.dp, TouchLayout.MAX_DPAD)
         // Il comando al suo posto; mentre si sposta, il dito lo trascina invece di premere il tasto.
         @Composable
         fun Placed(control: String, size: Dp, content: @Composable (Modifier) -> Unit) {
@@ -229,7 +248,7 @@ fun TouchControls(
             }
             content(modifier)
         }
-        Placed(TouchLayout.DPAD, 168.dp) { modifier -> DirectionPad(keyPress, modifier) }
+        Placed(TouchLayout.DPAD, dpadSize) { modifier -> DirectionPad(keyPress, modifier) }
         Placed(TouchLayout.SPACE, 76.dp) { modifier -> TouchButton("Spazio", TouchKeys.SPACE, keyPress, modifier) }
         Placed(TouchLayout.SHIFT, 64.dp) { modifier -> TouchButton("Shift", TouchKeys.SHIFT, keyPress, modifier) }
         Placed(TouchLayout.MENU, 52.dp) { modifier ->
@@ -250,7 +269,7 @@ fun TouchControls(
             ) {
                 if (moving) {
                     BasicText("Trascina i tasti", style = LABEL_STYLE)
-                    MenuButton("Ripristina") { positions = TouchLayout.DEFAULTS }
+                    MenuButton("Ripristina") { positions = defaults }
                     MenuButton("Blocca") {
                         moving = false
                         menuOpen = false
@@ -324,20 +343,32 @@ private fun DirectionPad(onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
         }
     }
     Box(modifier = modifier.then(pressing)) {
-        Arrow("▲", Modifier.align(Alignment.TopCenter))
-        Arrow("◀", Modifier.align(Alignment.CenterStart))
-        Arrow("▶", Modifier.align(Alignment.CenterEnd))
-        Arrow("▼", Modifier.align(Alignment.BottomCenter))
+        for ((alignment, degrees) in DPAD_CELLS) Arrow(degrees, Modifier.align(alignment))
     }
 }
 
-// Una freccia della croce: un terzo del lato della croce.
+// Le otto caselle della croce, con l'angolo della freccia (0 = verso destra, in senso orario); il centro resta vuoto.
+private val DPAD_CELLS = listOf(
+    Alignment.TopStart to 225f, Alignment.TopCenter to 270f, Alignment.TopEnd to 315f,
+    Alignment.CenterStart to 180f, Alignment.CenterEnd to 0f,
+    Alignment.BottomStart to 135f, Alignment.BottomCenter to 90f, Alignment.BottomEnd to 45f,
+)
+
+// Una casella della croce, un terzo del lato, con un triangolo disegnato che punta nella direzione data.
 @Composable
-private fun Arrow(symbol: String, modifier: Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(1f / 3f).background(BUTTON_COLOR, RoundedCornerShape(10.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(symbol, style = LABEL_STYLE.copy(fontSize = 26.sp))
+private fun Arrow(degrees: Float, modifier: Modifier) {
+    Canvas(modifier = modifier.fillMaxSize(1f / 3f).padding(2.dp).background(BUTTON_COLOR, RoundedCornerShape(10.dp))) {
+        // La punta nella direzione (dx, dy), la base dietro, perpendicolare.
+        val radians = degrees / 180f * PI.toFloat()
+        val dx = cos(radians)
+        val dy = sin(radians)
+        val tip = size.minDimension * 0.32f
+        val triangle = Path().apply {
+            moveTo(center.x + dx * tip, center.y + dy * tip)
+            lineTo(center.x - dx * tip * 0.7f - dy * tip * 0.5f, center.y - dy * tip * 0.7f + dx * tip * 0.5f)
+            lineTo(center.x - dx * tip * 0.7f + dy * tip * 0.5f, center.y - dy * tip * 0.7f - dx * tip * 0.5f)
+            close()
+        }
+        drawPath(triangle, Color.White)
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -230,7 +231,7 @@ private fun GamePlayer(
             true
         },
     ) {
-        GameView(image, stopped ?: if (paused) "In pausa" else null)
+        GameView(image, stopped ?: if (paused) "In pausa" else null, reservedSide = if (touchControls) TouchLayout.MIN_SIDE else 0.dp)
         if (touchControls) {
             TouchControls(
                 saved = settings.touchPositions,
@@ -268,9 +269,9 @@ private const val SOUND_RATE = 44100
 
 // L'immagine del gioco e, se c'è, un messaggio in basso.
 @Composable
-fun GameView(image: ImageBitmap, message: String?) {
+fun GameView(image: ImageBitmap, message: String?, reservedSide: Dp = 0.dp) {
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        PixelPerfect(image)
+        PixelPerfect(image, reservedSide)
         if (message != null) {
             BasicText(
                 text = message,
@@ -285,9 +286,9 @@ fun imageOf(screen: Screen): ImageBitmap = imageBitmapOf(screen.argb(), Screen.W
 
 // L'immagine ingrandita della scala intera più grande che ci sta, al centro, senza filtri: pixel nitidi.
 @Composable
-fun PixelPerfect(image: ImageBitmap) {
+fun PixelPerfect(image: ImageBitmap, reservedSide: Dp = 0.dp) {
     Canvas(modifier = Modifier.fillMaxSize()) {
-        val scale = maxOf(1, minOf(size.width.toInt() / image.width, size.height.toInt() / image.height))
+        val scale = ScreenLayout.gameScale(size.width.toInt(), size.height.toInt(), reservedSide.roundToPx())
         val width = image.width * scale
         val height = image.height * scale
         drawImage(
@@ -297,4 +298,14 @@ fun PixelPerfect(image: ImageBitmap) {
             filterQuality = FilterQuality.None,
         )
     }
+}
+
+// La scala intera del gioco (320 x 200) su uno schermo di width x height pixel, lasciando ai lati almeno side pixel
+// per i tasti a schermo: se non ci stanno si scende di un passo. Mai sotto 1.
+object ScreenLayout {
+    fun gameScale(width: Int, height: Int, side: Int): Int =
+        maxOf(1, minOf((width - 2 * side) / Screen.WIDTH, height / Screen.HEIGHT))
+
+    // La larghezza di ognuna delle due bande nere ai lati del gioco.
+    fun band(width: Int, height: Int, side: Int): Int = maxOf(0, (width - gameScale(width, height, side) * Screen.WIDTH) / 2)
 }
