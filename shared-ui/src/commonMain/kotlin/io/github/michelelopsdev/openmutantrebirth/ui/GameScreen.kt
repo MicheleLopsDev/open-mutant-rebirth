@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -52,7 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Mostra il gioco con una barra in alto: suono, volume, pausa e scheda video, salvati in settingsPath. I file che il
-// gioco scrive vanno a onFileSaved. Con touchControls (Android) sopra il gioco ci sono i comandi a tocco. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
+// gioco scrive vanno a onFileSaved. Con touchControls (Android, senza gamepad né tastiera) si possono usare i tasti a schermo. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
 @Composable
 fun GameScreen(
     files: GameFiles,
@@ -69,7 +70,7 @@ fun GameScreen(
         settingsPath?.let { newSettings.save(it) }
         focus.requestFocus() // i tasti tornano al gioco
     }
-    Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Column(modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -86,10 +87,18 @@ fun GameScreen(
             for ((display, name) in GameSettings.DISPLAY_NAMES) {
                 ToolbarButton(name, selected = settings.display == display) { change(settings.copy(display = display)) }
             }
+            if (touchControls) {
+                ToolbarButton(if (settings.touchControls) "Tasti a schermo: sì" else "Tasti a schermo: no") {
+                    change(settings.copy(touchControls = !settings.touchControls))
+                }
+            }
         }
         // Cambiare scheda video riavvia il gioco, come sul PC vero.
         key(settings.display) {
-            GamePlayer(files, settings, paused || inBackground, focus, touchControls, onFileSaved)
+            GamePlayer(
+                files, settings, paused || inBackground, focus, touchControls && settings.touchControls, onFileSaved,
+                onTouchMoved = { positions -> change(settings.copy(touchPositions = positions)) },
+            )
         }
     }
 }
@@ -104,6 +113,7 @@ private fun GamePlayer(
     focus: FocusRequester,
     touchControls: Boolean,
     onFileSaved: (name: String, content: ByteArray?) -> Unit,
+    onTouchMoved: (Map<String, TouchPosition>) -> Unit,
 ) {
     val sound = remember { SpeakerSound(SOUND_RATE) }
     val keys = remember { Channel<KeyEvent>(Channel.UNLIMITED) }
@@ -170,7 +180,13 @@ private fun GamePlayer(
         },
     ) {
         GameView(image, stopped ?: if (paused) "In pausa" else null)
-        if (touchControls) TouchControls { scancode, down -> keys.trySend(KeyEvent(game.frame, scancode, down)) }
+        if (touchControls) {
+            TouchControls(
+                saved = settings.touchPositions,
+                onKey = { scancode, down -> keys.trySend(KeyEvent(game.frame, scancode, down)) },
+                onMoved = onTouchMoved,
+            )
+        }
     }
 }
 

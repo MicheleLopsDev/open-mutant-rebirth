@@ -11,7 +11,7 @@ import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
 // il resto è uguale su PC e Android. pickGameFolder riceve la funzione da chiamare con i file letti; inBackground
-// ferma il gioco quando l'app non si vede; touchControls mostra i comandi a tocco.
+// ferma il gioco quando l'app non si vede; touchControls permette i tasti a schermo (Android senza gamepad né tastiera).
 @Composable
 fun App(
     dataFolder: String,

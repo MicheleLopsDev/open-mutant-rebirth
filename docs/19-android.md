@@ -81,3 +81,14 @@ Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non a
 - **Gamepad:** in `PcKeyboard` A = Spazio, B = Shift, X = Ctrl, Y = Alt, Start = Invio, Select = Esc, L1 = `1`, R1 = `2`; la croce del gamepad arriva già come frecce. La tastiera fisica funzionava già.
 - Su PC i comandi a tocco non si mostrano (`touchControls` vale solo su Android).
 - **Controllo:** build completa, test (`TouchKeysTest`, 4 casi: centro, frecce e diagonali, stessi tasti del PC, gamepad) e `:app:assembleDebug` passano.
+
+### Blocco 19c, secondo giro
+
+Dopo la prova sul telefono il maintainer ha chiesto tasti a schermo facoltativi, più piccoli e spostabili.
+
+- **Facoltativi:** il pulsante "Tasti a schermo: sì/no" nella barra, salvato in `settings.properties` (`touchControls`). Con un gamepad o una tastiera fisica collegati si nascondono da soli. La tastiera si legge dalla configurazione (`Configuration.KEYBOARD_QWERTY`), perché il telefono ha anche una "tastiera" interna (sul razr `uinput-fpc`) che non è vera. Il gamepad si riconosce dai dispositivi esterni con `SOURCE_GAMEPAD` o `SOURCE_JOYSTICK`.
+- **Ridotti:** la croce a sinistra, Spazio e Shift a destra, nelle bande nere ai lati del gioco. `1`, `2`, `3`, Invio, Esc, Ctrl e Alt sono nel menu "Tasti".
+- **Spostabili:** nel menu, "Sposta" fa trascinare i tasti (bordo giallo), "Blocca" salva le posizioni e "Ripristina" torna a quelle predefinite. Le posizioni sono frazioni della larghezza e dell'altezza (`touch.croce=0.09,0.62`), quindi valgono su ogni schermo.
+- **Barra di stato:** il gioco e la barra stanno dentro l'area sicura (`safeDrawingPadding`), così in orizzontale la barra non finisce sotto quella del telefono.
+- **"INVALID COMMAND / THIS PROGRAM IS NOT INSTALLED"**, visto nella prova: sono scritte del gioco (in `TEXTE.IO`, vicine a quelle del cambio di forma). Il logcat della prova non ha errori dell'app.
+- **Controllo:** build completa, test (`GameSettingsTest` con le posizioni, `TouchKeysTest`) e `:app:assembleDebug` passano. Le schermate della finestra di prova (1100 x 450, come il razr in orizzontale) sono `build/screenshot-sessione-19c-tasti.png` e `-menu.png`. Il telefono era chiuso, quindi da adb non si è potuta fare la schermata.

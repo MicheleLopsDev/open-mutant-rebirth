@@ -1,29 +1,40 @@
 package io.github.michelelopsdev.openmutantrebirth.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 // I comandi a tocco mandano gli stessi scancode della tastiera del PC (PcKeyboard).
 object TouchKeys {
@@ -51,67 +62,151 @@ object TouchKeys {
         if (dy < -DEAD_ZONE * radius) add(UP)
         if (dy > DEAD_ZONE * radius) add(DOWN)
     }
+
+    // I tasti rari, nel menu a comparsa.
+    val MENU_KEYS = listOf("1" to ONE, "2" to TWO, "3" to THREE, "Invio" to ENTER, "Esc" to ESCAPE, "Ctrl" to CTRL, "Alt" to ALT)
 }
 
-private val BUTTON_COLOR = Color(0x55FFFFFF)
-private val LABEL_STYLE = TextStyle(color = Color(0xCCFFFFFF), fontSize = 14.sp)
+// Il centro di un comando, come frazione della larghezza e dell'altezza dello schermo: vale su ogni telefono.
+data class TouchPosition(val x: Float, val y: Float) {
+    fun moved(dx: Float, dy: Float) = TouchPosition((x + dx).coerceIn(0f, 1f), (y + dy).coerceIn(0f, 1f))
 
-// La croce in basso a sinistra, i pulsanti grandi in basso a destra e i tasti di servizio in alto a destra, sopra il
-// gioco e semitrasparenti. Ogni dito si segue da solo, quindi si può camminare e intanto sparare o saltare.
-@Composable
-fun TouchControls(onKey: (scancode: Int, down: Boolean) -> Unit) {
-    Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        DirectionPad(onKey, Modifier.align(Alignment.BottomStart))
-        Column(
-            modifier = Modifier.align(Alignment.BottomEnd),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TouchButton("Alt", TouchKeys.ALT, onKey)
-                TouchButton("Ctrl", TouchKeys.CTRL, onKey)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TouchButton("Shift", TouchKeys.SHIFT, onKey)
-                TouchButton("Spazio", TouchKeys.SPACE, onKey)
-            }
-        }
-        Row(
-            modifier = Modifier.align(Alignment.TopEnd),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            for ((label, scancode) in listOf("1" to TouchKeys.ONE, "2" to TouchKeys.TWO, "3" to TouchKeys.THREE)) {
-                TouchButton(label, scancode, onKey, size = 44.dp)
-            }
-            TouchButton("Invio", TouchKeys.ENTER, onKey, size = 56.dp)
-            TouchButton("Esc", TouchKeys.ESCAPE, onKey, size = 44.dp)
+    companion object {
+        fun parse(text: String): TouchPosition? {
+            val parts = text.split(",")
+            val x = parts.getOrNull(0)?.toFloatOrNull() ?: return null
+            val y = parts.getOrNull(1)?.toFloatOrNull() ?: return null
+            return TouchPosition(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f))
         }
     }
 }
 
-// Un tasto: premuto finché il dito resta giù.
+// Dove stanno i comandi se il giocatore non li ha spostati: nelle bande nere ai lati del gioco, in orizzontale.
+object TouchLayout {
+    const val DPAD = "croce"
+    const val SPACE = "spazio"
+    const val SHIFT = "shift"
+    const val MENU = "menu"
+
+    val DEFAULTS = mapOf(
+        DPAD to TouchPosition(0.09f, 0.62f),
+        SPACE to TouchPosition(0.93f, 0.72f),
+        SHIFT to TouchPosition(0.93f, 0.44f),
+        MENU to TouchPosition(0.93f, 0.16f),
+    )
+
+    fun position(control: String, saved: Map<String, TouchPosition>): TouchPosition =
+        saved[control] ?: DEFAULTS.getValue(control)
+}
+
+private val BUTTON_COLOR = Color(0x44FFFFFF)
+private val MOVING_BORDER = Color(0xFFFFD54F)
+private val LABEL_STYLE = TextStyle(color = Color(0xBBFFFFFF), fontSize = 14.sp)
+
+// La croce, Spazio e Shift, e un pulsante "Tasti" che apre i tasti rari e i comandi per spostarli.
+// Con "Sposta" si trascinano dove si vuole; "Blocca" salva le posizioni con onMoved, "Ripristina" torna a quelle
+// predefinite. Ogni dito si segue da solo, quindi si cammina e intanto si spara o si salta.
 @Composable
-private fun TouchButton(label: String, scancode: Int, onKey: (Int, Boolean) -> Unit, size: Dp = 72.dp) {
-    Box(
-        modifier = Modifier.size(size).background(BUTTON_COLOR, CircleShape).pointerInput(scancode) {
+fun TouchControls(
+    saved: Map<String, TouchPosition>,
+    onKey: (scancode: Int, down: Boolean) -> Unit,
+    onMoved: (Map<String, TouchPosition>) -> Unit,
+) {
+    var positions by remember(saved) { mutableStateOf(TouchLayout.DEFAULTS.keys.associateWith { TouchLayout.position(it, saved) }) }
+    var moving by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val width = with(LocalDensity.current) { maxWidth.toPx() }
+        val height = with(LocalDensity.current) { maxHeight.toPx() }
+        // Il comando al suo posto; mentre si sposta, il dito lo trascina invece di premere il tasto.
+        @Composable
+        fun Placed(control: String, size: Dp, content: @Composable (Modifier) -> Unit) {
+            val half = with(LocalDensity.current) { size.toPx() / 2 }
+            val position = positions.getValue(control)
+            var modifier = Modifier
+                .offset { IntOffset((position.x * width - half).roundToInt(), (position.y * height - half).roundToInt()) }
+                .size(size)
+            if (moving) {
+                modifier = modifier.border(2.dp, MOVING_BORDER, CircleShape).pointerInput(control) {
+                    detectDragGestures { change, drag ->
+                        change.consume()
+                        positions = positions + (control to positions.getValue(control).moved(drag.x / width, drag.y / height))
+                    }
+                }
+            }
+            content(modifier)
+        }
+        Placed(TouchLayout.DPAD, 150.dp) { modifier -> DirectionPad(if (moving) null else onKey, modifier) }
+        Placed(TouchLayout.SPACE, 76.dp) { modifier -> TouchButton("Spazio", TouchKeys.SPACE, if (moving) null else onKey, modifier) }
+        Placed(TouchLayout.SHIFT, 64.dp) { modifier -> TouchButton("Shift", TouchKeys.SHIFT, if (moving) null else onKey, modifier) }
+        Placed(TouchLayout.MENU, 52.dp) { modifier ->
+            Box(
+                modifier = modifier.background(BUTTON_COLOR, CircleShape).clickable(enabled = !moving) { menuOpen = !menuOpen },
+                contentAlignment = Alignment.Center,
+            ) { BasicText("Tasti", style = LABEL_STYLE.copy(fontSize = 12.sp)) }
+        }
+        if (menuOpen || moving) {
+            Row(
+                modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
+                    .background(Color(0xCC202020), RoundedCornerShape(12.dp)).padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (moving) {
+                    BasicText("Trascina i tasti", style = LABEL_STYLE)
+                    MenuButton("Ripristina") { positions = TouchLayout.DEFAULTS }
+                    MenuButton("Blocca") {
+                        moving = false
+                        menuOpen = false
+                        onMoved(positions)
+                    }
+                } else {
+                    for ((label, scancode) in TouchKeys.MENU_KEYS) {
+                        TouchButton(label, scancode, onKey, Modifier.size(48.dp))
+                    }
+                    MenuButton("Sposta") { moving = true }
+                    MenuButton("Chiudi") { menuOpen = false }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuButton(label: String, onClick: () -> Unit) {
+    BasicText(
+        label,
+        style = LABEL_STYLE.copy(color = Color.White),
+        modifier = Modifier.background(Color(0xFF444444), RoundedCornerShape(8.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    )
+}
+
+// Un tasto: premuto finché il dito resta giù. Senza onKey (mentre si spostano i comandi) non manda nulla.
+@Composable
+private fun TouchButton(label: String, scancode: Int, onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
+    var pressing = Modifier as Modifier
+    if (onKey != null) {
+        pressing = Modifier.pointerInput(scancode) {
             awaitEachGesture {
                 awaitFirstDown()
                 onKey(scancode, true)
                 waitForUpOrCancellation()
                 onKey(scancode, false)
             }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
+        }
+    }
+    Box(modifier = modifier.background(BUTTON_COLOR, CircleShape).then(pressing), contentAlignment = Alignment.Center) {
         BasicText(label, style = LABEL_STYLE)
     }
 }
 
 // La croce: le frecce seguono il dito mentre scivola, finché non si alza.
 @Composable
-private fun DirectionPad(onKey: (Int, Boolean) -> Unit, modifier: Modifier) {
-    Box(
-        modifier = modifier.size(160.dp).background(BUTTON_COLOR, RoundedCornerShape(24.dp)).pointerInput(Unit) {
+private fun DirectionPad(onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
+    var pressing = Modifier as Modifier
+    if (onKey != null) {
+        pressing = Modifier.pointerInput(Unit) {
             awaitEachGesture {
                 val first = awaitFirstDown()
                 var pressed = emptySet<Int>()
@@ -131,7 +226,10 @@ private fun DirectionPad(onKey: (Int, Boolean) -> Unit, modifier: Modifier) {
                 }
                 pressed.forEach { onKey(it, false) }
             }
-        },
+        }
+    }
+    Box(
+        modifier = modifier.background(BUTTON_COLOR, RoundedCornerShape(24.dp)).then(pressing),
         contentAlignment = Alignment.Center,
     ) {
         BasicText("▲\n◀   ▶\n▼", style = LABEL_STYLE.copy(fontSize = 22.sp, lineHeight = 30.sp))

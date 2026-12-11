@@ -21,4 +21,22 @@ class GameSettingsTest {
         val settings = GameSettings.fromMap(mapOf("muted" to "forse", "volume" to "250", "display" to "HERCULES"))
         assertEquals(GameSettings(false, 100, Machine.DISPLAY_VGA), settings)
     }
+
+    @Test
+    fun `i tasti a schermo spostati tornano dove li ha messi il giocatore`() {
+        val settings = GameSettings(
+            touchControls = false,
+            touchPositions = mapOf(TouchLayout.DPAD to TouchPosition(0.2f, 0.5f)),
+        )
+        val read = GameSettings.fromMap(settings.toMap())
+        assertEquals(settings, read)
+        assertEquals(TouchPosition(0.2f, 0.5f), TouchLayout.position(TouchLayout.DPAD, read.touchPositions))
+        assertEquals(TouchLayout.DEFAULTS[TouchLayout.SPACE], TouchLayout.position(TouchLayout.SPACE, read.touchPositions))
+    }
+
+    @Test
+    fun `un tasto trascinato resta dentro lo schermo`() {
+        assertEquals(TouchPosition(1f, 0f), TouchPosition(0.9f, 0.1f).moved(0.5f, -0.5f))
+        assertEquals(null, TouchPosition.parse("mezzo"))
+    }
 }

@@ -44,6 +44,26 @@ class GameWindowTest {
         }
     }
 
+    // I tasti a schermo di Android, in una finestra larga come il razr in orizzontale: nelle bande ai lati del gioco.
+    @Test
+    fun `i tasti a schermo si aprono, si spengono e stanno ai lati del gioco`() {
+        val gameFolder = System.getProperty("omr.game.dir") ?: return println("GameWindowTest saltato: manca omr.game.dir")
+        runDesktopComposeUiTest(width = 1100, height = 450) {
+            setContent { GameScreen(readGameFolder(File(gameFolder)), touchControls = true) }
+            val start = System.currentTimeMillis()
+            waitUntil(timeoutMillis = 15_000) { System.currentTimeMillis() - start > 8_000 }
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-19c-tasti.png")
+            onNodeWithText("Tasti").performClick()
+            waitForIdle()
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-19c-menu.png")
+            onNodeWithText("Sposta").performClick()
+            onNodeWithText("Blocca").performClick()
+            onNodeWithText("Tasti a schermo: sì").performClick()
+            waitForIdle()
+            assertEquals(0, onAllNodesWithText("Spazio").fetchSemanticsNodes().size)
+        }
+    }
+
     // Un frame già disegnato, salvato prima da tools-extractor --reference-screenshot (320 x 200 ingrandito 3 volte).
     @Test
     fun `un frame disegnato si vede a pixel nitidi e scala intera`() {

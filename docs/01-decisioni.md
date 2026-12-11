@@ -6,6 +6,7 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-11 | Android: tasti a schermo facoltativi (interruttore nella barra, si nascondono da soli con un gamepad o una tastiera), ridotti a croce, Spazio e Shift nelle bande ai lati del gioco, con i tasti rari in un menu "Tasti"; si possono spostare ("Sposta", "Blocca", "Ripristina") e le posizioni si salvano | Prova del maintainer sul telefono: i primi tasti coprivano il gioco e non gli piacevano |
 | 2026-12-11 | Android: si sceglie la cartella del gioco (Storage Access Framework), solo orizzontale, croce a sinistra e pulsanti a destra sopra il gioco, APK di debug come pre-release come Z-Machine Rebirth, versione `0.2.0-test` (vedi [Versione Android](19-android.md)) | Scelte del maintainer, tutte quelle consigliate |
 | 2026-12-11 | Regola fissa: prima di iniziare una traduzione si valuta quanto testo c'è e se ne vale la pena; si traduce solo dopo la valutazione e l'ok del maintainer (vedi [Flusso di lavoro](README.md#flusso-di-lavoro)) | Richiesta del maintainer: Metal Mutant è un gioco d'azione con poco da leggere |
 | 2026-12-11 | La traduzione del gioco è sospesa: niente blocchi 18b-18e né repository delle traduzioni; `--strings` e `--export-csv` restano come strumenti | Decisione del maintainer: le scritte sono poche (262) e non conviene tradurle |
