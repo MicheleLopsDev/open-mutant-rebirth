@@ -37,7 +37,9 @@ Android (tocco al posto della tastiera, suono con `AudioTrack`) resta per la ses
 - **Pausa con Esc**: oggi la pausa ferma anche lo schermo e il suono, come sull'originale; va bene, ma la finestra deve restare chiudibile.
 - **Registrazioni**: le partite lunghe occupano molto (circa 0,8 MB per frame sui tre display). Si registrano solo gli intervalli che il blocco controlla.
 
-## 4. Scelte per il maintainer
+## 4. Scelte del maintainer
 
-1. Prima versione di prova alla fine di questa sessione (consigliato) o dopo Android.
-2. Il blocco 8d (muto, pausa, display) prima della versione di prova (consigliato) o dopo.
+Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)):
+
+1. La prima versione di prova esce alla fine di questa sessione, prima di Android.
+2. Il blocco 8d (muto, volume, pausa, scelta del display) si fa prima dello zip della versione di prova.
