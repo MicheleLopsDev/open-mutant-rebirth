@@ -1,0 +1,42 @@
+# Versione Android
+
+*Scritto l'11 dicembre 2026. È solo l'analisi: il codice si scrive dopo il via del maintainer.* Il maintainer chiede cosa manca per una versione Android vera, partendo da quello che c'è già e riusando le soluzioni di Z-Machine Rebirth, con le stesse versioni (Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 9.2.1, SDK 36, minSdk 23).
+
+## 1. Cosa c'è già
+
+- **Motore, installazione, impostazioni e salvataggi** sono codice comune (`:engine-alis`, `:content-pack`, `:shared-ui`) e girano già su Android: `:app:assembleDebug` passa a ogni build.
+- **`:app`** ha solo `MainActivity`, che apre `App` con la cartella dei dati `filesDir`, e il manifest con `configChanges` (ruotando il telefono non si perde la partita) e l'icona.
+- **Mancano** la scelta della cartella del gioco (oggi `pickGameFolder = {}`: non si può installare il gioco), il suono (`SoundPlayer.android.kt` non suona) e qualsiasi comando a tocco.
+
+## 2. Voce per voce
+
+| Voce | Stato | Cosa manca | Difficoltà |
+| --- | --- | --- | --- |
+| **Importazione del gioco** | Il controllo delle impronte SHA-256 dei singoli file e la copia in `filesDir` sono comuni (`GameInstaller`) | La scelta di sistema (Storage Access Framework, senza permessi). Il gioco è una cartella di 38 file, non uno zip come Zork: `OpenDocumentTree`, poi l'elenco dei file con `DocumentsContract` e la lettura con `contentResolver`, senza librerie nuove. In alternativa si sceglie uno zip della cartella, come in Zork | Facile |
+| **Schermo** | `GameView` ingrandisce a scala intera senza filtri; la barra in alto c'è | Orientamento orizzontale fisso (`sensorLandscape`), schermo intero senza barre di sistema, rispetto del notch (`WindowInsets.safeDrawing`). Una barra più compatta su un telefono: un solo pulsante che apre suono, volume, pausa e display | Facile |
+| **Comandi a tocco** | Nessuno | Una croce a sinistra e dei pulsanti a destra, disegnati sopra il gioco e semitrasparenti, che mandano gli stessi scancode di `PcKeyboard`. Il gioco usa frecce, Invio, spazio, Shift, Ctrl, Alt, `1`-`3` ed Esc: il significato di ognuno (sparo, salto, cambio di forma) si conferma giocando. Più dita insieme (camminare e sparare) con `pointerInput` | Media: è la parte nuova |
+| **Tastiera fisica e gamepad** | `onKeyEvent` e `PcKeyboard` sono comuni: una tastiera Bluetooth funziona già | Per il gamepad, i tasti `DPAD_*` e `BUTTON_A`/`B`/`X`/`Y`/`START` nella stessa tabella | Facile |
+| **Audio** | `SpeakerSound` dà i campioni identici al riferimento; `SoundPlayer` è un'interfaccia comune | `AudioTrack` in streaming, 16 bit mono, scritto senza bloccare (`WRITE_NON_BLOCKING`, che c'è dalla API 23): come `JavaSoundPlayer`, scarta i campioni se il buffer è pieno. Buffer di circa 100 ms per una latenza bassa | Facile |
+| **Ciclo di vita** | Il frame gira già fuori dal thread della finestra; c'è la pausa | Pausa automatica quando l'app va in secondo piano (`ON_PAUSE` del ciclo di vita), suono fermo, ripresa al ritorno. Schermo acceso mentre si gioca (`keepScreenOn`) | Facile |
+| **Salvataggi e impostazioni** | `saves/metal-mutant/` e `settings.properties` sono già nella cartella dei dati dell'app | Niente; `allowBackup` già acceso, quindi il salvataggio va anche nel backup di Android | Fatto |
+| **Prestazioni su minSdk 23** | Sul PC il motore fa 3000 frame in meno di un secondo (con l'avvio di Java), contro i 50 al secondo che servono | Una prova sul telefono del maintainer. La conversione dell'immagine a ogni frame (64 000 pixel) va bene; se servisse, si riusa la stessa `Bitmap` | Bassa |
+| **Pacchetto e release** | `versionName` 0.0.1; nessuna release Android | APK di debug come pre-release su GitHub, come Z-Machine Rebirth, con SHA-256 nelle note. La firma per il Play Store resta per dopo (account da 25 dollari, da decidere). F-Droid è possibile più avanti: le dipendenze dell'app sono tutte open source | Facile |
+| **Riuso tra PC e Android** | Tutto tranne il punto di ingresso è comune | I comandi a tocco stanno in `:shared-ui` comune: servono anche a un PC con schermo a tocco. Su Android restano solo la scelta della cartella, `AudioTrack` e le barre di sistema | — |
+
+## 3. Blocchi proposti
+
+| Blocco | Obiettivo | Punto di controllo |
+| --- | --- | --- |
+| 19a | Scelta della cartella del gioco con lo Storage Access Framework e installazione | Sul telefono del maintainer, installato con adb, il gioco si riconosce e parte l'introduzione |
+| 19b | Suono con `AudioTrack`, pausa quando l'app va in secondo piano, schermo acceso | Il suono si sente sul telefono; uscendo dall'app il gioco si ferma e poi riprende |
+| 19c | Comandi a tocco (croce e pulsanti, più dita insieme), gamepad | Si gioca il primo livello dal telefono solo con il tocco |
+| 19d | Schermo orizzontale intero, notch, barra compatta | Schermate dal telefono, con e senza notch |
+| 19e | APK `0.2.0-test` come pre-release (chiave di debug, come Z-Machine Rebirth) | APK installato da zero sul telefono; pubblicazione solo con l'ok scritto del maintainer |
+
+## 4. Scelte per il maintainer
+
+1. **Importazione:** scegliere la cartella del gioco (consigliato: è come sul PC, nessun passaggio in più) o uno zip della cartella (come Zork).
+2. **Orientamento:** solo orizzontale (consigliato: il gioco è 320 x 200) o anche verticale, con i comandi sotto lo schermo.
+3. **Comandi a tocco:** croce a sinistra e pulsanti a destra sopra il gioco (consigliato), o una fascia di pulsanti sotto il gioco.
+4. **Release:** APK di debug come pre-release, come Z-Machine Rebirth (consigliato), o subito una chiave di firma propria.
+5. **Numero di versione:** `0.2.0-test` per l'APK, con lo stesso numero anche per un nuovo zip per Windows se ci sono novità comuni (consigliato).

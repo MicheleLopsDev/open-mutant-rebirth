@@ -22,6 +22,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 16. [Sessione 7: suono, file e tastiera](16-sessione-7.md): quarta sessione della fase 2, in blocchi brevi; il gioco gira con suono e tastiera, identico al riferimento.
 17. [Sessione 8: salvataggio, partita completa e prima versione di prova](17-sessione-8.md): fatta; prima pre-release `0.1.0-test` per Windows.
 18. [Traduzioni](18-traduzioni.md): sospeso dopo l'estrazione delle 262 scritte; l'estrattore resta come strumento.
+19. [Versione Android](19-android.md): cosa manca per la versione Android, in blocchi brevi.
 
 ## Flusso di lavoro
 
