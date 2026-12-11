@@ -6,6 +6,7 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-11 | Regola fissa: prima di iniziare una traduzione si valuta quanto testo c'è e se ne vale la pena; si traduce solo dopo la valutazione e l'ok del maintainer (vedi [Flusso di lavoro](README.md#flusso-di-lavoro)) | Richiesta del maintainer: Metal Mutant è un gioco d'azione con poco da leggere |
 | 2026-12-11 | La traduzione del gioco è sospesa: niente blocchi 18b-18e né repository delle traduzioni; `--strings` e `--export-csv` restano come strumenti | Decisione del maintainer: le scritte sono poche (262) e non conviene tradurle |
 | 2026-12-11 | Traduzioni come in Z-Machine Rebirth: pacchetti in un repository separato `open-mutant-rebirth-translations`, chiave il testo inglese, accenti scritti con l'apostrofo dopo la vocale (`E'`), scaricamento dall'app già nel blocco 18e; il foglio CSV ha le colonne di Z-Machine Rebirth (vedi [Traduzioni](18-traduzioni.md)) | Scelte del maintainer; il carattere del gioco non ha accenti |
 | 2026-12-11 | Icona dell'app: l'immagine fornita dal maintainer, così com'è, logo di Kotlin compreso (vedi [Licenze e marchi](04-licenze-e-marchi.md#5-icona)) | Scelta del maintainer: il disegno è inventato e il logo dice che il porting è in Kotlin |

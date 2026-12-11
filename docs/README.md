@@ -32,4 +32,5 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 - Quando ci sono più modi di fare una cosa importante, l'assistente propone poche opzioni con quella consigliata; la scelta la fa il maintainer.
 - Prima di ogni sessione di sviluppo l'assistente presenta la lista di classi e risorse da implementare. Il maintainer sceglie quelle che vuole scrivere: per quelle riceve una traccia (cosa fa, ingressi e uscite, casi limite, casi di test) e poi una revisione. Il resto lo implementa l'assistente.
 - I commit vengono preparati dall'assistente; push, release e pubblicazioni solo con l'ok scritto del maintainer.
+- Prima di iniziare una traduzione si valuta quanto testo c'è e se ne vale la pena; si traduce solo dopo la valutazione e l'ok del maintainer.
 - Un passo è "fatto" solo dopo la prova sul dispositivo vero (telefono o PC del maintainer).
