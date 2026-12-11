@@ -56,22 +56,20 @@ Come nella sessione 4, scrive tutto l'assistente; il maintainer guarda il codice
 
 ## Stato del lavoro
 
-*10 dicembre 2026, in pausa su richiesta del maintainer.* Tutto su `main`, nessun ramo a parte; il codice compila e i test passano.
+*11 dicembre 2026.* Su richiesta del maintainer il resto della sessione è diviso in **blocchi brevi**: ognuno ha un solo obiettivo e un punto di controllo; alla fine di un blocco l'assistente si ferma, manda un resoconto breve e aspetta. Tutto su `main`, nessun ramo a parte.
 
-Fatto (classi 1-4 della tabella):
+Fatto prima della divisione (classi 1-4 della tabella):
 
 - `EgaVideo.kt`: la memoria EGA e `pixelRange` (le regole degli intervalli del riferimento).
 - `EgaRender.kt`: tutta la parte EGA/VGA di `render.js` (`follow`, bitmap, `edges`, cancellazione, copie, disegno di un nodo, puntatore del mouse).
 - `CgaRender.kt`: tutta la parte CGA di `render.js` (blitter con maschera e opachi, allineati e spostati, specchiati, riempimento, copie).
 - `Palette.kt`: palette EGA, VGA e CGA, `cgaPage`.
 
-Da fare, in quest'ordine:
+Blocchi:
 
-1. `FrameEnd.kt` da `frame_end.js` (tutto il file, a partire da `frame_end`), con la scelta tra `EgaRender` e `CgaRender` secondo cs:[0x422]; `ScriptVm.video`.
-2. `Game.kt` da `game.js` (`tick`, `step`, `screen`).
-3. `dump-reference.mjs` con le registrazioni delle fini dei frame, `FrameReference` e `--compare-frames`, `--screenshot`.
-4. I test della tabella del punto 3.
-5. `readFile`, `GameInstaller.installedFiles`, `GameScreen` e lo screenshot della finestra.
-6. Build, test, sezione Implementazione, commit.
-
-Nessuna di queste classi è ancora confrontata con il riferimento: lo diventa con il punto 3.
+| Blocco | Obiettivo | Punto di controllo | Stato |
+| --- | --- | --- | --- |
+| 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | In corso |
+| 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames` | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Da fare |
+| 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Da fare |
+| 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Da fare |
