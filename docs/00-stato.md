@@ -38,6 +38,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-11 | Sessione 6 scritta dall'assistente in quattro blocchi brevi: disegno degli oggetti, oggetti e vita, viste, palette e carattere; l'introduzione gira dal nostro avvio fino al frame 185 identica al riferimento su EGA, CGA e VGA, memoria video compresa; 135 test | [Sessione 6](15-sessione-6.md#implementazione) |
 | 2026-12-11 | Piano della sessione 7, diviso in blocchi brevi | [Sessione 7](16-sessione-7.md) |
 | 2026-12-11 | Sessione 7, blocchi 7a-7c: il primo suono e il registro dei suoni, distruzione e scaricamento, messaggi e lettura dei file; tutta l'introduzione e il menu dal nostro avvio, frame 0-1500, identici al riferimento su EGA, CGA e VGA, memoria video e suoni compresi | [Sessione 7](16-sessione-7.md#stato-del-lavoro) |
+| 2026-12-11 | Pubblicata la pre-release `v0.1.0-test` (tag su 89587a3; zip aggiornato con l'icona, commit 48a3a22). Analisi delle traduzioni: circa 260 stringhe di testo in `TEXTE.IO`, carattere solo maiuscolo senza accenti | [Traduzioni](18-traduzioni.md) |
 | 2026-12-11 | Sessione 8: misura di TRAINING e LOAD (8a), scrittura dei file e salvataggi (8b), barra della finestra con suono, volume, pausa e scheda video (8d), zip `0.1.0-test` per Windows pronto in locale (8e, non pubblicato); 172 test | [Sessione 8](17-sessione-8.md#stato-del-lavoro) |
 | 2026-12-11 | Sessione 7 conclusa: blocco 7e (suono dello speaker identico al riferimento campione per campione, udibile sul PC) e 7f (tastiera nella finestra, pausa con Esc, sezione Implementazione); 164 test | [Sessione 7](16-sessione-7.md#implementazione) |
 | 2026-12-11 | Piano della sessione 8: salvataggio, partita completa, prima versione di prova | [Sessione 8](17-sessione-8.md) |
@@ -47,14 +48,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-- Sessione 8: lo zip `0.1.0-test` è pronto in `desktop/build/dist/`; tag e release su GitHub solo con l'ok scritto del maintainer.
+- Nulla: la `0.1.0-test` è pubblicata come pre-release; si aspetta il via per le traduzioni.
 
 ## Prossimi passi
 
-1. Con l'ok del maintainer: push, tag `v0.1.0-test` e pre-release su GitHub con lo zip e la sua impronta (bozza delle note nel [doc 17](17-sessione-8.md#blocco-8e-zip-pronto-non-pubblicato))
-2. Prova del maintainer sul suo PC: suono, tasti, LOAD, salvataggio a fine livello
-3. Poi Android: tocco al posto della tastiera e suono (vedi [Sessione 7](16-sessione-7.md#stato-del-lavoro)).
-2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
+1. Traduzioni, in blocchi brevi 18a-18e, dopo il via e le quattro scelte del maintainer (vedi [Traduzioni](18-traduzioni.md))
+2. Poi Android: tocco al posto della tastiera e suono
 
 ## Decisioni aperte
 

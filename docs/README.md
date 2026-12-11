@@ -20,7 +20,8 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 14. [Sessione 5: fine del frame, disegno e ciclo del gioco](14-sessione-5-fine-del-frame.md): lista di classi, risorse e test della seconda sessione della fase 2.
 15. [Sessione 6: le istruzioni dell'introduzione](15-sessione-6.md): lista di classi della terza sessione della fase 2, divisa in blocchi brevi.
 16. [Sessione 7: suono, file e tastiera](16-sessione-7.md): quarta sessione della fase 2, in blocchi brevi; il gioco gira con suono e tastiera, identico al riferimento.
-17. [Sessione 8: salvataggio, partita completa e prima versione di prova](17-sessione-8.md): piano della sessione successiva, diviso in blocchi brevi.
+17. [Sessione 8: salvataggio, partita completa e prima versione di prova](17-sessione-8.md): fatta; prima pre-release `0.1.0-test` per Windows.
+18. [Traduzioni](18-traduzioni.md): dove stanno le scritte del gioco e come tradurle con un pacchetto esterno, in blocchi brevi.
 
 ## Flusso di lavoro
 
