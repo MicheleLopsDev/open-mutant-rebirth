@@ -21,7 +21,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 15. [Sessione 6: le istruzioni dell'introduzione](15-sessione-6.md): lista di classi della terza sessione della fase 2, divisa in blocchi brevi.
 16. [Sessione 7: suono, file e tastiera](16-sessione-7.md): quarta sessione della fase 2, in blocchi brevi; il gioco gira con suono e tastiera, identico al riferimento.
 17. [Sessione 8: salvataggio, partita completa e prima versione di prova](17-sessione-8.md): fatta; prima pre-release `0.1.0-test` per Windows.
-18. [Traduzioni](18-traduzioni.md): dove stanno le scritte del gioco e come tradurle con un pacchetto esterno, in blocchi brevi.
+18. [Traduzioni](18-traduzioni.md): sospeso dopo l'estrazione delle 262 scritte; l'estrattore resta come strumento.
 
 ## Flusso di lavoro
 

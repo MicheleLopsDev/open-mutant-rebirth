@@ -1,5 +1,7 @@
 # Traduzioni
 
+**Sospeso.** L'11 dicembre 2026 il maintainer ha deciso di non tradurre il gioco: le scritte sono poche (262). Dopo il blocco 18a non si fa altro: i blocchi 18b-18e e il repository delle traduzioni restano un'idea. L'estrattore (`--strings`, `--export-csv`) resta come strumento.
+
 *Scritto l'11 dicembre 2026. È solo l'analisi: il codice si scrive dopo il via del maintainer.* Il maintainer chiede di tradurre le scritte del gioco come per Zork in Z-Machine Rebirth: un pacchetto esterno, l'inglese come lingua predefinita e la traduzione scelta nelle impostazioni, se le stringhe si possono recuperare.
 
 ## 1. Lo schema di Z-Machine Rebirth
