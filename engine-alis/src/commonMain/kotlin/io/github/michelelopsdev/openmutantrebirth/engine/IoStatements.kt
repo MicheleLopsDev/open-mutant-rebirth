@@ -47,6 +47,22 @@ object IoStatements {
         return last.trim { it in SPACES }.uppercase()
     }
 
+    // DOS 4Eh con gli attributi normali: c'è un file che corrisponde al nome? (La zona dei dati che DOS riempie
+    // con il file trovato non si scrive.)
+    fun dosFindFirst(vm: ScriptVm, linear: Int): Boolean {
+        val name = dosName(vm, linear)
+        if (name.isEmpty()) return false
+        return vm.saveFiles.names().any { FilePattern.matches(it.uppercase(), name) }
+    }
+
+    // Codice 0x7037: aspetta la fine del campione, CX = 0, cerca il file. La coppia (trovato, AX: 0 o l'errore 2).
+    fun find(vm: ScriptVm, linear: Int): Pair<Boolean, Int> {
+        waitSampleEnd(vm)
+        vm.cx = 0
+        val found = dosFindFirst(vm, linear)
+        return Pair(found, if (found) 0 else DOS_FILE_NOT_FOUND)
+    }
+
     // DOS 3Dh in lettura e scrittura: la coppia (riuscito, handle o codice d'errore).
     fun dosOpen(vm: ScriptVm, linear: Int): Pair<Boolean, Int> {
         val name = dosName(vm, linear)

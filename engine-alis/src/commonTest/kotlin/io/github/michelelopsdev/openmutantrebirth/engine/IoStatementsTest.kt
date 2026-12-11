@@ -42,4 +42,18 @@ class IoStatementsTest {
         IoStatements.closeFile(vmWithFile)
         assertTrue(vmWithFile.openFiles.isEmpty())
     }
+
+    @Test
+    fun `file_exists dice se un file corrisponde al nome, anche con i caratteri jolly`() {
+        val files = GameFiles().also { it.write("SAVE1.SAV", byteArrayOf(0)) }
+        val vmWithFile = ScriptVm(environmentAndTables().memory, files)
+        val name = 0x60000
+        for ((text, expected) in listOf("save1.sav" to 0xFFFF, "C:\\JEU\\*.SAV" to 0xFFFF, "SAVE2.SAV" to 0, "" to 0)) {
+            text.forEachIndexed { index, char -> vmWithFile.memory.write8(name + index, char.code) }
+            vmWithFile.memory.write8(name + text.length, 0)
+            assertEquals(expected == 0xFFFF, IoStatements.find(vmWithFile, name).first, text)
+            assertEquals(0, vmWithFile.cx)
+        }
+        assertEquals(Pair(false, 2), IoStatements.find(vmWithFile, name))
+    }
 }

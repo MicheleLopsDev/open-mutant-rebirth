@@ -22,6 +22,7 @@ object OpcodeTables {
         FlowStatements.register(statements, expressions)
         Expressions.register(expressions)
         ObjectStatements.register(statements)
+        LifeStatements.register(statements)
         ViewStatements.register(statements)
         DisplayNodes.register(statements)
     }

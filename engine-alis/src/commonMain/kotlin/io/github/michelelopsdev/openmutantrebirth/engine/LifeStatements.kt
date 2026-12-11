@@ -1,12 +1,15 @@
 package io.github.michelelopsdev.openmutantrebirth.engine
 
 // Portato da metal-mutant-web, engine/ops_life.js (MIT).
-// Per ora solo il caricamento di un livello, che serve all'avvio: DOS del caricatore, tabella delle classi,
-// decompressione, conversione di grafica e suoni, tabella degli oggetti, oggetto 0.
-// Le istruzioni che creano e distruggono gli oggetti arrivano nella fase 2.
+// Il caricamento di un livello, che serve all'avvio: DOS del caricatore, tabella delle classi, decompressione,
+// conversione di grafica e suoni, tabella degli oggetti, oggetto 0. Delle istruzioni, per ora solo quelle che usa
+// l'introduzione: crea un oggetto (0x40) e carica una classe o un livello (0x45).
 object LifeStatements {
     // I tre buffer delle stringhe: cs:[0x4d3], cs:[0x4d5], cs:[0x4d7] all'inizio di ogni livello.
     val STRING_BUFFERS = listOf(0x81, 0x181, 0x281)
+
+    // Il nome del file del livello, "main.io", nei dati del motore.
+    const val LEVEL_FILE = 0x6442
 
     // Il buffer di lettura dei file compressi si riempie a blocchi di questa dimensione;
     // la stessa dimensione hanno i quattro buffer dei piani di bit.
@@ -114,6 +117,121 @@ object LifeStatements {
         if (signed16(vm.global16(0x445)) > signed16(vm.global16(0x443))) throw FatalError(4)
         convertGraphics(vm, segment, offset)
         convertSounds(vm, segment, offset)
+    }
+
+    // ------------------------------------------------------------------ istruzioni
+
+    fun register(statements: Array<Handler?>) {
+        statements[0x40] = ::create
+        statements[0x45] = ::load
+    }
+
+    // 0x40: crea un oggetto alla posizione dell'oggetto in esecuzione, senza spostamento.
+    fun create(vm: ScriptVm): Boolean {
+        for (global in listOf(0x4E5, 0x4E7, 0x4E9)) vm.setGlobal16(global, 0)
+        return spawn(vm)
+    }
+
+    // 0x1c66: id della classe, poi una destinazione. Crea un oggetto della classe subito dopo quello in esecuzione,
+    // alla sua posizione più (cs:[0x4e5], cs:[0x4e7], cs:[0x4e9]), e scrive il suo handle (-1 se la classe non è
+    // caricata). CX resta come lo lasciano 0x6c75 / 0x6d8b.
+    fun spawn(vm: ScriptVm): Boolean {
+        vm.cx = (vm.global16(0x445) * 4 + vm.global16(0x439)) and 0xFFFF
+        val found = findClass(vm, vm.fetch16())
+        if (found == null) {
+            vm.dx = 0xFFFF
+            return FlowStatements.destination(vm, FlowStatements.destinationStore)
+        }
+        val created = createObject(vm, found.segment, found.offset)
+        vm.dx = vm.global16(0x385)
+        val es = vm.es
+        val current = vm.bp
+        for (k in listOf(0, 2, 4)) write16(vm, es, created + k, vm.object16(k))
+        for (k in listOf(9, 0xA, 0xB)) write8(vm, es, created + k, vm.object8(k))
+        write16(vm, es, created - 0x28, vm.object16(-0xE))
+        for ((k, global) in listOf(0 to 0x4E5, 2 to 0x4E7, 4 to 0x4E9)) {
+            write16(vm, es, created + k, read16(vm, es, created + k) + vm.global16(global))
+        }
+        write16(vm, es, created - 0x16, read16(vm, es, current - 0x16))
+        write16(vm, es, created - 0x22, read16(vm, es, current - 0x22))
+        write16(vm, es, created - 0x2A, read16(vm, es, created - 0xE))
+        return FlowStatements.destination(vm, FlowStatements.destinationStore)
+    }
+
+    // 0x1d2c: id della classe. Se non è 0: il nome del file nello script, carica la classe (0x668c) e continua
+    // dopo il nome. Se è 0: un'espressione di stringa (0x574c: buffer scambiati, pila dei valori non svuotata),
+    // cambio di livello (0x63ee) e lo scheduler riparte dall'oggetto 0 (0x156c).
+    fun load(vm: ScriptVm): Boolean {
+        val classId = vm.fetch16()
+        if (classId != 0) {
+            vm.setGlobal16(0x383, classId)
+            vm.dx = vm.si
+            loadClass(vm, FlowStatements.latin1(FlowStatements.cstring(vm.memory, vm.linear())))
+            while (vm.fetch8() != 0) { } // salta il nome
+            return CONTINUE
+        }
+        vm.bx = 0x45 * 2
+        FlowStatements.swapBuffers(vm, 0x4D3, 0x4D5)
+        if (vm.evalItem() == SKIP) return CONTINUE
+        changeLevel(vm)
+        listOf(0x4D3, 0x4D5, 0x4D7).forEachIndexed { index, global -> vm.setGlobal16(global, STRING_BUFFERS[index]) }
+        vm.setGlobal16(0x381, 0)
+        vm.restartPass = true
+        return SKIP
+    }
+
+    // 0x63ee: scrive '<cartella base cs:0x60b>\<stringa nel buffer cs:[0x4d3]>' nel buffer cs:[0x4d5] (un solo
+    // separatore cs:[0x609] in mezzo), entra in quella cartella (int 21h AH=3Bh, errore ignorato) e carica il
+    // livello da main.io (cs:[0x383] = 0, 0x668c).
+    fun changeLevel(vm: ScriptVm) {
+        var di = vm.global16(0x4D5)
+        var k = 0
+        while (true) {
+            val c = vm.global8(0x60B + k)
+            vm.setGlobal8(di, c)
+            di = (di + 1) and 0xFFFF
+            k += 1
+            if (c == 0) break
+        }
+        val separator = vm.global8(0x609)
+        if (vm.global8((di - 2) and 0xFFFF) == separator) di = (di - 1) and 0xFFFF
+        vm.setGlobal8((di - 1) and 0xFFFF, separator)
+        var si = vm.global16(0x4D3)
+        if (vm.global8(si) != 0) {
+            while (true) {
+                val c = vm.global8(si)
+                si = (si + 1) and 0xFFFF
+                vm.setGlobal8(di, c)
+                di = (di + 1) and 0xFFFF
+                if (c == 0) break
+            }
+            vm.setGlobal8((di - 1) and 0xFFFF, 0)
+        }
+        vm.setGlobal8(di, 0)
+        val path = FlowStatements.latin1(FlowStatements.cstring(vm.memory, MemoryLayout.ENGINE_BASE + vm.global16(0x4D5)))
+        vm.loaderDos.changeDirectory(path)
+        vm.setGlobal16(0x383, 0)
+        loadClass(vm, FlowStatements.latin1(FlowStatements.cstring(vm.memory, MemoryLayout.ENGINE_BASE + LEVEL_FILE)))
+    }
+
+    // ------------------------------------------------------------------ creazione
+
+    // 0x6d8b: prende la prima voce della lista libera cs:[0x455], la collega nella lista degli oggetti subito dopo
+    // l'oggetto in esecuzione cs:[0x381] (CX = il suo vecchio collegamento), la conta (cs:[0x453]; oltre il massimo
+    // cs:[0x451] errore fatale 5) e ne fa il record (0x6dcf). Restituisce l'offset del record; l'handle è cs:[0x385].
+    fun createObject(vm: ScriptVm, segment: Int, offset: Int): Int {
+        val table = vm.global16(0x449)
+        val current = vm.global16(0x381)
+        val after = vm.global16((current + table + 4) and 0xFFFF)
+        vm.cx = after
+        val handle = vm.global16(0x455)
+        vm.setGlobal16((current + table + 4) and 0xFFFF, handle)
+        vm.setGlobal16(0x455, vm.global16((handle + table + 4) and 0xFFFF))
+        vm.setGlobal16((handle + table + 4) and 0xFFFF, after)
+        vm.setGlobal16(0x453, vm.global16(0x453) + 1)
+        if (signed16(vm.global16(0x453)) > signed16(vm.global16(0x451))) throw FatalError(5)
+        vm.setGlobal16(0x385, handle)
+        return initRecord(vm, segment, offset)
     }
 
     // ------------------------------------------------------------------ record di un oggetto
@@ -729,6 +847,13 @@ class Dos(private val root: GameFiles) {
     // Le parti del percorso sotto la radice: all'avvio nessuna.
     var currentDirectory: List<String> = emptyList()
         private set
+
+    // int 21h AH=3Bh: false (carry acceso) se la cartella non c'è.
+    fun changeDirectory(name: String): Boolean {
+        val parts = resolve(name, wantDirectory = true) ?: return false
+        currentDirectory = parts
+        return true
+    }
 
     // int 21h AH=3Dh: il file aperto, o null (errore 2, file non trovato).
     fun open(name: String): LoaderFile? {

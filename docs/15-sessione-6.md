@@ -63,7 +63,7 @@ node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web 
 | Blocco | Stato |
 | --- | --- |
 | 6a | Fatto, 11 dicembre 2026 |
-| 6b | Da fare |
+| 6b | Fatto, 11 dicembre 2026 |
 | 6c | Da fare |
 | 6d | Da fare |
 
@@ -75,3 +75,12 @@ node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web 
 - Test: `DisplayNodesTest` (nodo nuovo in testa alla vista, lista dell'oggetto ordinata per posto, nodo disegnato tolto alla fine del frame e nodo nuovo tolto subito) e in `PassReferenceTest` le passate dei frame 4-10. In tutto 123 test, tutti verdi.
 
 Punto di controllo: dallo stato del riferimento, **le passate dei frame 0-2 e 4-185 sono identiche** su EGA, CGA e VGA (555 su 558). Resta il frame 3, che si ferma su `file_exists`: è il blocco 6b.
+
+### Blocco 6b, fatto
+
+- `FilePattern.kt` (nuovo, da `ops_io.js`): i modelli dei nomi di file della ricerca di DOS (`*`, `?`, insiemi tra parentesi quadre). In `IoStatements` la ricerca del primo file (DOS 4Eh) e la routine 0x7037; in `Expressions` il codice `0x9c` (`file_exists`).
+- `LifeStatements`: `createObject` (0x6d8b), le istruzioni `0x40` (`create`, con `spawn`) e `0x45` (`load`: una classe, oppure il cambio di livello 0x63ee); `Dos.changeDirectory` (int 21h AH=3Bh).
+- `ObjectStatements`: `0x47` (vista dell'oggetto), `0x62` e `0x64` (bit 0 e 1 dello stato), `0x66` (svuota la coda dei messaggi), `0x6a` (tick di un frame). Le registrazioni seguono l'ordine del riferimento: prima gli oggetti, poi la vita.
+- Test: `FilePatternTest`, `ObjectStatementsTest`, `file_exists` in `IoStatementsTest`, `changeDirectory` in `LifeStatementsTest`. In tutto 131 test, tutti verdi.
+
+Punto di controllo: il frame 3, dallo stato del riferimento, ora supera tutte le istruzioni del blocco su EGA, CGA e VGA e si ferma su `0xba` (il carattere), che è nel blocco 6c; le altre passate restano identiche (555 su 558). Il nostro avvio è identico fino al frame 2 e si ferma nello stesso punto del frame 3.

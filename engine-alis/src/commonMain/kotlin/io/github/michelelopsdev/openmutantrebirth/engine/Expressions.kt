@@ -403,7 +403,11 @@ object Expressions {
         }
         expressions[0x98] = ::popSecondary
         expressions[0x9A] = ::value
-        expressions[0x9C] = { throw NotPortedYet("file_exists (0x5cef): la ricerca dei file arriva nella sessione 6") }
+        // Codice 0x5cef: cerca il file con il nome nel buffer corrente; DX = 0xffff se c'è, altrimenti 0.
+        expressions[0x9C] = { vm ->
+            vm.dx = if (IoStatements.find(vm, current(vm)).first) 0xFFFF else 0
+            CONTINUE
+        }
         expressions[0x9E] = { vm ->
             toBuffer(vm, byteArrayOf((vm.dx and 0xFF).toByte()))
             CONTINUE
