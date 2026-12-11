@@ -62,7 +62,7 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 | 7a | Fatto, 11 dicembre 2026 |
 | 7b | Fatto, 11 dicembre 2026 |
 | 7c | Fatto, 11 dicembre 2026 |
-| 7d | In corso: fermato dopo il primo controllo, 11 dicembre 2026 |
+| 7d | Fatto, 11 dicembre 2026 |
 | 7e | Da fare |
 | 7f | Da fare |
 
@@ -99,4 +99,10 @@ Il maintainer ha chiesto di fermarsi e controllare prima della push; il blocco r
 
 Punto di controllo: con i tasti `1100:0x1c:3,1200:0x1c:3,1300:0x4d:150,1500:0x2a:5,1550:0x48:20,1600:0x4b:100,1750:0x4d:200` (Invio due volte per entrare nel gioco, poi destra, Shift, su, sinistra, destra) **i frame 0-2000 dal nostro avvio sono identici** al riferimento su EGA, CGA e VGA, memoria video e suoni compresi (registrazione dei frame 1100-2000 in `games/metal-mutant/reference-keys`, fuori da git). Senza tasti i frame 0-1500 restano identici.
 
-Da fare per chiudere il 7d: una partita più lunga con più tasti (sparo, salto, cambio di forma) per trovare le istruzioni che mancano ancora, e un test della ricerca delle collisioni.
+### Blocco 7d, chiusura
+
+- Partita lunga: con i tasti `1100:0x1c:3,1200:0x1c:3,1300:0x4d:400,1750:0x39:5,1800:0x48:20,1850:0x4d:300,2200:0x1d:5,2250:0x38:5,2300:0x4d:500,2850:0x48:10,2900:0x4b:200,3150:0x50:30,3200:0x4d:600,3850:0x39:5,3900:0x02:3,3950:0x03:3,4000:0x04:3,4050:0x4d:600` il personaggio entra nel gioco, cammina, spara e salta, muore contro il mostro tra i frame 2000 e 2500 e il gioco torna al menu. Misurata nel riferimento fino al frame 4699: **non manca nessuna istruzione né espressione**.
+- Esc (scancode 0x01) al frame 4700 fa girare il riferimento senza fine dentro una passata: l'originale lì aspetta un tasto in un ciclo, che con i frame dati uno alla volta non arriva mai. Va guardato quando la tastiera arriva nella finestra del PC (7f).
+- Test: `SearchTest` (collisione trovata, oggetto lontano, maschera senza bit in comune).
+
+Punto di controllo: registrazione dei frame 1950-2500 (la morte) e 4000-4600 (il menu) in `games/metal-mutant/reference-long`, fuori da git; **dal nostro avvio i frame 0-4600 sono identici** al riferimento su EGA, CGA e VGA nei frame registrati, memoria video e suoni compresi. La memoria identica al frame 4000 dice anche che i frame non registrati in mezzo hanno fatto la stessa cosa.
