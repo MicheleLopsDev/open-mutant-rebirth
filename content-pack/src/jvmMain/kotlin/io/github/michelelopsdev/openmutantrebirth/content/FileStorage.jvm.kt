@@ -22,6 +22,8 @@ actual fun writeFile(path: String, content: ByteArray) {
 
 actual fun fileExists(path: String): Boolean = File(path).isFile
 
+actual fun readFile(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
+
 actual fun readSettings(path: String): Map<String, String> {
     val file = File(path)
     if (!file.isFile) return emptyMap()

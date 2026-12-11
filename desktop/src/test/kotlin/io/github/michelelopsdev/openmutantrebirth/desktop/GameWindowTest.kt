@@ -1,0 +1,63 @@
+package io.github.michelelopsdev.openmutantrebirth.desktop
+
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import io.github.michelelopsdev.openmutantrebirth.content.readGameFolder
+import io.github.michelelopsdev.openmutantrebirth.ui.GameScreen
+import io.github.michelelopsdev.openmutantrebirth.ui.GameView
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Le schermate della finestra (960 x 600, la scala 3) salvate nella cartella build del progetto.
+@OptIn(ExperimentalTestApi::class)
+class GameWindowTest {
+    private val buildFolder = File(System.getProperty("omr.build.dir") ?: "build")
+
+    @Test
+    fun `la finestra mostra il gioco installato fino alla prima istruzione non portata`() {
+        val gameFolder = System.getProperty("omr.game.dir") ?: return println("GameWindowTest saltato: manca omr.game.dir")
+        runDesktopComposeUiTest(width = 960, height = 600) {
+            setContent { GameScreen(readGameFolder(File(gameFolder))) }
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-5.png")
+        }
+    }
+
+    // Un frame già disegnato, salvato prima da tools-extractor --reference-screenshot (320 x 200 ingrandito 3 volte).
+    @Test
+    fun `un frame disegnato si vede a pixel nitidi e scala intera`() {
+        val reference = File(buildFolder, "riferimento-5-99.png")
+        if (!reference.isFile) return println("GameWindowTest saltato: manca ${reference.path}")
+        val small = shrink(ImageIO.read(reference), 3)
+        runDesktopComposeUiTest(width = 960, height = 600) {
+            setContent { GameView(small.toComposeImageBitmap(), null) }
+            waitForIdle()
+            val shown = onRoot().captureToImage().toAwtImage()
+            save(shown, "screenshot-sessione-5-frame-99.png")
+            // Ogni pixel del gioco diventa un quadrato 3 x 3 dello stesso colore.
+            for (y in 0 until 200 step 7) {
+                for (x in 0 until 320 step 5) {
+                    assertEquals(small.getRGB(x, y), shown.getRGB(3 * x + 2, 3 * y + 2), "pixel $x, $y")
+                }
+            }
+        }
+    }
+
+    private fun shrink(image: BufferedImage, scale: Int): BufferedImage {
+        val result = BufferedImage(image.width / scale, image.height / scale, BufferedImage.TYPE_INT_ARGB)
+        for (y in 0 until result.height) for (x in 0 until result.width) result.setRGB(x, y, image.getRGB(x * scale, y * scale))
+        return result
+    }
+
+    private fun save(image: BufferedImage, name: String) {
+        buildFolder.mkdirs()
+        ImageIO.write(image, "png", File(buildFolder, name))
+    }
+}

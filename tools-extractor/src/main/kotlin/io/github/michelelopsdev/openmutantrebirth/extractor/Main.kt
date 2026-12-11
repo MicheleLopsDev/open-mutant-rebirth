@@ -23,7 +23,11 @@ private const val USAGE = """Uso:
                             riferimento, e confronta memoria e memoria video con il riferimento
   --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame>
                             per EGA, CGA e VGA esegue i primi <frame> frame dal nostro avvio e dopo ognuno
-                            confronta memoria, registri, tick e memoria video con il riferimento"""
+                            confronta memoria, registri, tick e memoria video con il riferimento
+  --screenshot <cartella del gioco> <display> <frame> <png>
+                            salva lo schermo dopo i primi <frame> frame dal nostro avvio (display 2 CGA, 3 EGA, 5 VGA)
+  --reference-screenshot <cartella del gioco> <cartella dei riferimenti> <display> <frame> <png>
+                            salva lo schermo del riferimento dopo la fine del frame <frame>"""
 
 fun main(args: Array<String>) {
     if (args.size == 3 && args[0] == "--compare-boot") {
@@ -43,6 +47,22 @@ fun main(args: Array<String>) {
     if (args.size == 4 && args[0] == "--compare-frames") {
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
         compareFrames(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
+        return
+    }
+    if (args.size == 5 && args[0] == "--screenshot") {
+        val display = args[2].toIntOrNull() ?: stopWith(USAGE)
+        val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
+        val screen = Screenshot.afterFrames(readGameFolder(folderOrStop(File(args[1]))), display, frames)
+        Screenshot.save(screen, File(args[4]))
+        println("Salvato ${args[4]}")
+        return
+    }
+    if (args.size == 6 && args[0] == "--reference-screenshot") {
+        val display = args[3].toIntOrNull() ?: stopWith(USAGE)
+        val frame = args[4].toIntOrNull() ?: stopWith(USAGE)
+        val files = readGameFolder(folderOrStop(File(args[1])))
+        Screenshot.save(Screenshot.fromReference(folderOrStop(File(args[2])), files, display, frame), File(args[5]))
+        println("Salvato ${args[5]}")
         return
     }
     if (args.size != 2) stopWith(USAGE)

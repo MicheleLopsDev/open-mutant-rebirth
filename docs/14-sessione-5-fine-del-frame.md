@@ -71,7 +71,7 @@ Blocchi:
 | --- | --- | --- | --- |
 | 5a | `FrameEnd.kt` da `frame_end.js`, con la scelta tra `EgaRender` e `CgaRender` e `ScriptVm.video`; registrazione delle fini dei frame in `dump-reference.mjs` | La memoria e la memoria video dopo la fine dei frame 0-2, partendo dallo stato del riferimento, sono identiche al riferimento (EGA, CGA, VGA) | Fatto |
 | 5b | `Game.kt` (ciclo del gioco a 50 Hz, `tick`, `step`, `screen`) e `--compare-frames`; i test di `EgaRender`, `CgaRender` e `Palette` della tabella del punto 3 | I frame 0-2 completi dal nostro avvio sono identici, memoria video compresa | Fatto |
-| 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Da fare |
+| 5c | Il framebuffer nella finestra per PC, pixel nitidi e scala intera (`readFile`, `GameInstaller.installedFiles`, `GameScreen`, `--screenshot`) | Screenshot del primo frame | Fatto |
 | 5d | Build completa, sezione Implementazione, commit | Il maintainer dà l'ok per la push | Da fare |
 
 ### Blocco 5a, fatto
@@ -92,3 +92,17 @@ Punto di controllo: identico per i frame 0, 1 e 2 su EGA, CGA e VGA. Nei frame 0
 Punto di controllo: i frame 0, 1 e 2 dal nostro avvio sono identici al riferimento su EGA, CGA e VGA, memoria video compresa. Oltre non si può ancora andare: la passata del frame 3 usa `file_exists` (0x5cef), che arriva nella sessione 6; il frame 3 è proprio il primo in cui il gioco disegna. La fine del frame da sola resta verificata sui frame 0-99 (blocco 5a).
 
 Nella tabella dei test, il colore VGA di livello 7 non è il bianco pieno, come c'era scritto, ma 56/63 nel DAC (227): così fanno il riferimento e il nostro codice.
+
+### Blocco 5c, fatto
+
+- `:content-pack`: `readFile` e `GameInstaller.installedFiles`, che rilegge il gioco installato.
+- `:engine-alis`: `Screen.argb`, i pixel dello schermo come colori 0xAARRGGBB.
+- `:shared-ui`: `GameScreen` avvia il gioco installato (VGA), fa girare i frame al ritmo del timer e mostra lo schermo; alla prima istruzione non ancora portata si ferma sull'ultima immagine con un messaggio in basso. `PixelPerfect` disegna l'immagine alla scala intera più grande che ci sta, al centro, senza filtri. `imageBitmapOf` (poche righe per PC e per Android) trasforma i colori in una bitmap. `App` mostra `GameScreen` quando il gioco è installato.
+- `:tools-extractor`: `--screenshot <gioco> <display> <frame> <png>` (lo schermo dopo i frame dal nostro avvio) e `--reference-screenshot <gioco> <riferimenti> <display> <frame> <png>` (lo schermo del riferimento dopo la fine di un frame), PNG ingranditi 3 volte.
+- `:desktop`: `GameWindowTest` fa le schermate della finestra con il test di Compose e controlla che ogni pixel del gioco diventi un quadrato 3 x 3 dello stesso colore.
+
+Punto di controllo, schermate in `build/` (non versionate):
+
+- `screenshot-sessione-5.png`: la finestra con il gioco installato. È nera, come deve: nei frame 0-2 il gioco non disegna ancora; in basso il messaggio "Fermo al frame 3", per `file_exists` (sessione 6).
+- `screenshot-sessione-5-frame-99.png`: la finestra con il frame 99 del riferimento, il logo Silmarils a scala 3 e pixel nitidi.
+- `riferimento-<display>-99.png` per EGA, CGA e VGA: il logo con i colori di ogni scheda. Confrontati con lo schermo di metal-mutant-web dopo 100 frame: identici pixel per pixel su tutti e tre.

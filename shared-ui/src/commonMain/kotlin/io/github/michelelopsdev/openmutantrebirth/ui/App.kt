@@ -20,7 +20,10 @@ fun App(
     var state by remember {
         mutableStateOf(if (installer.isInstalled()) ImportState.Installed else ImportState.NoGame)
     }
-    // Per ora, a gioco installato, la schermata resta questa: il motore arriva con la fase 1.
+    if (state == ImportState.Installed) {
+        GameScreen(remember { installer.installedFiles() })
+        return
+    }
     ImportScreen(
         state = state,
         onPickFolder = { pickGameFolder { files -> state = importStateFor(installer.install(files)) } },

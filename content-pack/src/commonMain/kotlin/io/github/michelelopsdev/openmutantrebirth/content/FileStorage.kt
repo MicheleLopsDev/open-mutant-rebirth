@@ -8,6 +8,9 @@ expect fun writeFile(path: String, content: ByteArray)
 
 expect fun fileExists(path: String): Boolean
 
+// Il contenuto del file, o null se non c'è.
+expect fun readFile(path: String): ByteArray?
+
 // Le impostazioni sono coppie chiave-valore in un file Properties, come in Z-Machine Rebirth.
 expect fun readSettings(path: String): Map<String, String>
 

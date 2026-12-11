@@ -35,4 +35,11 @@ class GameTest {
         assertEquals(320 * 200, screen.pixels.size)
         assertEquals(48, screen.colours.size)
     }
+
+    @Test
+    fun `argb dà a ogni pixel il colore della palette`() {
+        val colours = IntArray(48).also { it[3] = 0x12; it[4] = 0x34; it[5] = 0x56 }
+        val screen = Screen(byteArrayOf(0, 1), colours)
+        assertEquals(listOf(0xFF000000.toInt(), 0xFF123456.toInt()), screen.argb().toList())
+    }
 }

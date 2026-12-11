@@ -63,4 +63,19 @@ class GameInstallerTest {
         assertTrue(installer.isInstalled())
         assertContentEquals(byteArrayOf(1, 2, 3), File(installer.gameFolder, "MAIN.IO").readBytes())
     }
+
+    @Test
+    fun `installedFiles rilegge i file del gioco installato`() {
+        installer.install(testGameFiles())
+
+        val files = installer.installedFiles()
+
+        assertEquals(listOf("CAC40.FIC", "MAIN.IO", "SOS.FIC"), files.names())
+        assertContentEquals(byteArrayOf(1, 2, 3), files.read("MAIN.IO"))
+    }
+
+    @Test
+    fun `readFile restituisce null se il file non c'è`() {
+        assertEquals(null, readFile("${dataFolder.path}/manca.bin"))
+    }
 }

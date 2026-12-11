@@ -64,4 +64,15 @@ class Game(val vm: ScriptVm) {
 }
 
 // Un'immagine dello schermo: pixels sono 320 x 200 indici di colore, colours 16 colori RGB uno dopo l'altro.
-class Screen(val pixels: ByteArray, val colours: IntArray)
+class Screen(val pixels: ByteArray, val colours: IntArray) {
+    // I pixel come colori 0xAARRGGBB, opachi, riga per riga.
+    fun argb(): IntArray = IntArray(pixels.size) { index ->
+        val colour = (pixels[index].toInt() and 0x0F) * 3
+        (0xFF shl 24) or (colours[colour] shl 16) or (colours[colour + 1] shl 8) or colours[colour + 2]
+    }
+
+    companion object {
+        const val WIDTH = 320
+        const val HEIGHT = 200
+    }
+}

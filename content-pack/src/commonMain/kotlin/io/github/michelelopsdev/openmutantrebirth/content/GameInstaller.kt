@@ -23,4 +23,13 @@ class GameInstaller(dataFolder: String, private val game: SupportedGame) {
         )
         return result
     }
+
+    // Rilegge i file del gioco installato.
+    fun installedFiles(): GameFiles {
+        val files = GameFiles()
+        for (name in game.requiredFileNames()) {
+            files.write(name, readFile("$gameFolder/$name") ?: error("Manca il file $name del gioco installato"))
+        }
+        return files
+    }
 }
