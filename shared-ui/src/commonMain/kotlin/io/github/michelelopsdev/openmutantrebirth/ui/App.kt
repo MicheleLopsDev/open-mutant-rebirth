@@ -21,7 +21,7 @@ fun App(
         mutableStateOf(if (installer.isInstalled()) ImportState.Installed else ImportState.NoGame)
     }
     if (state == ImportState.Installed) {
-        GameScreen(remember { installer.installedFiles() })
+        GameScreen(remember { installer.installedFiles() }, onFileSaved = installer::saveFile)
         return
     }
     ImportScreen(

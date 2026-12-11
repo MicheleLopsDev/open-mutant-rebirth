@@ -43,15 +43,17 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti. Quando il motore
-// arriva a qualcosa che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
+// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti; i file che il gioco
+// scrive vanno a onFileSaved. Quando il motore arriva a qualcosa che non sa ancora fare si ferma sull'ultima immagine e
+// lo scrive sotto.
 @Composable
-fun GameScreen(files: GameFiles) {
+fun GameScreen(files: GameFiles, onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> }) {
     val sound = remember { SpeakerSound(SOUND_RATE) }
     val keys = remember { Channel<KeyEvent>(Channel.UNLIMITED) }
     val game = remember {
         Game.start(files, Machine.DISPLAY_VGA).also { game ->
             game.observer = sound
+            game.vm.saveFiles.onChange = onFileSaved
             // I tasti arrivano anche durante una passata: uno script può aspettare in un ciclo che un tasto si
             // rilasci (Esc), come sul PC vero.
             game.vm.beforeKeyRead = { deliverKeys(game, keys) }

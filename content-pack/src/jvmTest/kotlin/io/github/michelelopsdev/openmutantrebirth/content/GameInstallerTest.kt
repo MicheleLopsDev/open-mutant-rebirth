@@ -78,4 +78,17 @@ class GameInstallerTest {
     fun `readFile restituisce null se il file non c'è`() {
         assertEquals(null, readFile("${dataFolder.path}/manca.bin"))
     }
+
+    @Test
+    fun `un file scritto dal gioco sta tra i salvataggi e si ritrova al posto di quello installato`() {
+        installer.install(testGameFiles())
+        installer.saveFile("sos.fic", byteArrayOf(9, 9))
+
+        assertContentEquals(byteArrayOf(9, 9), installer.installedFiles().read("SOS.FIC"))
+        assertTrue(File(installer.savesFolder, "SOS.FIC").isFile)
+        assertFalse(File(installer.gameFolder, "SOS.FIC").readBytes().contentEquals(byteArrayOf(9, 9)))
+
+        installer.saveFile("SOS.FIC", null)
+        assertFalse(File(installer.savesFolder, "SOS.FIC").exists())
+    }
 }

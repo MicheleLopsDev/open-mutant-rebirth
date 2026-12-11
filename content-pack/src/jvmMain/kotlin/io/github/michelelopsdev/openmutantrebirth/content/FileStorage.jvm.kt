@@ -22,6 +22,13 @@ actual fun writeFile(path: String, content: ByteArray) {
 
 actual fun fileExists(path: String): Boolean = File(path).isFile
 
+actual fun deleteFile(path: String) {
+    File(path).delete()
+}
+
+actual fun fileNames(folder: String): List<String> =
+    File(folder).listFiles()?.filter { it.isFile }?.map { it.name }?.sorted() ?: emptyList()
+
 actual fun readFile(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
 
 actual fun readSettings(path: String): Map<String, String> {

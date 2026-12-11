@@ -5,9 +5,13 @@ package io.github.michelelopsdev.openmutantrebirth.engine
 class GameFiles {
     private val files = mutableMapOf<String, ByteArray>()
 
+    // Chiamato a ogni file scritto o cancellato (contenuto null): la finestra lo usa per tenere i salvataggi.
+    var onChange: ((name: String, content: ByteArray?) -> Unit)? = null
+
     fun write(name: String, content: ByteArray) {
         // Si tiene una copia, così chi ha passato l'array può cambiarlo senza toccare il file.
         files[name.uppercase()] = content.copyOf()
+        onChange?.invoke(name.uppercase(), content.copyOf())
     }
 
     fun read(name: String): ByteArray? = files[name.uppercase()]
@@ -18,6 +22,7 @@ class GameFiles {
 
     fun remove(name: String) {
         files.remove(name.uppercase())
+        onChange?.invoke(name.uppercase(), null)
     }
 
     fun copy(): GameFiles {

@@ -49,8 +49,8 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)):
 | Blocco | Stato |
 | --- | --- |
 | 8a | Fatto, 11 dicembre 2026 |
-| 8b | In corso |
-| 8c | Da fare |
+| 8b | Fatto, 11 dicembre 2026 |
+| 8c | Niente da portare per ora (vedi 8a) |
 | 8d | Da fare |
 | 8e | Da fare |
 
@@ -71,4 +71,11 @@ Ho giocato nel riferimento con i tasti dati per frame, guardando le schermate VG
 **Confronto** con due registrazioni nuove (fuori da git): TRAINING, frame 0-1799, e LOAD, frame 0-2499, identici al riferimento su EGA, CGA e VGA.
 
 Quindi il blocco 8c (istruzioni misurate) per ora non ha istruzioni da portare: telecamera, disegno e mouse non si usano nei percorsi provati. Il blocco 8b porta la scrittura dei file.
+
+### Blocco 8b, fatto
+
+- `IoStatements`: creazione di un file vuoto `0x72`, cancellazione `0x73`, scrittura di una parola `0x75`, di una stringa `0x76`, di un blocco `0x78`; le modalità di apertura `0x200` (crea se manca), `0x400` (svuota se c'è) e `0x800` (va alla fine, con l'errore dell'originale); `DosFile` scrive, taglia, si sposta e riporta i byte nella cartella dei salvataggi.
+- I file scritti dal gioco vanno nella copia dei file (`saveFiles`), mai in quelli installati. `GameFiles.onChange` avvisa di ogni file scritto o cancellato; la finestra li tiene nella cartella dei dati, in `saves/metal-mutant/`, e `GameInstaller.installedFiles` li rimette sopra a quelli installati al prossimo avvio. Così LOAD riprende dal salvataggio vero dopo aver chiuso la finestra.
+- Test: quattro casi nuovi in `IoStatementsTest` (modalità `0x200` e `0x400`, scrittura di parola, stringa e array di parole, cancellazione) e uno in `GameInstallerTest`.
+- Controllo: LOAD, frame 0-2499, ancora identico al riferimento. La scrittura vera (fine del primo livello) si confronterà con il riferimento quando una partita ci arriva.
 

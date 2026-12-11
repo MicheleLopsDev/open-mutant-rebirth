@@ -187,7 +187,7 @@ object Boot {
     // byte del file, in quello che segue in memoria.
     fun loadNoise(vm: ScriptVm, machine: Machine) {
         val name = ENGINE_BASE + 0x71EA
-        IoStatements.openFileRoutine(vm, name, 2)
+        IoStatements.openFileRoutine(vm, name, 2, 0)
         val segment = vm.global16(0x584)
         val offset = vm.global16(0x582)
         val (read, count) = IoStatements.dosRead(vm, vm.global16(0x435), segment * 16 + offset, 0x9C4)

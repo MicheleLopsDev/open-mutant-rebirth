@@ -8,6 +8,11 @@ expect fun writeFile(path: String, content: ByteArray)
 
 expect fun fileExists(path: String): Boolean
 
+expect fun deleteFile(path: String)
+
+// I nomi dei file (non delle cartelle) nella cartella; vuoto se la cartella non c'è.
+expect fun fileNames(folder: String): List<String>
+
 // Il contenuto del file, o null se non c'è.
 expect fun readFile(path: String): ByteArray?
 

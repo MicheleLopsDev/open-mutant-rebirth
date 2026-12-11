@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.openmutantrebirth.engine
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -26,7 +27,7 @@ class IoStatementsTest {
     @Test
     fun `un file che manca dà l'errore fatale 1`() {
         val name = MemoryLayout.ENGINE_BASE + 0x71EA
-        assertFailsWith<FatalError> { IoStatements.openFileRoutine(vm, name, 2) }
+        assertFailsWith<FatalError> { IoStatements.openFileRoutine(vm, name, 2, 0) }
         assertEquals(2, vm.global16(0x435))
     }
 
@@ -34,7 +35,7 @@ class IoStatementsTest {
     fun `un file aperto si legge in memoria e si chiude`() {
         val files = GameFiles().also { it.write("BLANCPC.IO", byteArrayOf(1, 2, 3)) }
         val vmWithFile = ScriptVm(environmentAndTables().memory, files)
-        IoStatements.openFileRoutine(vmWithFile, MemoryLayout.ENGINE_BASE + 0x71EA, 2)
+        IoStatements.openFileRoutine(vmWithFile, MemoryLayout.ENGINE_BASE + 0x71EA, 2, 0)
         val handle = vmWithFile.global16(0x435)
         assertEquals(5, handle)
         assertEquals(Pair(true, 3), IoStatements.dosRead(vmWithFile, handle, 0x60000, 10))
@@ -80,7 +81,7 @@ class IoStatementsTest {
         vmWithFile.memory.write8(0x60000, 0)
         "DATI.BIN".forEachIndexed { index, char -> vmWithFile.memory.write8(0x60000 + index, char.code) }
         vmWithFile.memory.write8(0x60008, 0)
-        IoStatements.openFileRoutine(vmWithFile, 0x60000, 0)
+        IoStatements.openFileRoutine(vmWithFile, 0x60000, 0, 0)
         vmWithFile.es = 0x2000
         vmWithFile.bp = 0x100
         vmWithFile.memory.write8(0x20000 + 0x100 + 0x10 - 2, 2) // array di parole
@@ -90,5 +91,68 @@ class IoStatementsTest {
         IoStatements.readBlock(vmWithFile)
         assertEquals(0x1234, vmWithFile.memory.read16(0x20000 + 0x110))
         assertEquals(0x5678, vmWithFile.memory.read16(0x20000 + 0x112))
+    }
+
+    // Lo script dei test: in ds:0 i byte dati, dopo il codice dell'istruzione.
+    private fun script(machine: ScriptVm, vararg bytes: Int) {
+        bytes.forEachIndexed { index, byte -> machine.memory.write8(0x30000 + index, byte) }
+        machine.ds = 0x3000
+        machine.si = 0
+    }
+
+    private fun name(text: String): IntArray = (text.map { it.code } + 0).toIntArray()
+
+    @Test
+    fun `con la modalita 0x200 un file che manca si crea e 0x75 ci scrive una parola big-endian`() {
+        val machine = ScriptVm(environmentAndTables().memory, GameFiles())
+        script(machine, *name("sos.fic"), 0x02, 0x02)
+        IoStatements.openFile(machine)
+        script(machine, 0x38, 0x00, 5, 0x3A)
+        IoStatements.writeWord(machine)
+        IoStatements.closeFile(machine)
+        assertContentEquals(byteArrayOf(0x00, 0x05), machine.saveFiles.read("SOS.FIC"))
+        assertTrue(machine.gameFiles.read("SOS.FIC") == null, "i file del gioco non si toccano")
+    }
+
+    @Test
+    fun `con la modalita 0x400 un file che c'e si svuota`() {
+        val files = GameFiles().also { it.write("SOS.FIC", byteArrayOf(1, 2, 3)) }
+        val machine = ScriptVm(environmentAndTables().memory, files)
+        script(machine, *name("SOS.FIC"), 0x00, 0x04)
+        IoStatements.openFile(machine)
+        IoStatements.closeFile(machine)
+        assertEquals(0, machine.saveFiles.read("SOS.FIC")!!.size)
+        assertEquals(3, files.read("SOS.FIC")!!.size)
+    }
+
+    @Test
+    fun `0x76 scrive la stringa con lo zero e 0x78 un array di parole big-endian lasciando la memoria com'era`() {
+        val machine = ScriptVm(environmentAndTables().memory, GameFiles())
+        script(machine, *name("DATI.BIN"), 0x00, 0x00)
+        IoStatements.createEmpty(machine)
+        script(machine, *name("DATI.BIN"), 0x00, 0x00)
+        IoStatements.openFile(machine)
+        script(machine, *name("AB"))
+        IoStatements.writeString(machine)
+        machine.es = 0x2000
+        machine.bp = 0x100
+        machine.memory.write8(0x20000 + 0x110 - 2, 2)
+        machine.memory.write16(0x20110, 0x1234)
+        script(machine, 0x10, 0x00, 0x02, 0x00)
+        IoStatements.writeBlock(machine)
+        IoStatements.closeFile(machine)
+        assertContentEquals(byteArrayOf(0x41, 0x42, 0x00, 0x12, 0x34), machine.saveFiles.read("DATI.BIN"))
+        assertEquals(0x1234, machine.memory.read16(0x20110))
+    }
+
+    @Test
+    fun `0x73 cancella un file e se manca da l'errore fatale 9`() {
+        val files = GameFiles().also { it.write("SOS.FIC", byteArrayOf(1)) }
+        val machine = ScriptVm(environmentAndTables().memory, files)
+        script(machine, *name("SOS.FIC"))
+        IoStatements.deleteFile(machine)
+        assertTrue(!machine.saveFiles.has("SOS.FIC"))
+        script(machine, *name("SOS.FIC"))
+        assertEquals(9, assertFailsWith<FatalError> { IoStatements.deleteFile(machine) }.code)
     }
 }
