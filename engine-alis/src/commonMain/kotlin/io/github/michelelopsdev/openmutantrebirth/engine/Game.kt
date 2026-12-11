@@ -15,6 +15,9 @@ class Game(val vm: ScriptVm) {
     var ticks = 0
         private set
 
+    // Chi guarda ogni interrupt del timer, per esempio SpeakerSound per il suono dello speaker.
+    var observer: TimerObserver? = null
+
     init {
         vm.shiftFlags = vm.memory.read8(0x417) // INT 16h AH=02h restituisce questo byte del BIOS
     }
@@ -39,12 +42,14 @@ class Game(val vm: ScriptVm) {
         while (true) {
             val segment = vm.memory.read16(0x22)
             val offset = vm.memory.read16(0x20)
+            observer?.interrupt(vm)
             val result = if (segment == MemoryLayout.ENGINE_SEGMENT && offset == Interrupts.TIMER_HANDLER) {
                 if (Interrupts.timerTick(vm)) TimerResult.TICK_AND_BIOS else TimerResult.TICK
             } else {
                 Interrupts.sampleTick(vm)
             }
             if (result == TimerResult.TICK_AND_BIOS) Interrupts.biosTimer(vm)
+            observer?.interruptDone(vm, result)
             if (result != TimerResult.PLAY) return
         }
     }

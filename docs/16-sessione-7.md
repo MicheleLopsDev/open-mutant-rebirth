@@ -63,7 +63,7 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 | 7b | Fatto, 11 dicembre 2026 |
 | 7c | Fatto, 11 dicembre 2026 |
 | 7d | Fatto, 11 dicembre 2026 |
-| 7e | Da fare |
+| 7e | Fatto, 11 dicembre 2026 |
 | 7f | Da fare |
 
 ### Blocco 7a, fatto
@@ -106,3 +106,15 @@ Punto di controllo: con i tasti `1100:0x1c:3,1200:0x1c:3,1300:0x4d:150,1500:0x2a
 - Test: `SearchTest` (collisione trovata, oggetto lontano, maschera senza bit in comune).
 
 Punto di controllo: registrazione dei frame 1950-2500 (la morte) e 4000-4600 (il menu) in `games/metal-mutant/reference-long`, fuori da git; **dal nostro avvio i frame 0-4600 sono identici** al riferimento su EGA, CGA e VGA nei frame registrati, memoria video e suoni compresi. La memoria identica al frame 4000 dice anche che i frame non registrati in mezzo hanno fatto la stessa cosa.
+
+### Blocco 7e, fatto
+
+La via semplice c'era: `javax.sound.sampled` della libreria standard, nessuna libreria nuova.
+
+- `SpeakerSound.kt` (nuovo, da `audio.js`): `Speaker` (il canale 2 del timer e i bit della porta 0x61, trasformati in tratti della linea), `integrate`, `SpeakerSound` (guarda gli interrupt del timer, rifà le scritture nelle porte, produce campioni a 44100 Hz con il filtro passa-alto a 10 Hz). Stessi calcoli in virgola mobile del riferimento.
+- `Game.observer` (`TimerObserver`): vede ogni interrupt del timer prima e dopo il gestore, come `observer` di `game.js`. Il motore non cambia: il suono è solo un'uscita.
+- `shared-ui`: `SoundPlayer` e `openSoundPlayer`; sul PC una `SourceDataLine` a 16 bit mono con un quarto di secondo di attesa, che scarta i campioni se è piena (il gioco non aspetta mai l'audio); su Android per ora nulla, perché la scelta di `AudioTrack` è ancora aperta. `GameScreen` passa i campioni di ogni frame e conta il tempo con l'orologio, così il suono non resta indietro.
+- `tools-extractor`: `dump-sound.mjs` salva il suono del riferimento (float32), `--compare-sound` lo confronta con il nostro.
+- Test: `SpeakerSoundTest` (linea bassa, onda quadra, byte del lettore, un tick senza suoni).
+
+Punto di controllo: **il suono è identico campione per campione al riferimento**: i primi 1500 frame senza tasti (2 082 730 campioni, 47 secondi) e la partita con i tasti fino al frame 2600 (5 027 954 campioni, 114 secondi, con spari e salti). Sul PC del maintainer la linea audio si apre (44100 Hz, 16 bit, mono); il test della finestra gira 30 secondi con il suono acceso. Resta da sentirlo con le orecchie.

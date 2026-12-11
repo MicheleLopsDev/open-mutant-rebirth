@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,22 +26,34 @@ import io.github.michelelopsdev.openmutantrebirth.engine.Game
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.engine.Machine
 import io.github.michelelopsdev.openmutantrebirth.engine.Screen
+import io.github.michelelopsdev.openmutantrebirth.engine.SpeakerSound
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
-// Avvia il gioco (VGA) e ne mostra lo schermo frame dopo frame. Quando il motore arriva a qualcosa che non sa
-// ancora fare si ferma sull'ultima immagine e lo scrive sotto.
+// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame e suona lo speaker. Quando il motore arriva a qualcosa
+// che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
 @Composable
 fun GameScreen(files: GameFiles) {
-    val game = remember { Game.start(files, Machine.DISPLAY_VGA) }
+    val sound = remember { SpeakerSound(SOUND_RATE) }
+    val game = remember { Game.start(files, Machine.DISPLAY_VGA).also { it.observer = sound } }
+    val player = remember { openSoundPlayer(SOUND_RATE) }
+    DisposableEffect(player) { onDispose { player.close() } }
     var image by remember { mutableStateOf(imageOf(game.screen())) }
     var stopped by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(game) {
+        // Il tempo segue l'orologio: ogni frame finisce dopo i suoi tick da 20 ms, contati dall'inizio, così il
+        // suono non resta indietro. Se il PC è rimasto indietro di molto si riparte da adesso.
+        var nextFrame = TimeSource.Monotonic.markNow()
         while (stopped == null) {
             try {
                 val ticks = game.step()
+                player.play(sound.take())
                 image = imageOf(game.screen())
-                delay(ticks * (Game.TICK_SECONDS * 1000).toLong())
+                nextFrame += (ticks * Game.TICK_SECONDS).seconds
+                if (nextFrame.elapsedNow() > 0.25.seconds) nextFrame = TimeSource.Monotonic.markNow()
+                delay(-nextFrame.elapsedNow())
             } catch (closed: CancellationException) {
                 throw closed // la schermata si è chiusa: non è un errore del motore
             } catch (problem: RuntimeException) {
@@ -50,6 +63,8 @@ fun GameScreen(files: GameFiles) {
     }
     GameView(image, stopped)
 }
+
+private const val SOUND_RATE = 44100
 
 // L'immagine del gioco e, se c'è, un messaggio in basso.
 @Composable

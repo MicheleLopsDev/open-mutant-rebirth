@@ -28,6 +28,9 @@ private const val USAGE = """Uso:
   --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame> [tasti]
                             per EGA, CGA e VGA esegue i primi <frame> frame dal nostro avvio e dopo ognuno
                             registrato confronta memoria, registri, suoni, tick e memoria video con il riferimento
+  --compare-sound <cartella del gioco> <file dei campioni> <frame> [tasti]
+                            esegue i primi <frame> frame dal nostro avvio (VGA) e confronta il suono dello speaker
+                            con quello salvato da dump-sound.mjs
   --screenshot <cartella del gioco> <display> <frame> <png> [tasti]
                             salva lo schermo dopo i primi <frame> frame dal nostro avvio (display 2 CGA, 3 EGA, 5 VGA)
                             [tasti] è "FRAME:SCANCODE:DURATA,...": il tasto si preme prima del frame e si rilascia
@@ -55,6 +58,15 @@ fun main(args: Array<String>) {
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
         val keys = parseKeys(args.getOrElse(4) { "" })
         compareFrames(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames, keys)
+        return
+    }
+    if ((args.size == 4 || args.size == 5) && args[0] == "--compare-sound") {
+        val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
+        val expected = SoundReference.read(File(args[2]))
+        val found = SoundReference.ourSamples(readGameFolder(folderOrStop(File(args[1]))), frames, parseKeys(args.getOrElse(4) { "" }))
+        val difference = SoundReference.compare(expected, found)
+        if (difference != null) stopWith(difference)
+        println("Il suono dei frame da 0 a ${frames - 1} è identico al riferimento: ${found.size} campioni.")
         return
     }
     if ((args.size == 5 || args.size == 6) && args[0] == "--screenshot") {
