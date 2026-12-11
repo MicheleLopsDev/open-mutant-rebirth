@@ -99,10 +99,17 @@ object IoStatements {
         if (!opened) fatalError(vm, 1)
     }
 
-    // Codice 0x7097: aspetta che finisca il campione digitalizzato (cs:[0x574] = 0).
-    // L'arresto dei campioni arriva con l'audio: all'avvio non suona nulla.
+    // Codice 0x77f1: cs:[0x518]; tranne che con CGA (2) e monocromatico (0x80), moltiplicato per 2 (MUL: si tiene
+    // la parola bassa) e diviso per 3.
+    fun cpuSpeed(vm: ScriptVm): Int {
+        val speed = vm.global16(0x518)
+        val display = vm.global16(0x24)
+        return if (display == 2 || display == 0x80) speed else ((speed * 2) and 0xFFFF) / 3
+    }
+
+    // Codice 0x7097: aspetta che finisca il campione digitalizzato (cs:[0x574] = 0); qui il campione finisce subito.
     fun waitSampleEnd(vm: ScriptVm) {
-        if (vm.global8(0x574) != 0) throw NotPortedYet("sample_finished (0x8af9)")
+        Sound.sampleFinished(vm)
     }
 
     // INT 33h AX=3: x, y e pulsanti dal driver del mouse.

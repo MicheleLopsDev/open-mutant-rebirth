@@ -7,9 +7,8 @@ package io.github.michelelopsdev.openmutantrebirth.engine
 //
 // Il tempo: alla fine del frame l'originale aspetta che il timer abbia contato cs:[0x512] tick dalla fine del
 // frame precedente. Qui un frame fa avanzare proprio i tick che servono (almeno uno), come su un PC abbastanza
-// veloce da finire ogni passata e ogni fine del frame dentro un tick.
-//
-// Tasti e campioni sullo speaker arrivano con il resto dell'I/O e con l'audio.
+// veloce da finire ogni passata e ogni fine del frame dentro un tick. Mentre un campione suona sullo speaker, un tick
+// fa girare il lettore copiato finché passa al gestore del gioco, così il campione va avanti insieme al gioco.
 class Game(val vm: ScriptVm) {
     var frame = 0
         private set
@@ -20,15 +19,21 @@ class Game(val vm: ScriptVm) {
         vm.shiftFlags = vm.memory.read8(0x417) // INT 16h AH=02h restituisce questo byte del BIOS
     }
 
-    // Un tick del timer a 50 Hz: il gestore del gioco 0x70e1 e, se lui passa l'interrupt, il tick del BIOS.
+    // Un tick del timer a 50 Hz: il gestore del gioco 0x70e1 o, mentre un campione suona sullo speaker, gli
+    // interrupt del lettore fino a quello che passa a 0x70e1. Se l'interrupt passa al BIOS, gira anche il suo tick.
     fun tick() {
         ticks += 1
-        val segment = vm.memory.read16(0x22)
-        val offset = vm.memory.read16(0x20)
-        if (segment != MemoryLayout.ENGINE_SEGMENT || offset != Interrupts.TIMER_HANDLER) {
-            throw NotPortedYet("sample_tick (0x8b4e)")
+        while (true) {
+            val segment = vm.memory.read16(0x22)
+            val offset = vm.memory.read16(0x20)
+            val result = if (segment == MemoryLayout.ENGINE_SEGMENT && offset == Interrupts.TIMER_HANDLER) {
+                if (Interrupts.timerTick(vm)) TimerResult.TICK_AND_BIOS else TimerResult.TICK
+            } else {
+                Interrupts.sampleTick(vm)
+            }
+            if (result == TimerResult.TICK_AND_BIOS) Interrupts.biosTimer(vm)
+            if (result != TimerResult.PLAY) return
         }
-        if (Interrupts.timerTick(vm)) Interrupts.biosTimer(vm)
     }
 
     // Un frame: passata degli script, attesa di cs:[0x512] tick (0x2d1b), fine del frame. Restituisce i tick

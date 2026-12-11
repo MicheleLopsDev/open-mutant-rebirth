@@ -8,13 +8,17 @@
 //   prima e dopo la fine del frame, registri e tick del frame; per EGA e VGA anche la memoria video (un indice di
 //   colore per pixel) prima e dopo, end-<display>-<frame>-video-before.bin.gz e -video-after.bin.gz; prima del
 //   frame 0 la memoria video non c'è ancora (docs/14-sessione-5-fine-del-frame.md).
-// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]
+// - In ogni JSON di dopo la passata e della fine del frame, "sounds": i suoni partiti o fermati, uno per riga di
+//   testo (evento, poi i campi come nome=valore; i byte dei campioni in esadecimale). Quelli dopo la passata sono
+//   della passata; quelli della fine del frame sono di tutto il frame (docs/16-sessione-7.md).
+// Con [primo frame] si registrano solo i frame da quello in poi: gli altri girano senza salvare nulla.
+// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame] [primo frame]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [, , webFolder, outputFolder, gameFolder, framesArgument] = process.argv;
+const [, , webFolder, outputFolder, gameFolder, framesArgument, firstArgument] = process.argv;
 if (!webFolder || !outputFolder) {
     console.error('Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]');
     process.exit(1);
@@ -54,14 +58,26 @@ if (gameFolder) {
     }
 }
 
-// Lo stato della VM che non sta in memoria: registri, contatore del timer, palette inviata.
-function vmState(vm) {
+// Un suono del registro come riga di testo.
+function describeSound(record) {
+    const parts = [record.event];
+    for (const [name, value] of Object.entries(record)) {
+        if (name === 'event') continue;
+        parts.push(`${name}=${value instanceof Uint8Array ? Buffer.from(value).toString('hex') : value}`);
+    }
+    return parts.join(' ');
+}
+
+// Lo stato della VM che non sta in memoria: registri, contatore del timer, palette inviata, suoni.
+function vmState(vm, sounds = []) {
     const state = { es: vm.es, bp: vm.bp, ds: vm.ds, si: vm.si, dx: vm.dx, cx: vm.cx, bx: vm.bx, pit_count: vm.pit_count ?? 0 };
     state.dac = vm.dac ? Array.from(vm.dac) : null;
+    state.sounds = sounds.map(describeSound);
     return Buffer.from(JSON.stringify(state) + '\n');
 }
 
 const frames = Number(framesArgument ?? 0);
+const first = Number(firstArgument ?? 0);
 if (gameFolder && frames > 0) {
     await engine('index.js');
     const vmModule = await engine('vm.js');
@@ -77,12 +93,18 @@ if (gameFolder && frames > 0) {
         const run = new game.Game(display);
         const vm = run.vm;
         for (let frame = 0; frame < frames; frame++) {
+            const saving = frame >= first;
             const name = `pass-${display}-${frame}`;
-            save(`${name}-before.bin.gz`, gzipSync(vm.mem.m));
-            save(`${name}-before.json`, vmState(vm));
+            if (saving) {
+                save(`${name}-before.bin.gz`, gzipSync(vm.mem.m));
+                save(`${name}-before.json`, vmState(vm));
+            }
+            vm.sound_log = [];
             vmModule.script_pass(vm);
-            save(`${name}-after.bin.gz`, gzipSync(vm.mem.m));
-            save(`${name}-after.json`, vmState(vm));
+            if (saving) {
+                save(`${name}-after.bin.gz`, gzipSync(vm.mem.m));
+                save(`${name}-after.json`, vmState(vm, vm.sound_log));
+            }
             // Il resto di Game.step: l'attesa del frame e la fine del frame.
             let ticks = 0;
             while (ticks === 0 || vm.g8(0x513) < vm.g8(0x512)) {
@@ -90,14 +112,18 @@ if (gameFolder && frames > 0) {
                 ticks += 1;
             }
             const end = `end-${display}-${frame}`;
-            save(`${end}-before.bin.gz`, gzipSync(vm.mem.m));
-            const state = JSON.parse(vmState(vm).toString());
-            state.ticks = ticks;
-            save(`${end}.json`, Buffer.from(JSON.stringify(state) + '\n'));
-            if (vm.video?.pix) save(`${end}-video-before.bin.gz`, gzipSync(vm.video.pix));
+            if (saving) {
+                save(`${end}-before.bin.gz`, gzipSync(vm.mem.m));
+                const state = JSON.parse(vmState(vm, vm.sound_log).toString());
+                state.ticks = ticks;
+                save(`${end}.json`, Buffer.from(JSON.stringify(state) + '\n'));
+                if (vm.video?.pix) save(`${end}-video-before.bin.gz`, gzipSync(vm.video.pix));
+            }
             frameEnd.frame_end(vm);
-            save(`${end}-after.bin.gz`, gzipSync(vm.mem.m));
-            if (vm.video?.pix) save(`${end}-video-after.bin.gz`, gzipSync(vm.video.pix));
+            if (saving) {
+                save(`${end}-after.bin.gz`, gzipSync(vm.mem.m));
+                if (vm.video?.pix) save(`${end}-video-after.bin.gz`, gzipSync(vm.video.pix));
+            }
             run.frame += 1;
         }
     }

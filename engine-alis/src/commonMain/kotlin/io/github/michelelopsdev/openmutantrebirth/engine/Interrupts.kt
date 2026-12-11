@@ -3,7 +3,6 @@ package io.github.michelelopsdev.openmutantrebirth.engine
 // Portato da metal-mutant-web, engine/interrupts.js (MIT).
 // I gestori di interrupt del gioco: quello che fanno alla memoria tra una passata e l'altra.
 // Le porte (speaker, timer, scheda audio, controller degli interrupt) non cambiano la memoria e restano fuori.
-// Il lettore dei campioni sullo speaker (sample_tick) arriva con l'audio.
 object Interrupts {
     const val TIMER_HANDLER = 0x70E1
     const val CALIBRATION_HANDLER = 0x85AB
@@ -11,6 +10,8 @@ object Interrupts {
     const val KEY_TABLE = 0x78B
     const val HELD_KEYS = 0x68B
     const val LAST_KEY = 0x689
+
+    const val PLAYER_TICK_RELOAD = 0x5D2A // il contatore dei tick del lettore dei campioni riparte da qui
 
     // Tick del BIOS in 24 ore.
     const val DAY_TICKS = 0x1800B0
@@ -138,8 +139,52 @@ object Interrupts {
         val offset = vm.memory.read16(0x20)
         if (segment == MemoryLayout.ENGINE_SEGMENT && offset == TIMER_HANDLER) return timerTick(vm)
         if (segment == MemoryLayout.ENGINE_SEGMENT && offset == CALIBRATION_HANDLER) return calibrationTick(vm)
-        if (vm.global8(0x87E3) != 0) throw NotPortedYet("sample_tick (0x8b4e)")
+        if (vm.global8(0x87E3) != 0) return sampleTick(vm) == TimerResult.TICK_AND_BIOS
         throw NotPortedYet("timer vector ${hex(segment, 4)}:${hex(offset, 4)}")
+    }
+
+    // Un interrupt del lettore dei campioni copiato a seg:p, il vettore del timer. La parola p+2 ha il byte di uscita
+    // (basso) e lo schema della velocità (alto). A ogni interrupt lo schema ruota a sinistra: se il bit uscito è 0
+    // lo schema si rimette a p+3, altrimenti si prende il byte seguente del campione (puntatore p+0xc). Un byte 0
+    // finisce un giro: il puntatore torna a p+0x80 e le ripetizioni p+0x60 scendono; a 0 il campione si ferma
+    // (0x8af9), un conteggio negativo resta (senza fine). Poi la parola p+0x66 scende di p+0x64: quando va sotto
+    // zero riparte da 0x5d2a e gira il gestore del gioco 0x70e1 (circa 50 volte al secondo).
+    fun sampleTick(vm: ScriptVm): TimerResult {
+        val memory = vm.memory
+        val segment = memory.read16(0x22)
+        val p = memory.read16(0x20)
+        val base = segment * 16
+        fun read(k: Int): Int = memory.read16(base + ((p + k) and 0xFFFF))
+        fun write(k: Int, value: Int) = memory.write16(base + ((p + k) and 0xFFFF), value)
+
+        var pattern = read(2) shr 8
+        val carry = pattern shr 7
+        pattern = ((pattern shl 1) or carry) and 0xFF
+        if (carry == 0) {
+            memory.write8(base + ((p + 3) and 0xFFFF), pattern)
+        } else {
+            val pointer = read(0xC)
+            val value = memory.read8(base + pointer)
+            if (value != 0) {
+                write(2, value or (pattern shl 8))
+                write(0xC, pointer + 1)
+            } else {
+                write(0xC, p + 0x80)
+                val count = (read(0x60) - 1) and 0xFFFF
+                write(0x60, count)
+                if (count == 0) {
+                    Sound.speakerStop(vm)
+                    return TimerResult.STOPPED
+                }
+                if (count and 0x8000 != 0) write(0x60, count + 1)
+            }
+        }
+        val step = read(0x64)
+        val counter = read(0x66)
+        write(0x66, counter - step)
+        if (counter >= step) return TimerResult.PLAY
+        write(0x66, PLAYER_TICK_RELOAD)
+        return if (timerTick(vm)) TimerResult.TICK_AND_BIOS else TimerResult.TICK
     }
 
     // Il gestore del timer del BIOS: il contatore 0040:006c cresce di uno; dopo 24 ore riparte da zero
@@ -175,3 +220,8 @@ object Interrupts {
         vm.memory.write16(0x41A, vm.memory.read16(0x41C))
     }
 }
+
+// Com'è andato un interrupt del timer: il lettore dei campioni ha solo suonato (PLAY), il campione è finito
+// (STOPPED), oppure ha girato il gestore del gioco 0x70e1, che ha chiuso l'interrupt (TICK) o l'ha passato al BIOS
+// (TICK_AND_BIOS).
+enum class TimerResult { PLAY, STOPPED, TICK, TICK_AND_BIOS }

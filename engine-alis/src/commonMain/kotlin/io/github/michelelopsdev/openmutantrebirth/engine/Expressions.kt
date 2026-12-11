@@ -325,12 +325,9 @@ object Expressions {
         return CONTINUE
     }
 
-    // Codice 0x5d80 -> 0x77f1: cs:[0x518]; tranne che con CGA (2) e monocromatico (0x80), moltiplicato per 2
-    // (MUL: si tiene la parola bassa) e diviso per 3.
+    // Codice 0x5d80: la velocità del processore (IoStatements.cpuSpeed).
     private fun cpuSpeed(vm: ScriptVm): Boolean {
-        val speed = vm.global16(0x518)
-        val display = vm.global16(0x24)
-        vm.dx = if (display == 2 || display == 0x80) speed else ((speed * 2) and 0xFFFF) / 3
+        vm.dx = IoStatements.cpuSpeed(vm)
         return CONTINUE
     }
 

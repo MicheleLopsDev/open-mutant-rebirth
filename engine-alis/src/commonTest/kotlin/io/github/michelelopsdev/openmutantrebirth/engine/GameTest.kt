@@ -2,7 +2,6 @@ package io.github.michelelopsdev.openmutantrebirth.engine
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class GameTest {
     private val vm = ScriptVm(environmentAndTables().memory, GameFiles())
@@ -23,9 +22,16 @@ class GameTest {
     }
 
     @Test
-    fun `un tick con il vettore del timer altrove si ferma con NotPortedYet`() {
-        timerVector(0x1234, 0x5678)
-        assertFailsWith<NotPortedYet> { game.tick() }
+    fun `mentre suona un campione un tick fa girare il lettore finché passa al gestore del gioco`() {
+        // Il lettore a 0x5000:0000 con passo 0x37 e contatore 0x80: due interrupt suonano, il terzo va sotto zero.
+        timerVector(0x5000, 0)
+        vm.memory.write16(0x50000 + 2, 0x0020)
+        vm.memory.write16(0x50000 + 0x64, 0x37)
+        vm.memory.write16(0x50000 + 0x66, 0x80)
+        vm.setGlobal8(0x513, 0)
+        game.tick()
+        assertEquals(1, vm.global8(0x513))
+        assertEquals(Interrupts.PLAYER_TICK_RELOAD, vm.memory.read16(0x50000 + 0x66))
     }
 
     @Test

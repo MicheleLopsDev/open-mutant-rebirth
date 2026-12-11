@@ -39,6 +39,9 @@ class ScriptVm(val memory: Memory, val gameFiles: GameFiles) {
     // La palette inviata alla scheda video (vm.dac nel riferimento): null finché non se ne invia una.
     var palette: ByteArray? = null
 
+    // I suoni che partono o si fermano (vm.sound_log nel riferimento), per l'uscita audio.
+    val soundLog = mutableListOf<SoundEvent>()
+
     // La memoria EGA del percorso EGA/VGA, creata alla prima fine del frame; resta null sul percorso CGA.
     var video: EgaVideo? = null
 

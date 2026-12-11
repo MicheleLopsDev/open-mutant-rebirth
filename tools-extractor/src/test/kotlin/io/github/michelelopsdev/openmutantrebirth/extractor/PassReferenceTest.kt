@@ -46,6 +46,19 @@ class PassReferenceTest {
         }
     }
 
+    // Il frame 186 fa partire il primo suono: la passata deve lasciare nel registro lo stesso tono del riferimento.
+    @Test
+    fun `le passate dei frame 186-190, con il primo suono, sono identiche al riferimento`() {
+        val (gameFolder, referenceFolder) = folders() ?: return
+        if (!File(referenceFolder, "pass-5-190-before.bin.gz").isFile) return println("Mancano le registrazioni dei frame 186-190")
+        val reference = PassReference(referenceFolder)
+        for ((display, name) in BootReference.DISPLAYS) {
+            for (frame in 186..190) {
+                assertNull(reference.compare(readGameFolder(gameFolder), display, frame), "$name, frame $frame")
+            }
+        }
+    }
+
     @Test
     fun `la passata del frame 0 dal nostro avvio è identica al riferimento`() {
         val (gameFolder, referenceFolder) = folders() ?: return

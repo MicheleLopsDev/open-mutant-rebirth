@@ -18,6 +18,7 @@ data class VmState(
     val bx: Int,
     val pitCount: Int,
     val palette: List<Int>?,
+    val sounds: List<String> = emptyList(),
 ) {
     // Rimette questo stato nella VM.
     fun restore(vm: ScriptVm) {
@@ -30,25 +31,30 @@ data class VmState(
         vm.bx = bx
         vm.pitCount = pitCount
         vm.palette = palette?.let { values -> ByteArray(values.size) { values[it].toByte() } }
+        vm.soundLog.clear()
     }
 
     companion object {
         fun of(vm: ScriptVm) = VmState(
             vm.es, vm.bp, vm.ds, vm.si, vm.dx, vm.cx, vm.bx, vm.pitCount,
             vm.palette?.map { it.toInt() and 0xFF },
+            vm.soundLog.map { it.describe() },
         )
 
-        // Il JSON ha solo numeri interi e la palette come lista di numeri (o null): basta un'espressione regolare.
+        // Il JSON ha solo numeri interi, la palette come lista di numeri (o null) e i suoni come lista di testi senza
+        // virgolette né parentesi quadre: bastano le espressioni regolari.
         fun read(file: File): VmState {
             val text = file.readText()
             val numbers = Regex("\"(\\w+)\"\\s*:\\s*(\\d+)").findAll(text)
                 .associate { it.groupValues[1] to it.groupValues[2].toInt() }
             val palette = Regex("\"dac\"\\s*:\\s*\\[([0-9,\\s]*)]").find(text)?.groupValues?.get(1)
                 ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.map { it.toInt() }
+            val sounds = Regex("\"sounds\"\\s*:\\s*\\[([^\\]]*)]").find(text)?.groupValues?.get(1)
+                ?.let { list -> Regex("\"([^\"]*)\"").findAll(list).map { it.groupValues[1] }.toList() } ?: emptyList()
             return VmState(
                 numbers.getValue("es"), numbers.getValue("bp"), numbers.getValue("ds"), numbers.getValue("si"),
                 numbers.getValue("dx"), numbers.getValue("cx"), numbers.getValue("bx"), numbers.getValue("pit_count"),
-                palette,
+                palette, sounds,
             )
         }
     }

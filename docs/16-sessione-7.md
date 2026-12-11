@@ -54,3 +54,23 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 - `open_file` e `read_block` leggono i file del gioco dallo script: stessa cartella del caricatore, senza scrivere nulla (come `file_exists`).
 - Il mouse resta fuori: l'introduzione non lo usa. Arriverà con la partita, quando serve.
 - L'audio sul PC e su Android è una delle decisioni aperte (`AudioTrack` o Oboe): il blocco 7e tocca solo il PC.
+
+## Stato del lavoro
+
+| Blocco | Stato |
+| --- | --- |
+| 7a | Fatto, 11 dicembre 2026 |
+| 7b | Da fare |
+| 7c | Da fare |
+| 7d | Da fare |
+| 7e | Da fare |
+| 7f | Da fare |
+
+### Blocco 7a, fatto
+
+- `Sound.kt` (nuovo, da `ops_io.js`): blocchi dei suoni, i tre canali dei toni, i campioni sullo speaker e sulla scheda, e le istruzioni dei toni e della musica (`0x6b`-`0x6e`, `0x95`-`0x98`, `0x9d`, `0x9e`, `0xa1`, `0xac`). Ogni suono che parte o si ferma va nel registro `vm.soundLog` (`SoundEvent`). Il lettore copiato nel campione non ha il codice, come nel riferimento senza l'immagine del programma: si scrivono solo i campi che servono.
+- `Interrupts.sampleTick` (il lettore dei campioni a ogni interrupt) e `Game.tick`, che lo fa girare finché passa al gestore del gioco; `IoStatements.waitSampleEnd` ferma il campione; `cpuSpeed` passa da `Expressions` a `IoStatements`.
+- `dump-reference.mjs`: un **primo frame** (si registrano solo i frame da quello in poi) e i **suoni** di ogni passata e di ogni frame nei JSON, uno per riga di testo. `--compare-pass` accetta il primo frame; `--compare-frames` confronta anche i suoni e salta i frame senza registrazione.
+- Test: `SoundTest` (tono con l'accordo del registro, durata 0, dati in esadecimale, lettore che ruota lo schema, lettore che si ferma), in `GameTest` il tick con il lettore, in `PassReferenceTest` le passate dei frame 186-190.
+
+Punto di controllo: dallo stato del riferimento, **le passate dei frame 186-515 sono identiche** su EGA, CGA e VGA, suoni compresi; si ferma il frame 516 su `0x3f` (blocco 7b). In più, **i frame 0-515 dal nostro avvio sono identici** al riferimento, memoria video e suoni compresi. Registrazioni dei frame 186-519: 151 MB, sempre in `games/metal-mutant/reference/`.

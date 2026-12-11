@@ -25,8 +25,9 @@ class FrameReference(private val folder: File) {
         return compareVideo(vm.video, File(folder, "$name-video-after.bin.gz"))
     }
 
-    // I primi frames frame dal nostro avvio, con Game.step: dopo ogni frame memoria, registri, tick del frame e
-    // memoria video si confrontano con il riferimento dopo la fine dello stesso frame. null se coincidono tutti.
+    // I primi frames frame dal nostro avvio, con Game.step: dopo ogni frame registrato memoria, registri, suoni, tick
+    // del frame e memoria video si confrontano con il riferimento dopo la fine dello stesso frame. I frame senza
+    // registrazione girano senza confronto. null se coincidono tutti.
     fun compareFrames(files: GameFiles, display: Int, frames: Int): String? {
         val game = Game.start(files, display)
         for (frame in 0 until frames) {
@@ -37,6 +38,10 @@ class FrameReference(private val folder: File) {
                 return "frame $frame: identici fino al frame precedente, poi ${missing.message}"
             }
             val state = File(folder, "$name.json")
+            if (!state.isFile) {
+                game.vm.soundLog.clear()
+                continue
+            }
             val expectedTicks = Regex("\"ticks\"\\s*:\\s*(\\d+)").find(state.readText())?.groupValues?.get(1)?.toInt()
             val difference = ReferenceImage(readImage(File(folder, "$name-after.bin.gz"))).firstDifference(game.vm.memory.bytes)?.describe()
                 ?: VmState.read(state).let { expected ->
@@ -46,6 +51,7 @@ class FrameReference(private val folder: File) {
                 ?: if (ticks != expectedTicks) "Tick del frame diversi: attesi $expectedTicks, trovati $ticks." else null
                 ?: compareVideo(game.vm.video, File(folder, "$name-video-after.bin.gz"))
             if (difference != null) return "frame $frame: $difference"
+            game.vm.soundLog.clear()
         }
         return null
     }

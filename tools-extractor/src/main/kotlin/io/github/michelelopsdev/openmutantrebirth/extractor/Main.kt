@@ -16,15 +16,16 @@ private const val USAGE = """Uso:
   --compare-memory <file>   confronta ambiente DOS e tabelle con l'immagine salvata dal riferimento
   --compare-boot <cartella del gioco> <cartella dei riferimenti>
                             avvia il motore con EGA, CGA e VGA e confronta memoria e registri con il riferimento
-  --compare-pass <cartella del gioco> <cartella dei riferimenti> <frame>
-                            per EGA, CGA e VGA esegue le passate degli script dei primi <frame> frame, ognuna
-                            dallo stato del riferimento, e le confronta con il riferimento
+  --compare-pass <cartella del gioco> <cartella dei riferimenti> <frame> [primo frame]
+                            per EGA, CGA e VGA esegue le passate degli script dei primi <frame> frame (o da
+                            [primo frame] in poi), ognuna dallo stato del riferimento, e le confronta con il
+                            riferimento, suoni compresi
   --compare-frame-end <cartella del gioco> <cartella dei riferimenti> <frame>
                             per EGA, CGA e VGA esegue la fine dei primi <frame> frame, ognuna dallo stato del
                             riferimento, e confronta memoria e memoria video con il riferimento
   --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame>
                             per EGA, CGA e VGA esegue i primi <frame> frame dal nostro avvio e dopo ognuno
-                            confronta memoria, registri, tick e memoria video con il riferimento
+                            registrato confronta memoria, registri, suoni, tick e memoria video con il riferimento
   --screenshot <cartella del gioco> <display> <frame> <png>
                             salva lo schermo dopo i primi <frame> frame dal nostro avvio (display 2 CGA, 3 EGA, 5 VGA)
   --reference-screenshot <cartella del gioco> <cartella dei riferimenti> <display> <frame> <png>
@@ -35,9 +36,10 @@ fun main(args: Array<String>) {
         compareBoot(folderOrStop(File(args[1])), folderOrStop(File(args[2])))
         return
     }
-    if (args.size == 4 && args[0] == "--compare-pass") {
+    if ((args.size == 4 || args.size == 5) && args[0] == "--compare-pass") {
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
-        comparePasses(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
+        val first = if (args.size == 5) args[4].toIntOrNull() ?: stopWith(USAGE) else 0
+        comparePasses(folderOrStop(File(args[1])), folderOrStop(File(args[2])), first, frames)
         return
     }
     if (args.size == 4 && args[0] == "--compare-frame-end") {
@@ -128,11 +130,11 @@ private fun compareBoot(gameFolder: File, referenceFolder: File) {
     if (!allEqual) exitProcess(1)
 }
 
-private fun comparePasses(gameFolder: File, referenceFolder: File, frames: Int) {
+private fun comparePasses(gameFolder: File, referenceFolder: File, first: Int, frames: Int) {
     val reference = PassReference(referenceFolder)
     var allEqual = true
     for ((display, name) in BootReference.DISPLAYS) {
-        for (frame in 0 until frames) {
+        for (frame in first until frames) {
             // Una passata che arriva a un'istruzione non ancora portata non ferma il confronto delle altre.
             val difference = try {
                 reference.compare(readGameFolder(gameFolder), display, frame)
