@@ -2,7 +2,8 @@ package io.github.michelelopsdev.openmutantrebirth.engine
 
 // Portato da metal-mutant-web, engine/ops_view.js (MIT).
 // Per ora solo le istruzioni del primo frame: definisci vista (0x46), palette di base (0xbc), priorità (0xcf),
-// blocco della palette (0xd7). Le altre istruzioni su viste e visualizzazione arrivano nella sessione 6.
+// blocco della palette (0xd7). La grafica nei nodi di visualizzazione sta in DisplayNodes; le altre istruzioni
+// su viste e palette arrivano nella sessione 6.
 //
 // I record delle viste stanno nelle variabili dell'oggetto 0: la vista v è il record a es:[cs:[0x473] + v]
 // (+0 flag, +1 modo, +2 nodo della finestra, +4 vista dopo, +6..+0x25 dati di creazione, +0x26..+0x28 asse
@@ -99,6 +100,16 @@ object ViewStatements {
     fun programPalette(vm: ScriptVm) {
         val start = MemoryLayout.ENGINE_BASE + PALETTE
         vm.palette = vm.memory.bytes.copyOfRange(start, start + 32)
+    }
+
+    // Codice 0x4a28: su VGA (cs:[0x423]) e se non è bloccata da cs:[0x471], copia le 16 parole da linear + 2 nella
+    // palette cs:0x5a9 e la invia; poi toglie il blocco.
+    fun loadPaletteRecord(vm: ScriptVm, linear: Int) {
+        if (vm.global8(0x423) != 0 && vm.global8(0x471) == 0) {
+            for (index in 0 until 32) vm.setGlobal8(PALETTE + index, vm.memory.read8(linear + 2 + index))
+            programPalette(vm)
+        }
+        vm.setGlobal8(0x471, 0)
     }
 
     // Codice 0x4adb: se non è bloccata, rimette la palette di base cs:0x5e9 (solo VGA).

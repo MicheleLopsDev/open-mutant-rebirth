@@ -57,3 +57,21 @@ node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web 
 - Il frame 3 cambia livello: `load` carica una classe dal disco con il caricatore già portato nella sessione 3 (`LifeStatements`).
 - `_draw` scrive i nodi che la fine del frame (sessione 5) poi proietta e disegna: un errore qui si vede anche nella memoria video, che il blocco 6d confronta.
 - `file_exists` è la prima istruzione che guarda i file del gioco dallo script: deve leggere la stessa cartella del caricatore, senza scrivere nulla.
+
+## Stato del lavoro
+
+| Blocco | Stato |
+| --- | --- |
+| 6a | Fatto, 11 dicembre 2026 |
+| 6b | Da fare |
+| 6c | Da fare |
+| 6d | Da fare |
+
+### Blocco 6a, fatto
+
+- `DisplayNodes.kt` (nuovo, da `ops_view.js`, parti "show graphics" e "remove nodes"): la grafica mostrata nei nodi di visualizzazione e la loro rimozione. Oltre a `0x49`, `0xa7` e `0x4b`, che usa l'introduzione, ho registrato tutta la famiglia con lo stesso codice nel riferimento: `0x48`, `0xa6`, `0xa8`-`0xab`, `0x4a`, `0x50`, `0xdb`-`0xdd`.
+- `ViewStatements.loadPaletteRecord` (0x4a28), che serve quando un record di palette arriva per sbaglio a 0x2360; `OriginalCrash`, l'eccezione per i punti in cui l'originale va in crash.
+- Registrazioni di 186 frame in `games/metal-mutant/reference/` (87 MB, fuori da git).
+- Test: `DisplayNodesTest` (nodo nuovo in testa alla vista, lista dell'oggetto ordinata per posto, nodo disegnato tolto alla fine del frame e nodo nuovo tolto subito) e in `PassReferenceTest` le passate dei frame 4-10. In tutto 123 test, tutti verdi.
+
+Punto di controllo: dallo stato del riferimento, **le passate dei frame 0-2 e 4-185 sono identiche** su EGA, CGA e VGA (555 su 558). Resta il frame 3, che si ferma su `file_exists`: è il blocco 6b.

@@ -17,3 +17,7 @@ class FatalError(val code: Int, val text: String? = null) :
 
 // Qui l'originale aspetterebbe per sempre qualcosa che non può succedere.
 class EngineHang(message: String) : RuntimeException(message)
+
+// Qui l'originale va in crash: per esempio un record di palette mostrato come grafica (0x2360) fa tornare la
+// routine all'indirizzo contenuto in SI.
+class OriginalCrash(message: String) : RuntimeException(message)

@@ -23,5 +23,6 @@ object OpcodeTables {
         Expressions.register(expressions)
         ObjectStatements.register(statements)
         ViewStatements.register(statements)
+        DisplayNodes.register(statements)
     }
 }
