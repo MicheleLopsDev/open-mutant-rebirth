@@ -60,8 +60,8 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 | Blocco | Stato |
 | --- | --- |
 | 7a | Fatto, 11 dicembre 2026 |
-| 7b | Da fare |
-| 7c | Da fare |
+| 7b | Fatto, 11 dicembre 2026 |
+| 7c | Fatto, 11 dicembre 2026 |
 | 7d | Da fare |
 | 7e | Da fare |
 | 7f | Da fare |
@@ -71,6 +71,18 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 - `Sound.kt` (nuovo, da `ops_io.js`): blocchi dei suoni, i tre canali dei toni, i campioni sullo speaker e sulla scheda, e le istruzioni dei toni e della musica (`0x6b`-`0x6e`, `0x95`-`0x98`, `0x9d`, `0x9e`, `0xa1`, `0xac`). Ogni suono che parte o si ferma va nel registro `vm.soundLog` (`SoundEvent`). Il lettore copiato nel campione non ha il codice, come nel riferimento senza l'immagine del programma: si scrivono solo i campi che servono.
 - `Interrupts.sampleTick` (il lettore dei campioni a ogni interrupt) e `Game.tick`, che lo fa girare finché passa al gestore del gioco; `IoStatements.waitSampleEnd` ferma il campione; `cpuSpeed` passa da `Expressions` a `IoStatements`.
 - `dump-reference.mjs`: un **primo frame** (si registrano solo i frame da quello in poi) e i **suoni** di ogni passata e di ogni frame nei JSON, uno per riga di testo. `--compare-pass` accetta il primo frame; `--compare-frames` confronta anche i suoni e salta i frame senza registrazione.
-- Test: `SoundTest` (tono con l'accordo del registro, durata 0, dati in esadecimale, lettore che ruota lo schema, lettore che si ferma), in `GameTest` il tick con il lettore, in `PassReferenceTest` le passate dei frame 186-190.
+- Test: `SoundTest` (tono sul primo canale e nel registro, durata 0, dati in esadecimale, lettore che ruota lo schema, lettore che si ferma), in `GameTest` il tick con il lettore, in `PassReferenceTest` le passate dei frame 186-190.
 
 Punto di controllo: dallo stato del riferimento, **le passate dei frame 186-515 sono identiche** su EGA, CGA e VGA, suoni compresi; si ferma il frame 516 su `0x3f` (blocco 7b). In più, **i frame 0-515 dal nostro avvio sono identici** al riferimento, memoria video e suoni compresi. Registrazioni dei frame 186-519: 151 MB, sempre in `games/metal-mutant/reference/`.
+
+### Blocchi 7b e 7c, fatti
+
+Li ho scritti di seguito, perché le registrazioni dei frame 520-1500 (1,2 GB in tutto nella cartella, fuori da git) servivano a tutti e due.
+
+- `LifeStatements`: `destroyObject` (0x6ee4) con `removeObjectNodes`, le istruzioni `0x41` (distrugge), `0xde` (distrugge subito), `0x44` (si distrugge), `0x3d` (`unload`, con `unloadClass` e `moveParagraphs`); `findClass` restituisce anche la voce che segue (`LoadedClass`).
+- `ObjectStatements`: `0x3f` (si spegne), `0x4c` e `0x4d` (posizione), `0x30`-`0x32` (chiamata che interrompe) e `0x33` (ritorno), `0x34`, `0x61` (`send`, i messaggi).
+- `IoStatements`: `0x70` (apre un file), `0x71` (chiude), `0x74` (legge una parola), `0x77` (legge un blocco), `0x7a`, `0x7b`, `0xbd`, `0xd8` (due valori). Le modalità di apertura che creano un file restano per il salvataggio.
+- Nel confronto delle passate lo stato dei tasti Shift, Ctrl e Alt della VM si prende dal byte del BIOS, come fa `Game`: senza, la passata del frame 1076 leggeva un valore diverso.
+- Test: posizione e spegnimento in `ObjectStatementsTest`, `moveParagraphs` in `LifeStatementsTest`, `swap16`, due valori e lettura di un blocco in `IoStatementsTest`, in `PassReferenceTest` le passate 516-520 e 1070-1076.
+
+Punto di controllo: dallo stato del riferimento **le passate dei frame 516-1500 sono identiche** su EGA, CGA e VGA; **dal nostro avvio i frame 0-1500 sono identici** al riferimento, memoria video e suoni compresi (43 secondi per i tre display).

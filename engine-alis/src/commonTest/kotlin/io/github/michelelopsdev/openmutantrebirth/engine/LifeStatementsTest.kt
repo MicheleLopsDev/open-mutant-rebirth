@@ -40,4 +40,22 @@ class LifeStatementsTest {
         assertFalse(dos.changeDirectory("MAIN.IO"))
         assertEquals(emptyList(), dos.currentDirectory)
     }
+
+    @Test
+    fun `moveParagraphs copia tutto quando la memoria sta sotto i 64 KB`() {
+        val vm = ScriptVm(Memory(ByteArray(0x100000)), files)
+        for (k in 0 until 0x210) vm.memory.write8(0x20000 + k, k + 1)
+        LifeStatements.moveParagraphs(vm, 0x1000, 0x2000, 0x21)
+        assertEquals(0x10, vm.memory.read8(0x10000 + 0x20F))
+        assertEquals(0, vm.memory.read8(0x10000 + 0x210))
+    }
+
+    @Test
+    fun `moveParagraphs non copia il resto sotto i 256 byte dopo 64 KB interi, come l'originale`() {
+        val vm = ScriptVm(Memory(ByteArray(0x100000)), files)
+        for (k in 0 until 0x10050) vm.memory.write8(0x40000 + k, 7)
+        LifeStatements.moveParagraphs(vm, 0x1000, 0x4000, 0x1005)
+        assertEquals(7, vm.memory.read8(0x10000 + 0xFFFF))
+        assertEquals(0, vm.memory.read8(0x20000))
+    }
 }

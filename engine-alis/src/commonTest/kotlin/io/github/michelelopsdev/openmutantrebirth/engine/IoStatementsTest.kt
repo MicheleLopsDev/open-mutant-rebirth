@@ -56,4 +56,39 @@ class IoStatementsTest {
         }
         assertEquals(Pair(false, 2), IoStatements.find(vmWithFile, name))
     }
+
+    @Test
+    fun `swap16 scambia i due byte`() {
+        assertEquals(0x3412, IoStatements.swap16(0x1234))
+    }
+
+    @Test
+    fun `0xd8 lascia il primo valore in DX e il secondo in CX`() {
+        val constants = listOf(5, 7).flatMap { listOf(0x38, 0x00, it, 0x3A) }
+        constants.forEachIndexed { index, byte -> vm.memory.write8(0x30000 + index, byte) }
+        vm.ds = 0x3000
+        vm.si = 0
+        IoStatements.twoValues(vm)
+        assertEquals(5, vm.dx)
+        assertEquals(7, vm.cx)
+    }
+
+    @Test
+    fun `0x77 legge un blocco e scambia i byte di un array di parole`() {
+        val files = GameFiles().also { it.write("DATI.BIN", byteArrayOf(0x12, 0x34, 0x56, 0x78)) }
+        val vmWithFile = ScriptVm(environmentAndTables().memory, files)
+        vmWithFile.memory.write8(0x60000, 0)
+        "DATI.BIN".forEachIndexed { index, char -> vmWithFile.memory.write8(0x60000 + index, char.code) }
+        vmWithFile.memory.write8(0x60008, 0)
+        IoStatements.openFileRoutine(vmWithFile, 0x60000, 0)
+        vmWithFile.es = 0x2000
+        vmWithFile.bp = 0x100
+        vmWithFile.memory.write8(0x20000 + 0x100 + 0x10 - 2, 2) // array di parole
+        listOf(0x10, 0x00, 0x04, 0x00).forEachIndexed { index, byte -> vmWithFile.memory.write8(0x30000 + index, byte) }
+        vmWithFile.ds = 0x3000
+        vmWithFile.si = 0
+        IoStatements.readBlock(vmWithFile)
+        assertEquals(0x1234, vmWithFile.memory.read16(0x20000 + 0x110))
+        assertEquals(0x5678, vmWithFile.memory.read16(0x20000 + 0x112))
+    }
 }

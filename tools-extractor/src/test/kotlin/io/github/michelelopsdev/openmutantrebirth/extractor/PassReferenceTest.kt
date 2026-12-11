@@ -59,6 +59,20 @@ class PassReferenceTest {
         }
     }
 
+    // Il frame 516 spegne un oggetto, il 517 ne distrugge uno e scarica una classe; il 1070-1076 mandano messaggi
+    // e leggono un file.
+    @Test
+    fun `le passate con distruzione, scaricamento, messaggi e file sono identiche al riferimento`() {
+        val (gameFolder, referenceFolder) = folders() ?: return
+        if (!File(referenceFolder, "pass-5-1076-before.bin.gz").isFile) return println("Mancano le registrazioni dei frame 516-1076")
+        val reference = PassReference(referenceFolder)
+        for ((display, name) in BootReference.DISPLAYS) {
+            for (frame in (516..520) + (1070..1076)) {
+                assertNull(reference.compare(readGameFolder(gameFolder), display, frame), "$name, frame $frame")
+            }
+        }
+    }
+
     @Test
     fun `la passata del frame 0 dal nostro avvio è identica al riferimento`() {
         val (gameFolder, referenceFolder) = folders() ?: return

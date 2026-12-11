@@ -42,4 +42,25 @@ class ObjectStatementsTest {
         assertEquals(0xFFD0, vm.object16(-0x1E))
         assertEquals(0x01, vm.object8(-0x24))
     }
+
+    @Test
+    fun `0x4d sposta la posizione dell'oggetto, 0x4c la scrive`() {
+        vm.setObject16(0, 10)
+        vm.setObject16(2, 20)
+        vm.setObject16(4, 30)
+        val constants = listOf(1, 2, 0xFF).flatMap { listOf(0x38, 0x00, it, 0x3A) }.toIntArray()
+        run(0x4D, *constants)
+        assertEquals(listOf(11, 22, 29), listOf(vm.object16(0), vm.object16(2), vm.object16(4)))
+        vm.si = 0
+        run(0x4C, *constants)
+        assertEquals(listOf(1, 2, 0xFFFF), listOf(vm.object16(0), vm.object16(2), vm.object16(4)))
+    }
+
+    @Test
+    fun `0x3f spegne l'oggetto e continua se non è dentro una chiamata`() {
+        vm.setObject8(-4, 1)
+        vm.setGlobal8(0x496, 0)
+        run(0x3F)
+        assertEquals(0, vm.object8(-4))
+    }
 }

@@ -198,7 +198,7 @@ object DisplayNodes {
     }
 
     // Codice 0x2a9d: toglie il nodo dalla lista della sua vista (testa = il nodo della finestra a vista+2).
-    private fun unlinkFromView(vm: ScriptVm, node: Int) {
+    fun unlinkFromView(vm: ScriptVm, node: Int) {
         val head = esAddress(vm, vm.global16(MAIN_RECORD) + node16(vm, node, 2) + 2)
         if (node == vm.memory.read16(head)) {
             vm.memory.write16(head, node16(vm, node, 6))

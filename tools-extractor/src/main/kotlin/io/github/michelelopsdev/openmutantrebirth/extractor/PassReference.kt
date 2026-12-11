@@ -32,6 +32,8 @@ data class VmState(
         vm.pitCount = pitCount
         vm.palette = palette?.let { values -> ByteArray(values.size) { values[it].toByte() } }
         vm.soundLog.clear()
+        // Le registrazioni vengono da un Game, che tiene lo stato dei tasti Shift, Ctrl e Alt uguale al byte del BIOS.
+        vm.shiftFlags = vm.memory.read8(0x417)
     }
 
     companion object {

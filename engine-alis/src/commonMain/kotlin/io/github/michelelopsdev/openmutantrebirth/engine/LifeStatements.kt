@@ -8,6 +8,9 @@ object LifeStatements {
     // I tre buffer delle stringhe: cs:[0x4d3], cs:[0x4d5], cs:[0x4d7] all'inizio di ogni livello.
     val STRING_BUFFERS = listOf(0x81, 0x181, 0x281)
 
+    // destroyObject: l'oggetto distrutto era quello in esecuzione (un valore che non è un record).
+    const val TURN_OVER = -1
+
     // Il nome del file del livello, "main.io", nei dati del motore.
     const val LEVEL_FILE = 0x6442
 
@@ -70,8 +73,8 @@ object LifeStatements {
     // ------------------------------------------------------------------ tabella delle classi
 
     // 0x6c75: la classe caricata con quell'id, o null. La tabella a cs:[0x439] ha cs:[0x445] puntatori far
-    // ordinati per id; la ricerca si ferma al primo id non più basso.
-    fun findClass(vm: ScriptVm, classId: Int): FarPointer? {
+    // ordinati per id; la ricerca si ferma al primo id non più basso. after è la voce dopo quella trovata.
+    fun findClass(vm: ScriptVm, classId: Int): LoadedClass? {
         var di = vm.global16(0x439)
         val end = (vm.global16(0x445) * 4 + di) and 0xFFFF
         while (true) {
@@ -81,7 +84,7 @@ object LifeStatements {
             if (di > end) return null
             val id = read16(vm, segment, offset)
             if (classId > id) continue
-            return if (classId == id) FarPointer(segment, offset) else null
+            return if (classId == id) LoadedClass(segment, offset, di) else null
         }
     }
 
@@ -124,6 +127,10 @@ object LifeStatements {
     fun register(statements: Array<Handler?>) {
         statements[0x40] = ::create
         statements[0x45] = ::load
+        statements[0x41] = ::destroy
+        statements[0xDE] = ::destroyNow
+        statements[0x44] = ::destroySelf
+        statements[0x3D] = ::unload
     }
 
     // 0x40: crea un oggetto alla posizione dell'oggetto in esecuzione, senza spostamento.
@@ -212,6 +219,259 @@ object LifeStatements {
         vm.loaderDos.changeDirectory(path)
         vm.setGlobal16(0x383, 0)
         loadClass(vm, FlowStatements.latin1(FlowStatements.cstring(vm.memory, MemoryLayout.ENGINE_BASE + LEVEL_FILE)))
+    }
+
+    // ------------------------------------------------------------------ distruzione
+
+    // Copia in avanti n byte tra indirizzi lineari, con dst < src (MOVS).
+    fun copyBytes(vm: ScriptVm, destination: Int, source: Int, count: Int) {
+        vm.memory.bytes.copyInto(vm.memory.bytes, destination, source, source + count)
+    }
+
+    // Codice 0x2a26: toglie tutti i nodi di visualizzazione dell'oggetto a es:record (lista a es:[record-0x18],
+    // collegamenti a nodo+4), poi azzera cs:[0x470]. Con cs:[0x470] a 0 un nodo già disegnato (stato < 0x80) passa
+    // solo allo stato 1 e lo libera la fine del frame; altrimenti torna subito alla lista libera cs:[0x463] e lascia
+    // la lista della sua vista.
+    fun removeObjectNodes(vm: ScriptVm, record: Int) {
+        val nodes = vm.global16(0x461)
+        var node = read16(vm, vm.es, record - 0x18)
+        while (node != 0) {
+            val next = read16(vm, nodes, node + 4)
+            write16(vm, vm.es, record - 0x18, next)
+            if (vm.global8(0x470) == 0 && read8(vm, nodes, node) < 0x80) {
+                write8(vm, nodes, node, 1)
+            } else {
+                write16(vm, nodes, node + 4, vm.global16(0x463))
+                vm.setGlobal16(0x463, node)
+                DisplayNodes.unlinkFromView(vm, node)
+            }
+            node = read16(vm, vm.es, record - 0x18)
+        }
+        vm.setGlobal8(0x470, 0)
+    }
+
+    // 0x6ee4: distrugge l'oggetto handle (anche in cs:[0x385]). Un handle negativo o una voce libera azzerano solo
+    // cs:[0x470] (null). Altrimenti: toglie i nodi, sposta in basso il resto della memoria degli oggetti sopra il
+    // suo record, abbassa cs:[0x44f] e le voci della tabella sopra il record, toglie la voce dalla lista, la mette
+    // sulla lista libera cs:[0x455] e cs:[0x453]--. Se era l'oggetto in esecuzione, cs:[0x381] passa al precedente
+    // e il turno finisce (TURN_OVER); altrimenti restituisce il record dell'oggetto in esecuzione (anche cs:[0x391]).
+    fun destroyObject(vm: ScriptVm, handle: Int): Int? {
+        val table = vm.global16(0x449)
+        val record = vm.global16((handle + table) and 0xFFFF)
+        if (handle and 0x8000 != 0 || record == 0) {
+            vm.setGlobal8(0x470, 0)
+            return null
+        }
+        removeObjectNodes(vm, record)
+        val classSegment = read16(vm, vm.es, record - 0x12)
+        val classOffset = read16(vm, vm.es, record - 0x14)
+        fun classWord(k: Int) = read16(vm, classSegment, classOffset + k)
+        val below = (classWord(0x12) + classWord(0x16) + 0x34) and 0xFFFF
+        val start = (record - below) and 0xFFFF
+        val size = (below + classWord(0x14)) and 0xFFFF
+        val source = (start + size) and 0xFFFF
+        val end = vm.global16(0x44F)
+        val words = ((end - source) and 0xFFFF) shr 1
+        val es = vm.es * 16
+        if (start + 2 * words <= 0x10000 && source + 2 * words <= 0x10000) {
+            copyBytes(vm, es + start, es + source, 2 * words)
+        } else {
+            for (k in 0 until words) {
+                vm.memory.write16(es + ((start + 2 * k) and 0xFFFF), vm.memory.read16(es + ((source + 2 * k) and 0xFFFF)))
+            }
+        }
+        vm.setGlobal16(0x44F, end - size)
+        var previous = 0
+        var bx = 0
+        while (true) {
+            val next = vm.global16((bx + table + 4) and 0xFFFF)
+            if (vm.global16(0x385) == next) previous = bx
+            bx = next
+            if (bx == 0) break
+            val other = vm.global16((bx + table) and 0xFFFF)
+            if (record <= other) vm.setGlobal16((bx + table) and 0xFFFF, other - size)
+        }
+        val destroyed = vm.global16(0x385)
+        vm.setGlobal16((previous + table + 4) and 0xFFFF, vm.global16((destroyed + table + 4) and 0xFFFF))
+        vm.setGlobal16((destroyed + table) and 0xFFFF, 0)
+        vm.setGlobal16((destroyed + table + 4) and 0xFFFF, vm.global16(0x455))
+        vm.setGlobal16(0x455, destroyed)
+        vm.setGlobal16(0x453, vm.global16(0x453) - 1)
+        if (vm.global16(0x381) == destroyed) {
+            vm.setGlobal16(0x381, previous)
+            return TURN_OVER
+        }
+        val running = vm.global16((vm.global16(0x381) + table) and 0xFFFF)
+        vm.setGlobal16(0x391, running)
+        return running
+    }
+
+    // Il turno dell'oggetto finisce: l'originale riprende lo scheduler a 0x1590.
+    private fun endTurn(vm: ScriptVm): Boolean {
+        vm.objectGone = true
+        return SKIP
+    }
+
+    // 0x1cef: valuta un handle a 0x573d (la pila dei valori non riparte: BX è ancora il codice * 2); se è > 0,
+    // cs:[0x385] = handle e lo distrugge.
+    private fun destroyStatement(vm: ScriptVm): Boolean {
+        if (vm.evalNext() == SKIP) return CONTINUE
+        val handle = vm.dx
+        if (handle and 0x8000 != 0 || handle == 0) return CONTINUE
+        vm.setGlobal16(0x385, handle)
+        val result = destroyObject(vm, handle)
+        if (result == TURN_OVER) return endTurn(vm)
+        if (result != null) vm.bp = result
+        return CONTINUE
+    }
+
+    // 0x41: distrugge un oggetto.
+    fun destroy(vm: ScriptVm): Boolean {
+        vm.bx = 0x41 * 2
+        return destroyStatement(vm)
+    }
+
+    // 0x1ce5 (0xde): come 0x41 con cs:[0x470] = 1, cioè i nodi si liberano subito.
+    fun destroyNow(vm: ScriptVm): Boolean {
+        vm.setGlobal8(0x470, 1)
+        vm.bx = 0xDE * 2
+        return destroyStatement(vm)
+    }
+
+    // 0x1d16 (0x44): l'oggetto 0 esce dal programma; ogni altro oggetto distrugge se stesso.
+    fun destroySelf(vm: ScriptVm): Boolean {
+        val current = vm.global16(0x381)
+        if (current == 0) throw ProgramExit("statement 0x44 in object 0")
+        vm.setGlobal16(0x385, current)
+        if (destroyObject(vm, current) == TURN_OVER) return endTurn(vm)
+        return CONTINUE
+    }
+
+    // ------------------------------------------------------------------ scaricamento
+
+    // 0x6b26-0x6b6d: copia la memoria delle classi dal segmento source al segmento destination a blocchi di 64 KB.
+    // AX = paragraphs >> 4 conta unità da 256 byte; un blocco è di 64 KB finché AX - 0x100 non è negativo,
+    // altrimenti (paragraphs & 0xfff) * 16 byte (0 vale 64 KB); si ferma quando AX <= 0 dopo un blocco (un resto
+    // sotto i 256 byte dopo blocchi interi non si copia).
+    fun moveParagraphs(vm: ScriptVm, destination: Int, source: Int, paragraphs: Int) {
+        var ax = paragraphs shr 4
+        var to = destination
+        var from = source
+        while (true) {
+            ax = (ax - 0x100) and 0xFFFF
+            val cx = if (ax and 0x8000 == 0) 0 else ((paragraphs and 0xFFF) shl 4) and 0xFFFF
+            val count = ((cx - 1) and 0xFFFF) + 1
+            copyBytes(vm, to * 16, from * 16, count)
+            if (signed16(ax) <= 0) return
+            to = (to + 0x1000) and 0xFFFF
+            from = (from + 0x1000) and 0xFFFF
+        }
+    }
+
+    // 0x3d: scarica la classe con l'id nello script.
+    fun unload(vm: ScriptVm): Boolean {
+        vm.setGlobal16(0x383, vm.fetch16())
+        return unloadClass(vm)
+    }
+
+    // 0x6ab6: scarica la classe cs:[0x383], se non è -1, non è la classe dell'oggetto in esecuzione ed è caricata.
+    // Le classi caricate sopra scendono (memoria e segmenti nella tabella), la sua voce si toglie (cs:[0x447] -= 4,
+    // cs:[0x445]--), cs:[0x441] scende della memoria liberata, i suoi oggetti si distruggono (0x6ee4), ogni altro
+    // oggetto sopra abbassa il segmento della classe es:[rec-0x12] e dello script es:[rec-6], e così i segmenti
+    // della grafica (nodo+0xa, nodo+0x14) dei nodi di ogni vista, tranne lo stato 0xff a +0x21. Scende anche il
+    // segmento dello script DS, se sta sopra.
+    //
+    // Stranezza dell'originale, tenuta: 0x6ee4 lascia in BP il record dell'oggetto in esecuzione, mentre questo
+    // ciclo tiene in BP l'id della classe; dopo una distruzione confronta i record con quel valore e prosegue dal
+    // collegamento della voce liberata, cioè lungo la lista libera. Il BP dell'oggetto in esecuzione torna com'era.
+    fun unloadClass(vm: ScriptVm): Boolean {
+        val classId = vm.global16(0x383)
+        if (classId == 0xFFFF || classId == vm.object16(-0x10)) return CONTINUE
+        val found = findClass(vm, classId) ?: return CONTINUE
+        val segment = found.segment
+        vm.setGlobal16(0x393, found.after - 4)
+        vm.setGlobal16(0x397, segment)
+        var next = 0xFFFF
+        var bx = (vm.global16(0x439) - 4) and 0xFFFF
+        while (true) {
+            bx = (bx + 4) and 0xFFFF
+            if (bx == vm.global16(0x447)) break
+            val other = vm.global16((bx + 2) and 0xFFFF)
+            if (other <= segment || other >= next) continue
+            next = other
+        }
+        vm.setGlobal16(0x399, next)
+        if (next == 0xFFFF) {
+            vm.setGlobal16(0x399, vm.global16(0x441))
+        } else {
+            moveParagraphs(vm, segment, next, (vm.global16(0x441) - next) and 0xFFFF)
+        }
+        var distance = (vm.global16(0x399) - vm.global16(0x397)) and 0xFFFF
+        vm.setGlobal16(0x441, vm.global16(0x441) - distance)
+        vm.setGlobal16(0x395, distance)
+        var di = vm.global16(0x393)
+        var si = (di + 4) and 0xFFFF
+        val count = (vm.global16(0x447) - si) and 0xFFFF
+        if (count != 0) copyBytes(vm, MemoryLayout.ENGINE_BASE + di, MemoryLayout.ENGINE_BASE + si, 2 * (count shr 1))
+        vm.setGlobal16(0x447, vm.global16(0x447) - 4)
+        vm.setGlobal16(0x445, vm.global16(0x445) - 1)
+        val low = vm.global16(0x397)
+        distance = vm.global16(0x395)
+        di = vm.global16(0x439)
+        while (true) {
+            di = (di + 4) and 0xFFFF
+            val other = vm.global16((di - 2) and 0xFFFF)
+            if (other >= low) vm.setGlobal16((di - 2) and 0xFFFF, other - distance)
+            if (di >= vm.global16(0x447)) break
+        }
+
+        val savedEs = vm.es
+        val es = vm.global16(0x44D)
+        vm.es = es
+        var bp = classId
+        val table = vm.global16(0x449)
+        bx = 0
+        while (true) {
+            bx = vm.global16((bx + table + 4) and 0xFFFF)
+            if (bx == 0) break
+            si = vm.global16((bx + table) and 0xFFFF)
+            if (read16(vm, es, si - 0x10) == bp) {
+                vm.setGlobal16(0x385, bx)
+                val result = destroyObject(vm, bx)
+                if (result == TURN_OVER) {
+                    vm.es = es
+                    return endTurn(vm)
+                }
+                if (result != null) bp = result
+                continue
+            }
+            if (read16(vm, es, si - 0x12) < low) continue
+            write16(vm, es, si - 0x12, read16(vm, es, si - 0x12) - distance)
+            write16(vm, es, si - 6, read16(vm, es, si - 6) - distance)
+        }
+
+        var view = vm.global16(0x493)
+        if (view != 0) {
+            val main = vm.global16(0x473)
+            val nodes = vm.global16(0x461)
+            while (true) {
+                var node = read16(vm, es, view + main + 2)
+                while (true) {
+                    node = read16(vm, nodes, node + 6)
+                    if (node == 0) break
+                    if (read8(vm, nodes, node + 0x21) == 0xFF) continue
+                    for (k in listOf(0xA, 0x14)) {
+                        val value = read16(vm, nodes, node + k)
+                        if (value >= low) write16(vm, nodes, node + k, value - distance)
+                    }
+                }
+                view = read16(vm, es, view + main + 4)
+                if (view == 0) break
+            }
+        }
+        vm.es = savedEs
+        if (vm.ds >= vm.global16(0x397)) vm.ds = (vm.ds - vm.global16(0x395)) and 0xFFFF
+        return CONTINUE
     }
 
     // ------------------------------------------------------------------ creazione
@@ -944,3 +1204,6 @@ class BitReader(
         return value
     }
 }
+
+// Una classe caricata: il suo file a segment:offset e la voce della tabella delle classi che segue la sua.
+class LoadedClass(val segment: Int, val offset: Int, val after: Int)
