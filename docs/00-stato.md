@@ -37,15 +37,17 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-11 | Lista di classi della sessione 6, divisa in blocchi brevi | [Sessione 6](15-sessione-6.md) |
 | 2026-12-11 | Sessione 6 scritta dall'assistente in quattro blocchi brevi: disegno degli oggetti, oggetti e vita, viste, palette e carattere; l'introduzione gira dal nostro avvio fino al frame 185 identica al riferimento su EGA, CGA e VGA, memoria video compresa; 135 test | [Sessione 6](15-sessione-6.md#implementazione) |
 | 2026-12-11 | Piano della sessione 7, diviso in blocchi brevi | [Sessione 7](16-sessione-7.md) |
+| 2026-12-11 | Sessione 7, blocchi 7a-7c: il primo suono e il registro dei suoni, distruzione e scaricamento, messaggi e lettura dei file; tutta l'introduzione e il menu dal nostro avvio, frame 0-1500, identici al riferimento su EGA, CGA e VGA, memoria video e suoni compresi | [Sessione 7](16-sessione-7.md#stato-del-lavoro) |
+| 2026-12-11 | Sessione 7, blocco 7d fino al primo controllo: tastiera (BIOS, `Game.key`, tasti per frame negli strumenti), ricerche e collisioni, testo, pagina di sfondo; una partita breve con i tasti, frame 0-2000, identica al riferimento sui tre display | [Sessione 7](16-sessione-7.md#stato-del-lavoro) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Nulla: la sessione 6 è conclusa. Si aspetta il via del maintainer per il blocco 7a.
+- Sessione 7: fatti 7a, 7b, 7c; il 7d è fermo dopo il primo controllo, su richiesta del maintainer. Resta del 7d: una partita più lunga (frame oltre il 2000, altri tasti) per trovare le istruzioni che mancano ancora e i test della ricerca delle collisioni. Poi 7e (sentire il suono) e 7f (chiusura).
 
 ## Prossimi passi
 
-1. Sessione 7, in blocchi brevi: il suono, il resto dell'introduzione fino al frame 1100 circa, la tastiera (vedi [Sessione 7](16-sessione-7.md)).
+1. Riprendere il blocco 7d, poi 7e e 7f (vedi [Sessione 7](16-sessione-7.md#stato-del-lavoro)).
 2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte

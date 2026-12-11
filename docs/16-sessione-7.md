@@ -62,7 +62,7 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 | 7a | Fatto, 11 dicembre 2026 |
 | 7b | Fatto, 11 dicembre 2026 |
 | 7c | Fatto, 11 dicembre 2026 |
-| 7d | Da fare |
+| 7d | In corso: fermato dopo il primo controllo, 11 dicembre 2026 |
 | 7e | Da fare |
 | 7f | Da fare |
 
@@ -86,3 +86,17 @@ Li ho scritti di seguito, perché le registrazioni dei frame 520-1500 (1,2 GB in
 - Test: posizione e spegnimento in `ObjectStatementsTest`, `moveParagraphs` in `LifeStatementsTest`, `swap16`, due valori e lettura di un blocco in `IoStatementsTest`, in `PassReferenceTest` le passate 516-520 e 1070-1076.
 
 Punto di controllo: dallo stato del riferimento **le passate dei frame 516-1500 sono identiche** su EGA, CGA e VGA; **dal nostro avvio i frame 0-1500 sono identici** al riferimento, memoria video e suoni compresi (43 secondi per i tre display).
+
+### Blocco 7d, fino al primo controllo
+
+Il maintainer ha chiesto di fermarsi e controllare prima della push; il blocco riprende da qui.
+
+- Tastiera: `Interrupts.biosKeyboard` (il byte dei tasti speciali 0040:0017), `Game.key`, `Game.pressKeys` e `parseKeys` (formato `FRAME:SCANCODE:DURATA,...` di `parse_keys`). `--compare-frames` e `--screenshot` accettano i tasti come ultimo argomento; `dump-reference.mjs` come settimo.
+- `Search` (nuovo, da `ops_search.js`): collisioni tra scatole, ricerche per distanza, maschera, classe, tipo, tutti gli oggetti, spostamento di una forma.
+- `ObjectStatements`: il resto di `ops_objects.js` (lista dei risultati, direzioni e velocità, specchio, campi semplici). `LifeStatements`: `0x3c` (crea nel punto caldo). `ViewStatements`: il resto di `ops_view.js` (nascondi vista, assi, prospettiva, pagina di sfondo, testo nei modi 1 e 2, posizione del testo, una voce della palette).
+- Il test della finestra del PC non aspetta più un'istruzione mancante: dopo 30 secondi il gioco gira ancora e salva `build/screenshot-sessione-7.png`.
+- Test: `KeysTest`, velocità e specchio in `ObjectStatementsTest`.
+
+Punto di controllo: con i tasti `1100:0x1c:3,1200:0x1c:3,1300:0x4d:150,1500:0x2a:5,1550:0x48:20,1600:0x4b:100,1750:0x4d:200` (Invio due volte per entrare nel gioco, poi destra, Shift, su, sinistra, destra) **i frame 0-2000 dal nostro avvio sono identici** al riferimento su EGA, CGA e VGA, memoria video e suoni compresi (registrazione dei frame 1100-2000 in `games/metal-mutant/reference-keys`, fuori da git). Senza tasti i frame 0-1500 restano identici.
+
+Da fare per chiudere il 7d: una partita più lunga con più tasti (sparo, salto, cambio di forma) per trovare le istruzioni che mancano ancora, e un test della ricerca delle collisioni.

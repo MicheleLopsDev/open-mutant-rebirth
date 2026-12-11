@@ -126,6 +126,7 @@ object LifeStatements {
 
     fun register(statements: Array<Handler?>) {
         statements[0x40] = ::create
+        statements[0x3C] = ::createAtHotspot
         statements[0x45] = ::load
         statements[0x41] = ::destroy
         statements[0xDE] = ::destroyNow
@@ -142,6 +143,39 @@ object LifeStatements {
     // 0x1c66: id della classe, poi una destinazione. Crea un oggetto della classe subito dopo quello in esecuzione,
     // alla sua posizione più (cs:[0x4e5], cs:[0x4e7], cs:[0x4e9]), e scrive il suo handle (-1 se la classe non è
     // caricata). CX resta come lo lasciano 0x6c75 / 0x6d8b.
+    // 0x3c: crea un oggetto nel punto caldo di una scatola dell'oggetto corrente (relativo alla sua posizione).
+    private fun createAtHotspot(vm: ScriptVm): Boolean {
+        val position = hotspot(vm)
+        listOf(0x4E5, 0x4E7, 0x4E9).forEachIndexed { k, global -> vm.setGlobal16(global, position[k]) }
+        return spawn(vm)
+    }
+
+    // 0x3a1b: il centro della scatola index della classe dell'oggetto: angolo + metà delle dimensioni (tipo 0 a byte,
+    // tipo 1 a parole) o il punto a +2 (tipi 2..0x7f); un gruppo è l'errore fatale 0x14. x cambia segno se
+    // es:[bp-0x2e] >= 0x15 e l'oggetto è specchiato. Un codice di fine come indice torna al chiamante con AX = 0x3a,
+    // BX e CX come li lascia il valutatore.
+    private fun hotspot(vm: ScriptVm): List<Int> {
+        if (vm.evaluate() == SKIP) return listOf(0x3A, vm.bx, vm.cx)
+        val table = Search.boxTable(vm, vm.bp)
+        val segment = table.segment
+        val si = (table.offset + read16(vm, segment, (vm.dx * 2 + table.offset) and 0xFFFF)) and 0xFFFF
+        val kind = read8(vm, segment, si)
+        var position = when {
+            kind == 0 -> {
+                val b = (0 until 6).map { signed8(read8(vm, segment, si + 4 + it)) }
+                (0 until 3).map { b[it] + (b[it + 3] shr 1) }
+            }
+            kind == 1 -> {
+                val w = (0 until 6).map { signed16(read16(vm, segment, si + 4 + 2 * it)) }
+                (0 until 3).map { w[it] + (w[it + 3] shr 1) }
+            }
+            kind < 0x80 -> (0 until 3).map { read16(vm, segment, si + 2 + 2 * it) }
+            else -> throw FatalError(0x14)
+        }
+        if (signed8(vm.object8(-0x2E)) >= 0x15 && vm.object8(-3) != 0) position = listOf(-position[0], position[1], position[2])
+        return position.map { it and 0xFFFF }
+    }
+
     fun spawn(vm: ScriptVm): Boolean {
         vm.cx = (vm.global16(0x445) * 4 + vm.global16(0x439)) and 0xFFFF
         val found = findClass(vm, vm.fetch16())

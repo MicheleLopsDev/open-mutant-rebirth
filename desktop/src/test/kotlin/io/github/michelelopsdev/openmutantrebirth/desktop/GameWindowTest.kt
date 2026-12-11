@@ -21,12 +21,15 @@ class GameWindowTest {
     private val buildFolder = File(System.getProperty("omr.build.dir") ?: "build")
 
     @Test
-    fun `la finestra mostra il gioco installato fino alla prima istruzione non portata`() {
+    fun `la finestra fa girare il gioco installato senza fermarsi`() {
         val gameFolder = System.getProperty("omr.game.dir") ?: return println("GameWindowTest saltato: manca omr.game.dir")
         runDesktopComposeUiTest(width = 960, height = 600) {
             setContent { GameScreen(readGameFolder(File(gameFolder))) }
-            waitUntil(timeoutMillis = 120_000) { onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-6.png")
+            // Dall'introduzione fino al menu non manca più nessuna istruzione: dopo 30 secondi il gioco gira ancora.
+            val start = System.currentTimeMillis()
+            waitUntil(timeoutMillis = 40_000) { System.currentTimeMillis() - start > 30_000 }
+            assertEquals(0, onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().size)
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-7.png")
         }
     }
 

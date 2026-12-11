@@ -25,6 +25,7 @@ object OpcodeTables {
         LifeStatements.register(statements)
         ViewStatements.register(statements)
         DisplayNodes.register(statements)
+        Search.register(statements)
         Sound.register(statements)
         IoStatements.register(statements)
     }

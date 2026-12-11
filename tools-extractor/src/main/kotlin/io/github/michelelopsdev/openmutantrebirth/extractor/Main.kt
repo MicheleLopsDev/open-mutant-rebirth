@@ -5,8 +5,10 @@ import io.github.michelelopsdev.openmutantrebirth.content.VerificationResult
 import io.github.michelelopsdev.openmutantrebirth.content.loadSupportedGame
 import io.github.michelelopsdev.openmutantrebirth.content.readGameFolder
 import io.github.michelelopsdev.openmutantrebirth.content.sha256Hex
+import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
 import io.github.michelelopsdev.openmutantrebirth.engine.NotPortedYet
 import io.github.michelelopsdev.openmutantrebirth.engine.environmentAndTables
+import io.github.michelelopsdev.openmutantrebirth.engine.parseKeys
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -23,11 +25,13 @@ private const val USAGE = """Uso:
   --compare-frame-end <cartella del gioco> <cartella dei riferimenti> <frame>
                             per EGA, CGA e VGA esegue la fine dei primi <frame> frame, ognuna dallo stato del
                             riferimento, e confronta memoria e memoria video con il riferimento
-  --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame>
+  --compare-frames <cartella del gioco> <cartella dei riferimenti> <frame> [tasti]
                             per EGA, CGA e VGA esegue i primi <frame> frame dal nostro avvio e dopo ognuno
                             registrato confronta memoria, registri, suoni, tick e memoria video con il riferimento
-  --screenshot <cartella del gioco> <display> <frame> <png>
+  --screenshot <cartella del gioco> <display> <frame> <png> [tasti]
                             salva lo schermo dopo i primi <frame> frame dal nostro avvio (display 2 CGA, 3 EGA, 5 VGA)
+                            [tasti] è "FRAME:SCANCODE:DURATA,...": il tasto si preme prima del frame e si rilascia
+                            DURATA frame dopo (lo stesso formato di dump-reference.mjs)
   --reference-screenshot <cartella del gioco> <cartella dei riferimenti> <display> <frame> <png>
                             salva lo schermo del riferimento dopo la fine del frame <frame>"""
 
@@ -47,15 +51,17 @@ fun main(args: Array<String>) {
         compareFrameEnds(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
         return
     }
-    if (args.size == 4 && args[0] == "--compare-frames") {
+    if ((args.size == 4 || args.size == 5) && args[0] == "--compare-frames") {
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
-        compareFrames(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames)
+        val keys = parseKeys(args.getOrElse(4) { "" })
+        compareFrames(folderOrStop(File(args[1])), folderOrStop(File(args[2])), frames, keys)
         return
     }
-    if (args.size == 5 && args[0] == "--screenshot") {
+    if ((args.size == 5 || args.size == 6) && args[0] == "--screenshot") {
         val display = args[2].toIntOrNull() ?: stopWith(USAGE)
         val frames = args[3].toIntOrNull() ?: stopWith(USAGE)
-        val screen = Screenshot.afterFrames(readGameFolder(folderOrStop(File(args[1]))), display, frames)
+        val keys = parseKeys(args.getOrElse(5) { "" })
+        val screen = Screenshot.afterFrames(readGameFolder(folderOrStop(File(args[1]))), display, frames, keys)
         Screenshot.save(screen, File(args[4]))
         println("Salvato ${args[4]}")
         return
@@ -169,11 +175,11 @@ private fun compareFrameEnds(gameFolder: File, referenceFolder: File, frames: In
     if (!allEqual) exitProcess(1)
 }
 
-private fun compareFrames(gameFolder: File, referenceFolder: File, frames: Int) {
+private fun compareFrames(gameFolder: File, referenceFolder: File, frames: Int, keys: List<KeyEvent>) {
     val reference = FrameReference(referenceFolder)
     var allEqual = true
     for ((display, name) in BootReference.DISPLAYS) {
-        val difference = reference.compareFrames(readGameFolder(gameFolder), display, frames)
+        val difference = reference.compareFrames(readGameFolder(gameFolder), display, frames, keys)
         if (difference == null) {
             println("$name: i frame da 0 a ${frames - 1} dal nostro avvio sono identici al riferimento, memoria video compresa.")
         } else {

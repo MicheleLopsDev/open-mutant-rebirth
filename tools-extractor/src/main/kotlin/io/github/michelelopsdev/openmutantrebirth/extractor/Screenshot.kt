@@ -2,6 +2,7 @@ package io.github.michelelopsdev.openmutantrebirth.extractor
 
 import io.github.michelelopsdev.openmutantrebirth.engine.EgaVideo
 import io.github.michelelopsdev.openmutantrebirth.engine.Game
+import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.engine.Memory
 import io.github.michelelopsdev.openmutantrebirth.engine.Screen
@@ -15,9 +16,12 @@ object Screenshot {
     const val SCALE = 3
 
     // Lo schermo dopo i primi frames frame dal nostro avvio.
-    fun afterFrames(files: GameFiles, display: Int, frames: Int): Screen {
+    fun afterFrames(files: GameFiles, display: Int, frames: Int, keys: List<KeyEvent> = emptyList()): Screen {
         val game = Game.start(files, display)
-        repeat(frames) { game.step() }
+        repeat(frames) {
+            game.pressKeys(keys)
+            game.step()
+        }
         return game.screen()
     }
 

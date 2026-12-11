@@ -219,6 +219,26 @@ object Interrupts {
         }
         vm.memory.write16(0x41A, vm.memory.read16(0x41C))
     }
+
+    // Shift destro e sinistro, Ctrl, Alt; Bloc Scorr, Bloc Num, Bloc Maiusc, Ins.
+    private val SHIFT_KEYS = mapOf(0x36 to 0x01, 0x2A to 0x02, 0x1D to 0x04, 0x38 to 0x08)
+    private val LOCK_KEYS = mapOf(0x46 to 0x10, 0x45 to 0x20, 0x3A to 0x40, 0x52 to 0x80)
+
+    // La parte del gestore della tastiera del BIOS (a cui passa 0x78b6) che il gioco vede: il byte dei tasti
+    // speciali 0040:0017 che restituisce INT 16h AH=02h (espressione 0x74). Shift, Ctrl e Alt accendono il loro bit
+    // finché sono premuti; i quattro tasti di blocco lo cambiano a ogni pressione.
+    fun biosKeyboard(vm: ScriptVm, scancode: Int, down: Boolean = true) {
+        var flags = vm.memory.read8(0x417)
+        val code = scancode and 0x7F
+        val shiftBit = SHIFT_KEYS[code]
+        val lockBit = LOCK_KEYS[code]
+        if (shiftBit != null) {
+            flags = if (down) flags or shiftBit else flags and shiftBit.inv()
+        } else if (lockBit != null && down) {
+            flags = flags xor lockBit
+        }
+        vm.memory.write8(0x417, flags and 0xFF)
+    }
 }
 
 // Com'è andato un interrupt del timer: il lettore dei campioni ha solo suonato (PLAY), il campione è finito

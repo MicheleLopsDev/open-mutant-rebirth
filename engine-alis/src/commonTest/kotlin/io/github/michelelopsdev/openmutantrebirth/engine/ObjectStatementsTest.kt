@@ -63,4 +63,27 @@ class ObjectStatementsTest {
         run(0x3F)
         assertEquals(0, vm.object8(-4))
     }
+
+    @Test
+    fun `0x90 sposta l'oggetto della sua velocita con segno`() {
+        vm.setObject16(0, 10)
+        vm.setObject16(2, 20)
+        vm.setObject16(4, 30)
+        vm.setObject8(9, 3)
+        vm.setObject8(0xA, 0xFE)
+        vm.setObject8(0xB, 0)
+        run(0x90)
+        assertEquals(listOf(13, 18, 30), listOf(0, 2, 4).map { vm.object16(it) })
+    }
+
+    @Test
+    fun `0x99 cambia lo specchio, 0x9a lo accende e 0x9b lo spegne`() {
+        run(0x9A)
+        assertEquals(1, vm.object8(-3))
+        run(0x99)
+        assertEquals(0, vm.object8(-3))
+        run(0x99)
+        run(0x9B)
+        assertEquals(0, vm.object8(-3))
+    }
 }

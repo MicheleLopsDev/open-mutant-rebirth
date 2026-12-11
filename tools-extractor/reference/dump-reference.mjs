@@ -12,13 +12,14 @@
 //   testo (evento, poi i campi come nome=valore; i byte dei campioni in esadecimale). Quelli dopo la passata sono
 //   della passata; quelli della fine del frame sono di tutto il frame (docs/16-sessione-7.md).
 // Con [primo frame] si registrano solo i frame da quello in poi: gli altri girano senza salvare nulla.
-// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame] [primo frame]
+// Con [tasti] ("FRAME:SCANCODE:DURATA,...", come parse_keys) i tasti si premono e si rilasciano prima del frame.
+// Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame] [primo frame] [tasti]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [, , webFolder, outputFolder, gameFolder, framesArgument, firstArgument] = process.argv;
+const [, , webFolder, outputFolder, gameFolder, framesArgument, firstArgument, keysArgument] = process.argv;
 if (!webFolder || !outputFolder) {
     console.error('Uso: node dump-reference.mjs <cartella di metal-mutant-web> <cartella di uscita> [cartella del gioco] [frame]');
     process.exit(1);
@@ -92,7 +93,9 @@ if (gameFolder && frames > 0) {
         files.mount(new files.Directory(gameFiles));
         const run = new game.Game(display);
         const vm = run.vm;
+        const keys = game.parse_keys(keysArgument ?? '');
         for (let frame = 0; frame < frames; frame++) {
+            for (const [at, scancode, down] of keys) if (at === frame) run.key(scancode, down);
             const saving = frame >= first;
             const name = `pass-${display}-${frame}`;
             if (saving) {

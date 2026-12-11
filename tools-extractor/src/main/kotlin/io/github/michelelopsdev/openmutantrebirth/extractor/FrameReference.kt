@@ -3,6 +3,7 @@ package io.github.michelelopsdev.openmutantrebirth.extractor
 import io.github.michelelopsdev.openmutantrebirth.engine.EgaVideo
 import io.github.michelelopsdev.openmutantrebirth.engine.FrameEnd
 import io.github.michelelopsdev.openmutantrebirth.engine.Game
+import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.engine.Memory
 import io.github.michelelopsdev.openmutantrebirth.engine.NotPortedYet
@@ -28,10 +29,11 @@ class FrameReference(private val folder: File) {
     // I primi frames frame dal nostro avvio, con Game.step: dopo ogni frame registrato memoria, registri, suoni, tick
     // del frame e memoria video si confrontano con il riferimento dopo la fine dello stesso frame. I frame senza
     // registrazione girano senza confronto. null se coincidono tutti.
-    fun compareFrames(files: GameFiles, display: Int, frames: Int): String? {
+    fun compareFrames(files: GameFiles, display: Int, frames: Int, keys: List<KeyEvent> = emptyList()): String? {
         val game = Game.start(files, display)
         for (frame in 0 until frames) {
             val name = "end-$display-$frame"
+            game.pressKeys(keys)
             val ticks = try {
                 game.step()
             } catch (missing: NotPortedYet) {
