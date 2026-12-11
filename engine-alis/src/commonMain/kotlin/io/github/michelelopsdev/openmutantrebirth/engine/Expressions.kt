@@ -47,15 +47,15 @@ object Expressions {
         registerUnaryOperators(expressions)
         expressions[0x64] = ::random
         expressions[0x70] = ::hashed
-        expressions[0x6A] = { vm -> vm.dx = vm.global8(0x689); CONTINUE }
+        expressions[0x6A] = { vm -> vm.beforeKeyRead?.invoke(); vm.dx = vm.global8(0x689); CONTINUE }
         expressions[0x6E] = ::joystick
         expressions[0x72] = ::receive
         // Lo stato dei tasti Shift, Ctrl e Alt del BIOS (INT 16h); senza, 0x0d.
-        expressions[0x74] = { vm -> vm.dx = vm.shiftFlags ?: 0x0D; CONTINUE }
+        expressions[0x74] = { vm -> vm.beforeKeyRead?.invoke(); vm.dx = vm.shiftFlags ?: 0x0D; CONTINUE }
         expressions[0x76] = ::systemInfo
         expressions[0x78] = { vm -> vm.dx = 2000 + (displayIndex[vm.global16(0x24)] ?: 0); CONTINUE }
         // L'originale aspetta che un tasto sia premuto e rilasciato.
-        expressions[0x7A] = { vm -> vm.dx = vm.global8(0x689); CONTINUE }
+        expressions[0x7A] = { vm -> vm.beforeKeyRead?.invoke(); vm.dx = vm.global8(0x689); CONTINUE }
         // L'unità "C".
         expressions[0xA0] = { vm -> vm.dx = 0x43; CONTINUE }
         expressions[0xA2] = { vm -> vm.dx = vm.global8(0x534); CONTINUE }

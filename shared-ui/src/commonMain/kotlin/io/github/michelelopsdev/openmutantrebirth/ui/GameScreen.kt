@@ -2,6 +2,7 @@ package io.github.michelelopsdev.openmutantrebirth.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,29 +16,47 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.michelelopsdev.openmutantrebirth.engine.Game
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
+import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
 import io.github.michelelopsdev.openmutantrebirth.engine.Machine
 import io.github.michelelopsdev.openmutantrebirth.engine.Screen
 import io.github.michelelopsdev.openmutantrebirth.engine.SpeakerSound
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
-// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame e suona lo speaker. Quando il motore arriva a qualcosa
-// che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
+// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti. Quando il motore
+// arriva a qualcosa che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
 @Composable
 fun GameScreen(files: GameFiles) {
     val sound = remember { SpeakerSound(SOUND_RATE) }
-    val game = remember { Game.start(files, Machine.DISPLAY_VGA).also { it.observer = sound } }
+    val keys = remember { Channel<KeyEvent>(Channel.UNLIMITED) }
+    val game = remember {
+        Game.start(files, Machine.DISPLAY_VGA).also { game ->
+            game.observer = sound
+            // I tasti arrivano anche durante una passata: uno script può aspettare in un ciclo che un tasto si
+            // rilasci (Esc), come sul PC vero.
+            game.vm.beforeKeyRead = { deliverKeys(game, keys) }
+        }
+    }
     val player = remember { openSoundPlayer(SOUND_RATE) }
     DisposableEffect(player) { onDispose { player.close() } }
     var image by remember { mutableStateOf(imageOf(game.screen())) }
@@ -48,7 +67,11 @@ fun GameScreen(files: GameFiles) {
         var nextFrame = TimeSource.Monotonic.markNow()
         while (stopped == null) {
             try {
-                val ticks = game.step()
+                // Il frame gira fuori dal thread della finestra, che intanto continua a ricevere i tasti.
+                val ticks = withContext(Dispatchers.Default) {
+                    deliverKeys(game, keys)
+                    game.step()
+                }
                 player.play(sound.take())
                 image = imageOf(game.screen())
                 nextFrame += (ticks * Game.TICK_SECONDS).seconds
@@ -61,7 +84,29 @@ fun GameScreen(files: GameFiles) {
             }
         }
     }
-    GameView(image, stopped)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focus) { focus.requestFocus() }
+    Box(
+        modifier = Modifier.fillMaxSize().focusRequester(focus).focusable().onKeyEvent { event ->
+            val scancode = PcKeyboard.scancode(event.key) ?: return@onKeyEvent false
+            when (event.type) {
+                KeyEventType.KeyDown -> keys.trySend(KeyEvent(game.frame, scancode, down = true))
+                KeyEventType.KeyUp -> keys.trySend(KeyEvent(game.frame, scancode, down = false))
+                else -> return@onKeyEvent false
+            }
+            true
+        },
+    ) {
+        GameView(image, stopped)
+    }
+}
+
+// I tasti premuti o rilasciati nella finestra dall'ultima consegna.
+private fun deliverKeys(game: Game, keys: Channel<KeyEvent>) {
+    while (true) {
+        val event = keys.tryReceive().getOrNull() ?: return
+        game.key(event.scancode, event.down)
+    }
 }
 
 private const val SOUND_RATE = 44100

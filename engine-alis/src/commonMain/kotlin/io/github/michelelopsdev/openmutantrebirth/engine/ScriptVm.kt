@@ -48,6 +48,11 @@ class ScriptVm(val memory: Memory, val gameFiles: GameFiles) {
     // Lo stato dei tasti Shift, Ctrl e Alt dal BIOS (INT 16h AH=02h); null vale 0x0d come nel riferimento.
     var shiftFlags: Int? = null
 
+    // Chiamato quando lo script legge la tastiera (espressioni 0x6a, 0x74, 0x7a). Con una tastiera vera i tasti
+    // arrivano in qualunque momento, anche mentre uno script aspetta in un ciclo che un tasto si rilasci: qui la
+    // finestra consegna quelli premuti nel frattempo. Il riferimento non ce l'ha: nei confronti resta null.
+    var beforeKeyRead: (() -> Unit)? = null
+
     // I bit del joystick (1 su, 2 giù, 4 sinistra, 8 destra, 0x80 fuoco) per la levetta indicata.
     var joystickBits: ((Int) -> Int)? = null
 

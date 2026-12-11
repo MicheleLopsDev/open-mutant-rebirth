@@ -6,6 +6,9 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-11 | Il suono sul PC usa `javax.sound.sampled` della libreria standard; su Android per ora nessun suono | Nessuna libreria nuova; la scelta per Android (`AudioTrack` o Oboe) è ancora aperta |
+| 2026-12-11 | Nella finestra i tasti si consegnano anche durante una passata, quando lo script legge la tastiera (`beforeKeyRead`); nei confronti con il riferimento no | Sul PC vero il tasto arriva in qualunque momento: la pausa con Esc aspetta un tasto dentro una passata |
+| 2026-12-11 | Ogni blocco si confronta con registrazioni del riferimento fatte da un frame di partenza, anche con i tasti dati per frame; il suono si confronta campione per campione | Le registrazioni complete sarebbero troppo grandi; così il motore resta identico al riferimento |
 | 2026-12-11 | Le sessioni di sviluppo si dividono in blocchi brevi: un obiettivo e un punto di controllo per blocco; alla fine l'assistente si ferma, manda un resoconto breve e aspetta il via | Richiesta del maintainer: seguire tutta una sessione di fila è troppo faticoso |
 | 2026-12-11 | La finestra avvia il gioco installato in VGA e mostra lo schermo alla scala intera più grande che ci sta, senza filtri | Pixel nitidi come sull'originale; VGA ha i colori migliori |
 | 2026-12-10 | Il gioco si riconosce dalle impronte SHA-256 dei singoli file (`.IO`, `CAC40.FIC`), non dello zip o dell'archivio | Decisione del maintainer: il gioco è difficile da reperire e ogni copia arriva in un archivio diverso |

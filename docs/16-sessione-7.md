@@ -64,7 +64,7 @@ Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che par
 | 7c | Fatto, 11 dicembre 2026 |
 | 7d | Fatto, 11 dicembre 2026 |
 | 7e | Fatto, 11 dicembre 2026 |
-| 7f | Da fare |
+| 7f | Fatto, 11 dicembre 2026 |
 
 ### Blocco 7a, fatto
 
@@ -118,3 +118,41 @@ La via semplice c'era: `javax.sound.sampled` della libreria standard, nessuna li
 - Test: `SpeakerSoundTest` (linea bassa, onda quadra, byte del lettore, un tick senza suoni).
 
 Punto di controllo: **il suono è identico campione per campione al riferimento**: i primi 1500 frame senza tasti (2 082 730 campioni, 47 secondi) e la partita con i tasti fino al frame 2600 (5 027 954 campioni, 114 secondi, con spari e salti). Sul PC del maintainer la linea audio si apre (44100 Hz, 16 bit, mono); il test della finestra gira 30 secondi con il suono acceso. Resta da sentirlo con le orecchie.
+
+### Blocco 7f, fatto
+
+- Tastiera nella finestra del PC: `PcKeyboard` (i tasti di Compose come scancode dell'insieme 1), `GameScreen` li riceve con `onKeyEvent` e li consegna al gioco con `Game.key`. Il frame gira fuori dal thread della finestra (`Dispatchers.Default`), così la finestra riceve i tasti anche durante una passata.
+- Esc: nel menu mette il gioco in pausa, e la pausa è un ciclo dentro una passata che aspetta un tasto diverso da Esc. Su un PC vero il tasto arriva con l'interrupt della tastiera in qualunque momento; qui `ScriptVm.beforeKeyRead` consegna i tasti premuti nel frattempo quando lo script legge la tastiera (espressioni `0x6a`, `0x74`, `0x7a`). Nei confronti con il riferimento resta null, quindi il motore resta identico. Il riferimento, che dà i tasti solo tra un frame e l'altro, in quel ciclo gira senza fine.
+- Test: `EscapeKeyTest` (Esc, poi Invio dentro la stessa passata: il frame finisce), `PcKeyboardTest`.
+
+## Implementazione
+
+*11 dicembre 2026.* Scritta tutta dall'assistente, in sei blocchi brevi (7a-7f). Ogni file portato dice in cima da quale file di `metal-mutant-web` viene.
+
+| Modulo | File | Cosa fa |
+| --- | --- | --- |
+| `:engine-alis` | `Sound.kt` (nuovo) | Toni, rumore, campioni e musica (`0x6b`-`0x6e`, `0x95`-`0x98`, `0x9d`, `0x9e`, `0xa1`, `0xac`); il registro dei suoni `SoundEvent` |
+| | `SpeakerSound.kt` (nuovo) | Lo speaker del PC: `Speaker`, `integrate`, `SpeakerSound` (campioni a 44100 Hz) |
+| | `Search.kt` (nuovo) | Collisioni tra scatole, ricerche per distanza, maschera, classe, tipo; spostamento di una forma |
+| | `LifeStatements.kt` | Distruzione e scaricamento (`0x41`, `0xde`, `0x44`, `0x3d`), creazione nel punto caldo (`0x3c`) |
+| | `ObjectStatements.kt` | Chiamate che interrompono, messaggi, posizione, lista dei risultati, direzioni e velocità, specchio, campi semplici |
+| | `ViewStatements.kt` | Nascondi vista, assi, prospettiva, pagina di sfondo, testo nei modi 1 e 2, posizione del testo, voce della palette |
+| | `IoStatements.kt` | Apertura, lettura e chiusura dei file (`0x70`, `0x71`, `0x74`, `0x77`), due valori; `cpuSpeed` |
+| | `Interrupts.kt`, `Game.kt` | Il lettore dei campioni `sampleTick`, `biosKeyboard`; `Game.key`, `pressKeys`, `parseKeys`, `observer` |
+| | `ScriptVm.kt`, `Expressions.kt` | `soundLog`; `beforeKeyRead` per i tasti consegnati durante una passata |
+| `:shared-ui` | `SoundPlayer.kt` (nuovo), `PcKeyboard.kt` (nuovo), `GameScreen.kt` | Uscita audio (sul PC `javax.sound.sampled`), tastiera, frame fuori dal thread della finestra e tempo con l'orologio |
+| `:tools-extractor` | `dump-reference.mjs`, `dump-sound.mjs` (nuovo), `SoundReference.kt` (nuovo), `Main.kt`, `PassReference.kt`, `FrameReference.kt` | Registrazioni da un frame di partenza e con i tasti, suoni nello stato, `--compare-sound`, tasti in `--compare-frames` e `--screenshot` |
+
+Test nuovi: `SoundTest`, `SpeakerSoundTest`, `SearchTest`, `KeysTest`, `EscapeKeyTest`, `PcKeyboardTest`, più casi in `ObjectStatementsTest`, `LifeStatementsTest`, `IoStatementsTest`, `GameTest`, `PassReferenceTest`. Il test della finestra non aspetta più un'istruzione mancante: dopo 30 secondi il gioco gira ancora. In tutto **164 test, tutti verdi**.
+
+**Confronto con il riferimento** (registrazioni fuori da git in `games/metal-mutant/reference`, `reference-keys`, `reference-long`):
+
+| Blocco | Cosa | Risultato |
+| --- | --- | --- |
+| 7a | Passate dei frame 186-515 dallo stato del riferimento | Identiche sui tre display, suoni compresi |
+| 7b-7c | Frame 0-1500 dal nostro avvio, senza tasti | **Identici** su EGA, CGA e VGA |
+| 7d | Partita breve con i tasti, frame 0-2000; partita lunga (gioco, morte, menu), frame 0-4600 | **Identiche** sui tre display |
+| 7e | Suono dello speaker, 1500 frame senza tasti e 2600 con i tasti | **Identico campione per campione** |
+| 7f | Esc e poi Invio dentro una passata | Il frame finisce |
+
+Restano 36 istruzioni del riferimento non portate, nessuna usata finora: scrittura dei file e salvataggio, telecamera, primitive di disegno, puntatore e mouse, testo battuto (`0xb0`, `0xb1`), chiamate ai driver. Il piano della prossima fase è in [Sessione 8](17-sessione-8.md).
