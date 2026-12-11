@@ -49,11 +49,11 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque qu
 | --- | --- |
 | 19a | Scritto l'11 dicembre 2026; manca la prova sul telefono |
 | 19b | Scritto l'11 dicembre 2026; manca la prova sul telefono |
-| 19c | Da fare |
+| 19c | Scritto l'11 dicembre 2026; manca la prova sul telefono |
 | 19d | Da fare |
 | 19e | Da fare |
 
-Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non ancora provati sul telefono (al PC non c'era nessun dispositivo collegato). Si riprende dal 19c, comandi a tocco e gamepad, dopo la prova del maintainer.
+Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non ancora provati sul telefono (al PC non c'era nessun dispositivo collegato). Il 19c è stato scritto la sera stessa.
 
 ### Blocco 19a
 
@@ -71,3 +71,13 @@ Al termine della sessione dell'11 dicembre 2026: 19a e 19b sono scritti ma non a
 - **Schermo acceso** mentre l'app è aperta (`FLAG_KEEP_SCREEN_ON`).
 - **Controllo:** build completa, test e `:app:assembleDebug` passano; manca la prova sul telefono.
 - **Da provare sul telefono:** il suono si sente e segue volume e muto; premendo Home il gioco si ferma (e il suono tace), tornando all'app riprende da dove era; lo schermo non si spegne mentre si gioca.
+
+### Blocco 19c
+
+- **`TouchControls.kt`** (`:shared-ui`, comune): sopra il gioco e semitrasparenti, la croce in basso a sinistra, Spazio, Shift, Ctrl e Alt in basso a destra, `1`, `2`, `3`, Invio ed Esc in alto a destra.
+- Mandano gli stessi scancode della tastiera del PC, nello stesso canale dei tasti: il motore non vede differenze.
+- Ogni dito si segue da solo (`pointerInput` per ogni pulsante), quindi si cammina e intanto si spara o si salta. La croce segue il dito che scivola e in diagonale preme due frecce; oltre il 35% del raggio dal centro.
+- I nomi sono quelli dei tasti, perché il significato di ognuno (sparo, salto, forma) si conferma giocando.
+- **Gamepad:** in `PcKeyboard` A = Spazio, B = Shift, X = Ctrl, Y = Alt, Start = Invio, Select = Esc, L1 = `1`, R1 = `2`; la croce del gamepad arriva già come frecce. La tastiera fisica funzionava già.
+- Su PC i comandi a tocco non si mostrano (`touchControls` vale solo su Android).
+- **Controllo:** build completa, test (`TouchKeysTest`, 4 casi: centro, frecce e diagonali, stessi tasti del PC, gamepad) e `:app:assembleDebug` passano.

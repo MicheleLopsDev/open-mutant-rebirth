@@ -42,6 +42,15 @@ object PcKeyboard {
         put(Key.PageDown, 0x51)
         put(Key.Insert, 0x52)
         put(Key.Delete, 0x53)
+        // Il gamepad: la croce è già quella delle frecce; i pulsanti sono quelli a tocco.
+        put(Key.ButtonA, 0x39)
+        put(Key.ButtonB, 0x2A)
+        put(Key.ButtonX, 0x1D)
+        put(Key.ButtonY, 0x38)
+        put(Key.ButtonStart, 0x1C)
+        put(Key.ButtonSelect, 0x01)
+        put(Key.ButtonL1, 0x02)
+        put(Key.ButtonR1, 0x03)
     }
 
     fun scancode(key: Key): Int? = SCANCODES[key]

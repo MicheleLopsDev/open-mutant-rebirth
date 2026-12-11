@@ -52,13 +52,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Mostra il gioco con una barra in alto: suono, volume, pausa e scheda video, salvati in settingsPath. I file che il
-// gioco scrive vanno a onFileSaved. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
+// gioco scrive vanno a onFileSaved. Con touchControls (Android) sopra il gioco ci sono i comandi a tocco. Con inBackground (l'app non si vede, su Android) il gioco si ferma come in pausa.
 @Composable
 fun GameScreen(
     files: GameFiles,
     settingsPath: String? = null,
     onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> },
     inBackground: Boolean = false,
+    touchControls: Boolean = false,
 ) {
     var settings by remember { mutableStateOf(settingsPath?.let { GameSettings.load(it) } ?: GameSettings()) }
     var paused by remember { mutableStateOf(false) }
@@ -88,7 +89,7 @@ fun GameScreen(
         }
         // Cambiare scheda video riavvia il gioco, come sul PC vero.
         key(settings.display) {
-            GamePlayer(files, settings, paused || inBackground, focus, onFileSaved)
+            GamePlayer(files, settings, paused || inBackground, focus, touchControls, onFileSaved)
         }
     }
 }
@@ -101,6 +102,7 @@ private fun GamePlayer(
     settings: GameSettings,
     paused: Boolean,
     focus: FocusRequester,
+    touchControls: Boolean,
     onFileSaved: (name: String, content: ByteArray?) -> Unit,
 ) {
     val sound = remember { SpeakerSound(SOUND_RATE) }
@@ -168,6 +170,7 @@ private fun GamePlayer(
         },
     ) {
         GameView(image, stopped ?: if (paused) "In pausa" else null)
+        if (touchControls) TouchControls { scancode, down -> keys.trySend(KeyEvent(game.frame, scancode, down)) }
     }
 }
 

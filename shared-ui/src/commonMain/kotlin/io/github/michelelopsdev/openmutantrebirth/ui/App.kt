@@ -11,12 +11,13 @@ import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
 // il resto è uguale su PC e Android. pickGameFolder riceve la funzione da chiamare con i file letti; inBackground
-// ferma il gioco quando l'app non si vede.
+// ferma il gioco quando l'app non si vede; touchControls mostra i comandi a tocco.
 @Composable
 fun App(
     dataFolder: String,
     pickGameFolder: (onPicked: (GameFiles) -> Unit) -> Unit,
     inBackground: Boolean = false,
+    touchControls: Boolean = false,
 ) {
     val installer = remember { GameInstaller(dataFolder, loadSupportedGame()) }
     var state by remember {
@@ -28,6 +29,7 @@ fun App(
             settingsPath = "$dataFolder/settings.properties",
             onFileSaved = installer::saveFile,
             inBackground = inBackground,
+            touchControls = touchControls,
         )
         return
     }

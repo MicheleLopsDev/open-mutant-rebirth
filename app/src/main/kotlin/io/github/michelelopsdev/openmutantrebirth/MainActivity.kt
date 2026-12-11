@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
                     openFolder.launch(null)
                 },
                 inBackground = inBackground.value,
+                touchControls = true,
             )
         }
     }
