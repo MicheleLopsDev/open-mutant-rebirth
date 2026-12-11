@@ -25,8 +25,8 @@ class GameWindowTest {
         val gameFolder = System.getProperty("omr.game.dir") ?: return println("GameWindowTest saltato: manca omr.game.dir")
         runDesktopComposeUiTest(width = 960, height = 600) {
             setContent { GameScreen(readGameFolder(File(gameFolder))) }
-            waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-5.png")
+            waitUntil(timeoutMillis = 120_000) { onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-6.png")
         }
     }
 

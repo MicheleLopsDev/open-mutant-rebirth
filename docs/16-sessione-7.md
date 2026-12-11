@@ -1,0 +1,56 @@
+# Sessione 7: suono, file e tastiera
+
+*Scritto l'11 dicembre 2026. È solo il piano: il codice si scrive dopo il via del maintainer.* Quarta sessione della fase 2 (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)). La sessione 6 si ferma al frame 186, il primo che usa l'audio (`tone_fade`, `0x6d`). Questa sessione porta il resto dell'introduzione senza tasti e poi la tastiera, per arrivare a una partita breve con i tasti.
+
+Come la sessione 6, è divisa in **blocchi brevi**: un obiettivo e un punto di controllo per blocco. Alla fine di ogni blocco l'assistente si ferma, manda un resoconto breve e aspetta il via.
+
+## 1. Cosa serve davvero
+
+Ho misurato con il riferimento (VGA, senza tasti) quali istruzioni esegue l'introduzione nei primi 6000 frame e le ho confrontate con le tabelle del nostro motore. Mancano solo queste; dopo il frame 1076 non ne compare nessuna nuova (l'introduzione probabilmente aspetta un tasto).
+
+| Primo frame | Codice | Gestore nel riferimento | File |
+| --- | --- | --- | --- |
+| 186 | `0x6d` | `tone_fade` | `ops_io.js` |
+| 516 | `0x3f` | `deactivate_self` | `ops_objects.js` |
+| 517 | `0xde` | `destroy_now` | `ops_life.js` |
+| 517 | `0x3d` | `unload` | `ops_life.js` |
+| 532 | `0x4d` | `_position(true)` | `ops_objects.js` |
+| 535 | `0x9d` | `_play_sound(false)` | `ops_io.js` |
+| 643 | `0xa1` | `stop_sample` | `ops_io.js` |
+| 970 | `0x96` | `music_stop` | `ops_io.js` |
+| 1070 | `0x61` | `send` (un messaggio a un altro oggetto) | `ops_objects.js` |
+| 1070 | `0x32` | `_interrupt_call(3)` | `ops_objects.js` |
+| 1071 | `0x34` | `set_48d` | `ops_objects.js` |
+| 1073 | `0x70`, `0x74`, `0x77`, `0x71` | `open_file`, `read_word`, `read_block`, `close_file` | `ops_io.js` |
+| 1076 | `0xd8` | `_two_values` | `ops_io.js` |
+
+Il primo suono arriva al frame 186. In più, negli interrupt manca il lettore dei campioni sullo speaker (`sample_tick`, 0x8b4e), che oggi ferma il gioco con `NotPortedYet`. Per la tastiera mancano `bios_keyboard` di `interrupts.js` e, in `game.js`, `key`, i tasti battuti per le istruzioni di testo e `parse_keys` (tasti dati per frame, come `"FRAME:SCANCODE:DURATA,..."`).
+
+Sentire davvero il suono (`audio.js`: lo speaker e il filtro che producono i campioni PCM) è un lavoro a sé, legato alla piattaforma: lo propongo come ultimo blocco, che il maintainer può spostare in una sessione propria.
+
+## 2. Registrazioni
+
+Le registrazioni di 186 frame occupano 87 MB; per 1100 frame sarebbero circa 500 MB. Per questo il primo blocco allarga `dump-reference.mjs` con un **frame di partenza**: si registra solo l'intervallo che il blocco controlla (per esempio 186-520), sempre fuori da git. Il confronto dal nostro avvio (`--compare-frames`) usa le registrazioni delle fini dei frame, che sono più piccole.
+
+Lo stato fuori dalla memoria cresce: oltre a palette e memoria video si confronta anche il **registro dei suoni** (`sound_log` del riferimento: ogni suono che parte o si ferma).
+
+## 3. Blocchi
+
+| Blocco | Obiettivo | Classi | Punto di controllo |
+| --- | --- | --- | --- |
+| 7a | Il primo suono: `0x6d` `tone_fade`, il registro dei suoni e `sample_tick`; registrazioni da un frame di partenza | `IoStatements`, `Interrupts`, `ScriptVm` (registro), `dump-reference.mjs` | Dallo stato del riferimento, le passate dei frame 186-515 identiche su EGA, CGA e VGA, registro dei suoni compreso |
+| 7b | Fine della vita degli oggetti e suoni: `0x3f`, `0xde`, `0x3d`, `0x4d`, `0x9d`, `0xa1`, `0x96` | `ObjectStatements`, `LifeStatements`, `IoStatements` | Passate dei frame 516-1069 identiche sui tre display |
+| 7c | Messaggi e file: `0x61` `send`, `0x32`, `0x34`, `0x70`, `0x74`, `0x77`, `0x71`, `0xd8` | `ObjectStatements`, `IoStatements` | Passate dei frame 1070-1500 identiche; poi `--compare-frames` dal nostro avvio fino al frame 1500, memoria video e registro dei suoni compresi |
+| 7d | La tastiera: `bios_keyboard`, `Game.key`, tasti battuti, `parse_keys`; le istruzioni nuove che servono con i tasti, misurate all'inizio del blocco | `Interrupts`, `Game`, `tools-extractor` (`--keys`) | Una partita breve con gli stessi tasti dati per frame: frame identici al riferimento sui tre display |
+| 7e | Sentire il suono: porting di `audio.js` (speaker, filtro) e riproduzione sul PC | `Speaker`, `SpeakerSound`, `:desktop` | I campioni PCM di un tratto dell'introduzione uguali a quelli del riferimento (entro l'arrotondamento); si sente il suono nella finestra |
+| 7f | Chiusura | Nessuna classe nuova | Tastiera nella finestra del PC, build completa, sezione Implementazione, ok del maintainer per la push |
+
+Rispetto alla [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni), che parlava di 300 frame, il traguardo senza tasti si allunga a circa 1500 frame: costa poche istruzioni in più e arriva fino al punto in cui l'introduzione aspetta il giocatore.
+
+## 4. Punti di attenzione
+
+- `tone_fade`, `_play_sound` e gli interrupt del timer lavorano insieme: un errore nel lettore dei campioni si vede solo qualche frame dopo, nei tick. Per questo il registro dei suoni si confronta a ogni passata.
+- `unload` e `destroy_now` liberano memoria della classe e degli oggetti: la memoria si confronta tutta, quindi un errore si vede subito.
+- `open_file` e `read_block` leggono i file del gioco dallo script: stessa cartella del caricatore, senza scrivere nulla (come `file_exists`).
+- Il mouse resta fuori: l'introduzione non lo usa. Arriverà con la partita, quando serve.
+- L'audio sul PC e su Android è una delle decisioni aperte (`AudioTrack` o Oboe): il blocco 7e tocca solo il PC.

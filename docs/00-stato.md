@@ -35,17 +35,18 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-10 | Lista di classi e risorse della sessione 5 (fine del frame, disegno, ciclo del gioco) | [Sessione 5](14-sessione-5-fine-del-frame.md) |
 | 2026-12-11 | Sessione 5 scritta dall'assistente in quattro blocchi brevi: fine del frame, disegno EGA/VGA e CGA, ciclo del gioco, schermo nella finestra del PC; fine del frame identica al riferimento nei frame 0-99, frame 0-2 identici dal nostro avvio, logo Silmarils identico pixel per pixel; 119 test | [Sessione 5](14-sessione-5-fine-del-frame.md#implementazione) |
 | 2026-12-11 | Lista di classi della sessione 6, divisa in blocchi brevi | [Sessione 6](15-sessione-6.md) |
+| 2026-12-11 | Sessione 6 scritta dall'assistente in quattro blocchi brevi: disegno degli oggetti, oggetti e vita, viste, palette e carattere; l'introduzione gira dal nostro avvio fino al frame 185 identica al riferimento su EGA, CGA e VGA, memoria video compresa; 135 test | [Sessione 6](15-sessione-6.md#implementazione) |
+| 2026-12-11 | Piano della sessione 7, diviso in blocchi brevi | [Sessione 7](16-sessione-7.md) |
 | 2026-12-10 | Licenze e marchi, stile del codice | [Licenze e marchi](04-licenze-e-marchi.md), [Stile del codice](05-stile-del-codice.md) |
 
 ## In corso
 
-- Nulla: la sessione 5 è conclusa. Si aspetta il via del maintainer per il blocco 6a.
+- Nulla: la sessione 6 è conclusa. Si aspetta il via del maintainer per il blocco 7a.
 
 ## Prossimi passi
 
-1. Sessione 6, in blocchi brevi: le istruzioni che l'introduzione usa fino al frame 185 (vedi [Sessione 6](15-sessione-6.md)).
-2. Sessione 7: suono, file, mouse e tastiera (vedi [Fase 2](12-fase-2-interprete.md#4-divisione-in-sessioni)).
-3. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
+1. Sessione 7, in blocchi brevi: il suono, il resto dell'introduzione fino al frame 1100 circa, la tastiera (vedi [Sessione 7](16-sessione-7.md)).
+2. Conferma delle scelte aperte qui sotto (lo scheletro usa già quelle consigliate).
 
 ## Decisioni aperte
 

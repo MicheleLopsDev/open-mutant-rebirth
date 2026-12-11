@@ -65,7 +65,7 @@ node tools-extractor/reference/dump-reference.mjs C:/PERSONALE/metal-mutant-web 
 | 6a | Fatto, 11 dicembre 2026 |
 | 6b | Fatto, 11 dicembre 2026 |
 | 6c | Fatto, 11 dicembre 2026 |
-| 6d | Da fare |
+| 6d | Fatto, 11 dicembre 2026 |
 
 ### Blocco 6a, fatto
 
@@ -91,3 +91,46 @@ Punto di controllo: il frame 3, dallo stato del riferimento, ora supera tutte le
 - Test: `ViewStatementsTest` (vista mostrata e spostata in fondo, vista tolta in mezzo alla lista, palette negativa, carattere) e in `PassReferenceTest` le passate dei frame 3-10. In tutto 135 test, tutti verdi.
 
 Punto di controllo: dallo stato del riferimento, **tutte le 558 passate dei frame 0-185 sono identiche** su EGA, CGA e VGA, palette inviata compresa. In più, `--compare-frames` dice già che **i frame 0-185 dal nostro avvio sono identici** al riferimento sui tre display, memoria video compresa: al blocco 6d restano la schermata della finestra, la sezione Implementazione e la build completa.
+
+### Blocco 6d, fatto
+
+- La finestra (test `GameWindowTest`, VGA) parte dal nostro avvio, disegna tutto il logo Silmarils e si ferma al frame 186 con il messaggio "Non ancora portato: statement 0x6d", cioè `tone_fade`, il primo suono: è la sessione 7. Schermata in `build/screenshot-sessione-6.png`.
+- Le schermate VGA dei frame 60, 120 e 185 dal nostro avvio sono identiche pixel per pixel a quelle di `metal-mutant-web` (`build/sessione-6-vga-N.png` e `build/riferimento-6-vga-N.png`, non versionate). Attenzione: `--screenshot` vuole il numero di frame eseguiti, `--reference-screenshot` il frame la cui fine è registrata; lo stesso schermo è `--screenshot ... 61` e `--reference-screenshot ... 60`.
+- `gradlew build --rerun-tasks` e `:app:assembleDebug` passano; 135 test, tutti verdi.
+
+## Implementazione
+
+*11 dicembre 2026.* Scritta tutta dall'assistente, in quattro blocchi brevi (6a-6d). Ogni file portato dice in cima da quale file di `metal-mutant-web` viene.
+
+| Modulo | File | Cosa fa |
+| --- | --- | --- |
+| `:engine-alis` | `DisplayNodes.kt` (nuovo) | La grafica mostrata nei nodi di visualizzazione: `0x48`, `0x49`, `0xa6`-`0xab`, inserimento per profondità; rimozione `0x4a`, `0x4b`, `0x50`, `0xdb`-`0xdd` |
+| | `FilePattern.kt` (nuovo) | I modelli dei nomi della ricerca di DOS (`*`, `?`, insiemi) |
+| | `ViewStatements.kt` | `0x4e` mostra una vista; `0x68` e `0xbe` palette da un record della classe; `0xba` carattere del testo; `loadPaletteRecord` |
+| | `ObjectStatements.kt` | `0x47` vista dell'oggetto; `0x62`, `0x64` bit dello stato; `0x66` svuota i messaggi; `0x6a` tick di un frame |
+| | `LifeStatements.kt` | `createObject`, `0x40` crea un oggetto (`spawn`), `0x45` carica una classe o cambia livello; `Dos.changeDirectory` |
+| | `IoStatements.kt`, `Expressions.kt` | Ricerca del primo file (DOS 4Eh) ed espressione `0x9c` `file_exists` |
+| | `EngineException.kt`, `OpcodeTables.kt` | `OriginalCrash`; registrazioni nell'ordine del riferimento (oggetti, vita, viste) |
+| `:tools-extractor` | test `PassReferenceTest` | Passate dei frame 3-10 dallo stato del riferimento |
+| `:desktop` | test `GameWindowTest` | La schermata della finestra fino al punto in cui si ferma |
+
+Test nuovi: `DisplayNodesTest`, `FilePatternTest`, `ObjectStatementsTest`, `ViewStatementsTest`, più `file_exists` in `IoStatementsTest` e `changeDirectory` in `LifeStatementsTest`. In tutto **135 test, tutti verdi**.
+
+**Confronto con il riferimento** (registrazioni di 186 frame in `games/metal-mutant/reference/`, fuori da git):
+
+| Blocco | Cosa | Risultato |
+| --- | --- | --- |
+| 6a | Passate dei frame 0-185 dallo stato del riferimento | 555 su 558 identiche; il frame 3 si fermava su `file_exists` |
+| 6b | Passata del frame 3 | Supera `file_exists`, `create`, `load` e le istruzioni sugli oggetti; si fermava su `0xba` |
+| 6c | Passate dei frame 0-185 | **558 su 558 identiche** su EGA, CGA e VGA, palette inviata compresa |
+| 6c-6d | Frame 0-185 dal nostro avvio (`--compare-frames`) | **Identici** su EGA, CGA e VGA: memoria, registri, tick, memoria video |
+| 6d | Schermate VGA dei frame 60, 120, 185 | Identiche pixel per pixel; la finestra si ferma al frame 186 su `tone_fade` |
+
+Per confrontare (i percorsi vanno dati assoluti, perché `run` parte dalla cartella del modulo):
+
+```
+gradlew.bat :tools-extractor:run --args="--compare-pass C:/PERSONALE/open-mutant-rebirth/games/metal-mutant/gioco C:/PERSONALE/open-mutant-rebirth/games/metal-mutant/reference 186"
+gradlew.bat :tools-extractor:run --args="--compare-frames C:/PERSONALE/open-mutant-rebirth/games/metal-mutant/gioco C:/PERSONALE/open-mutant-rebirth/games/metal-mutant/reference 186"
+```
+
+La prossima è la [sessione 7](16-sessione-7.md): il suono, il resto dell'introduzione e la tastiera.
