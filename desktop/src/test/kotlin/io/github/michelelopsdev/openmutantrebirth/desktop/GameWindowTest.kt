@@ -4,7 +4,9 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import io.github.michelelopsdev.openmutantrebirth.content.readGameFolder
 import io.github.michelelopsdev.openmutantrebirth.ui.GameScreen
@@ -15,7 +17,7 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Le schermate della finestra (960 x 600, la scala 3) salvate nella cartella build del progetto.
+// Le schermate della finestra (il gioco a 960 x 600, la scala 3, sotto la barra) salvate nella cartella build del progetto.
 @OptIn(ExperimentalTestApi::class)
 class GameWindowTest {
     private val buildFolder = File(System.getProperty("omr.build.dir") ?: "build")
@@ -23,13 +25,22 @@ class GameWindowTest {
     @Test
     fun `la finestra fa girare il gioco installato senza fermarsi`() {
         val gameFolder = System.getProperty("omr.game.dir") ?: return println("GameWindowTest saltato: manca omr.game.dir")
-        runDesktopComposeUiTest(width = 960, height = 600) {
+        runDesktopComposeUiTest(width = 960, height = 640) {
             setContent { GameScreen(readGameFolder(File(gameFolder))) }
             // Dall'introduzione fino al menu non manca più nessuna istruzione: dopo 30 secondi il gioco gira ancora.
             val start = System.currentTimeMillis()
             waitUntil(timeoutMillis = 40_000) { System.currentTimeMillis() - start > 30_000 }
             assertEquals(0, onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().size)
-            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-7.png")
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-8-vga.png")
+            // La pausa ferma il gioco e lo dice; con un'altra scheda video il gioco riparte da capo.
+            onNodeWithText("Pausa").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("In pausa").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Riprendi").performClick()
+            onNodeWithText("EGA").performClick()
+            val restart = System.currentTimeMillis()
+            waitUntil(timeoutMillis = 20_000) { System.currentTimeMillis() - restart > 12_000 }
+            assertEquals(0, onAllNodesWithText("Fermo", substring = true).fetchSemanticsNodes().size)
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-8-ega.png")
         }
     }
 

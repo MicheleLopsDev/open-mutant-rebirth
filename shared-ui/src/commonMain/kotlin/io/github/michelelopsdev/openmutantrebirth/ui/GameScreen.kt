@@ -2,17 +2,24 @@ package io.github.michelelopsdev.openmutantrebirth.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.michelelopsdev.openmutantrebirth.engine.Game
 import io.github.michelelopsdev.openmutantrebirth.engine.GameFiles
 import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
@@ -43,19 +51,69 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-// Avvia il gioco (VGA), ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti; i file che il gioco
-// scrive vanno a onFileSaved. Quando il motore arriva a qualcosa che non sa ancora fare si ferma sull'ultima immagine e
-// lo scrive sotto.
+// Mostra il gioco con una barra in alto: suono, volume, pausa e scheda video, salvati in settingsPath. I file che il
+// gioco scrive vanno a onFileSaved.
 @Composable
-fun GameScreen(files: GameFiles, onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> }) {
+fun GameScreen(
+    files: GameFiles,
+    settingsPath: String? = null,
+    onFileSaved: (name: String, content: ByteArray?) -> Unit = { _, _ -> },
+) {
+    var settings by remember { mutableStateOf(settingsPath?.let { GameSettings.load(it) } ?: GameSettings()) }
+    var paused by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    fun change(newSettings: GameSettings) {
+        settings = newSettings
+        settingsPath?.let { newSettings.save(it) }
+        focus.requestFocus() // i tasti tornano al gioco
+    }
+    Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ToolbarButton(if (settings.muted) "Suono: no" else "Suono: sì") { change(settings.copy(muted = !settings.muted)) }
+            ToolbarButton("−") { change(settings.copy(volume = (settings.volume - 10).coerceAtLeast(0))) }
+            BasicText("Volume ${settings.volume}", style = TOOLBAR_TEXT)
+            ToolbarButton("+") { change(settings.copy(volume = (settings.volume + 10).coerceAtMost(100))) }
+            ToolbarButton(if (paused) "Riprendi" else "Pausa") {
+                paused = !paused
+                focus.requestFocus()
+            }
+            for ((display, name) in GameSettings.DISPLAY_NAMES) {
+                ToolbarButton(name, selected = settings.display == display) { change(settings.copy(display = display)) }
+            }
+        }
+        // Cambiare scheda video riavvia il gioco, come sul PC vero.
+        key(settings.display) {
+            GamePlayer(files, settings, paused, focus, onFileSaved)
+        }
+    }
+}
+
+// Avvia il gioco, ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti. Quando il motore arriva a
+// qualcosa che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
+@Composable
+private fun GamePlayer(
+    files: GameFiles,
+    settings: GameSettings,
+    paused: Boolean,
+    focus: FocusRequester,
+    onFileSaved: (name: String, content: ByteArray?) -> Unit,
+) {
     val sound = remember { SpeakerSound(SOUND_RATE) }
     val keys = remember { Channel<KeyEvent>(Channel.UNLIMITED) }
     val game = remember {
-        Game.start(files, Machine.DISPLAY_VGA).also { game ->
+        Game.start(files, settings.display).also { game ->
             game.observer = sound
-            game.vm.saveFiles.onChange = onFileSaved
-            // I tasti arrivano anche durante una passata: uno script può aspettare in un ciclo che un tasto si
-            // rilasci (Esc), come sul PC vero.
+            game.vm.saveFiles.onChange = { name, content ->
+                // Anche nei file di partenza, così un riavvio con un'altra scheda video ritrova il salvataggio.
+                if (content == null) files.remove(name) else files.write(name, content)
+                onFileSaved(name, content)
+            }
+            // I tasti arrivano anche durante una passata: uno script può aspettare in un ciclo un tasto (la pausa
+            // con Esc), come sul PC vero.
             game.vm.beforeKeyRead = { deliverKeys(game, keys) }
         }
     }
@@ -63,18 +121,28 @@ fun GameScreen(files: GameFiles, onFileSaved: (name: String, content: ByteArray?
     DisposableEffect(player) { onDispose { player.close() } }
     var image by remember { mutableStateOf(imageOf(game.screen())) }
     var stopped by remember { mutableStateOf<String?>(null) }
+    val currentSettings by rememberUpdatedState(settings)
+    val currentPaused by rememberUpdatedState(paused)
     LaunchedEffect(game) {
         // Il tempo segue l'orologio: ogni frame finisce dopo i suoi tick da 20 ms, contati dall'inizio, così il
         // suono non resta indietro. Se il PC è rimasto indietro di molto si riparte da adesso.
         var nextFrame = TimeSource.Monotonic.markNow()
         while (stopped == null) {
+            if (currentPaused) {
+                while (keys.tryReceive().isSuccess) Unit // i tasti battuti in pausa non contano
+                delay(50)
+                nextFrame = TimeSource.Monotonic.markNow()
+                continue
+            }
             try {
                 // Il frame gira fuori dal thread della finestra, che intanto continua a ricevere i tasti.
                 val ticks = withContext(Dispatchers.Default) {
                     deliverKeys(game, keys)
                     game.step()
                 }
-                player.play(sound.take())
+                val samples = sound.take()
+                val volume = if (currentSettings.muted) 0f else currentSettings.volume / 100f
+                if (volume > 0f) player.play(FloatArray(samples.size) { samples[it] * volume })
                 image = imageOf(game.screen())
                 nextFrame += (ticks * Game.TICK_SECONDS).seconds
                 if (nextFrame.elapsedNow() > 0.25.seconds) nextFrame = TimeSource.Monotonic.markNow()
@@ -86,7 +154,6 @@ fun GameScreen(files: GameFiles, onFileSaved: (name: String, content: ByteArray?
             }
         }
     }
-    val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }
     Box(
         modifier = Modifier.fillMaxSize().focusRequester(focus).focusable().onKeyEvent { event ->
@@ -99,8 +166,22 @@ fun GameScreen(files: GameFiles, onFileSaved: (name: String, content: ByteArray?
             true
         },
     ) {
-        GameView(image, stopped)
+        GameView(image, stopped ?: if (paused) "In pausa" else null)
     }
+}
+
+private val TOOLBAR_TEXT = TextStyle(color = Color(0xFFE0E0E0), fontSize = 13.sp)
+
+@Composable
+private fun ToolbarButton(text: String, selected: Boolean = false, onClick: () -> Unit) {
+    BasicText(
+        text = text,
+        style = TOOLBAR_TEXT.copy(color = if (selected) Color.Black else TOOLBAR_TEXT.color),
+        modifier = Modifier
+            .background(if (selected) Color(0xFFE0E0E0) else Color(0xFF333333))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    )
 }
 
 // I tasti premuti o rilasciati nella finestra dall'ultima consegna.

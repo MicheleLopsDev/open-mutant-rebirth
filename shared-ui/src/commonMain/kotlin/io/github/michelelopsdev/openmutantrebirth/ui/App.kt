@@ -21,7 +21,11 @@ fun App(
         mutableStateOf(if (installer.isInstalled()) ImportState.Installed else ImportState.NoGame)
     }
     if (state == ImportState.Installed) {
-        GameScreen(remember { installer.installedFiles() }, onFileSaved = installer::saveFile)
+        GameScreen(
+            files = remember { installer.installedFiles() },
+            settingsPath = "$dataFolder/settings.properties",
+            onFileSaved = installer::saveFile,
+        )
         return
     }
     ImportScreen(

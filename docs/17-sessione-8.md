@@ -51,7 +51,7 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)):
 | 8a | Fatto, 11 dicembre 2026 |
 | 8b | Fatto, 11 dicembre 2026 |
 | 8c | Niente da portare per ora (vedi 8a) |
-| 8d | Da fare |
+| 8d | Fatto, 11 dicembre 2026 |
 | 8e | Da fare |
 
 ### Blocco 8a, fatto
@@ -78,4 +78,12 @@ Quindi il blocco 8c (istruzioni misurate) per ora non ha istruzioni da portare: 
 - I file scritti dal gioco vanno nella copia dei file (`saveFiles`), mai in quelli installati. `GameFiles.onChange` avvisa di ogni file scritto o cancellato; la finestra li tiene nella cartella dei dati, in `saves/metal-mutant/`, e `GameInstaller.installedFiles` li rimette sopra a quelli installati al prossimo avvio. Così LOAD riprende dal salvataggio vero dopo aver chiuso la finestra.
 - Test: quattro casi nuovi in `IoStatementsTest` (modalità `0x200` e `0x400`, scrittura di parola, stringa e array di parole, cancellazione) e uno in `GameInstallerTest`.
 - Controllo: LOAD, frame 0-2499, ancora identico al riferimento. La scrittura vera (fine del primo livello) si confronterà con il riferimento quando una partita ci arriva.
+
+### Blocco 8d, fatto
+
+- In cima alla finestra una barra: **Suono** sì o no, **volume** da 0 a 100 a passi di 10, **Pausa** e **Riprendi**, la scheda video **CGA**, **EGA** o **VGA**. Cambiare scheda riavvia il gioco, come sul PC vero; i salvataggi restano.
+- Le scelte stanno in `settings.properties` nella cartella dei dati (`java.util.Properties`, come in Z-Machine Rebirth), lette e scritte da `GameSettings`.
+- Il volume moltiplica i campioni prima dell'uscita: il motore e il suono calcolato restano identici al riferimento. In pausa il gioco non avanza e i tasti battuti non contano.
+- La finestra si apre a 980 x 680, così il gioco sta alla scala 3 sotto la barra.
+- Test: `GameSettingsTest` (3 casi); il test della finestra prova anche la pausa e il passaggio a EGA (schermate `build/screenshot-sessione-8-vga.png` e `-ega.png`).
 
