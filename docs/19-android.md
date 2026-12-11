@@ -33,10 +33,29 @@
 | 19d | Schermo orizzontale intero, notch, barra compatta | Schermate dal telefono, con e senza notch |
 | 19e | APK `0.2.0-test` come pre-release (chiave di debug, come Z-Machine Rebirth) | APK installato da zero sul telefono; pubblicazione solo con l'ok scritto del maintainer |
 
-## 4. Scelte per il maintainer
+## 4. Scelte del maintainer
 
-1. **Importazione:** scegliere la cartella del gioco (consigliato: è come sul PC, nessun passaggio in più) o uno zip della cartella (come Zork).
-2. **Orientamento:** solo orizzontale (consigliato: il gioco è 320 x 200) o anche verticale, con i comandi sotto lo schermo.
-3. **Comandi a tocco:** croce a sinistra e pulsanti a destra sopra il gioco (consigliato), o una fascia di pulsanti sotto il gioco.
-4. **Release:** APK di debug come pre-release, come Z-Machine Rebirth (consigliato), o subito una chiave di firma propria.
-5. **Numero di versione:** `0.2.0-test` per l'APK, con lo stesso numero anche per un nuovo zip per Windows se ci sono novità comuni (consigliato).
+Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e cinque quelle consigliate.
+
+1. **Importazione:** si sceglie la cartella del gioco.
+2. **Orientamento:** solo orizzontale.
+3. **Comandi a tocco:** croce a sinistra e pulsanti a destra, sopra il gioco.
+4. **Release:** APK di debug come pre-release, come Z-Machine Rebirth.
+5. **Numero di versione:** `0.2.0-test`.
+
+## Stato del lavoro
+
+| Blocco | Stato |
+| --- | --- |
+| 19a | Scritto l'11 dicembre 2026; manca la prova sul telefono |
+| 19b | Da fare |
+| 19c | Da fare |
+| 19d | Da fare |
+| 19e | Da fare |
+
+### Blocco 19a
+
+- `MainActivity` apre il selettore di sistema delle cartelle (`OpenDocumentTree`, nessun permesso). Poi legge i file fuori dal thread dell'interfaccia e li passa ad `App`, che li installa con `GameInstaller` come sul PC: impronta SHA-256 di ogni file, copia nella cartella dei dati dell'app (`filesDir`).
+- `GameFolderReader.kt` (`:app`) elenca i file della cartella con `DocumentsContract` e li legge con `contentResolver`, senza librerie nuove; le sottocartelle si saltano, come sul PC.
+- **Controllo:** build completa, test e `:app:assembleDebug` passano. Il codice Android non ha test automatici (servirebbe un emulatore): la prova è sul telefono del maintainer. Al momento del blocco non c'era un telefono né un emulatore collegato.
+- **Come provarlo:** copiare la cartella del gioco sul telefono, installare `app/build/outputs/apk/debug/app-debug.apk` con `adb install -r`, toccare "Scegli la cartella del gioco" e scegliere la cartella: deve comparire il gioco installato e, toccandolo, l'introduzione.

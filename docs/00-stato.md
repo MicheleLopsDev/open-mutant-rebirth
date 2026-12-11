@@ -38,6 +38,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 | 2026-12-11 | Sessione 6 scritta dall'assistente in quattro blocchi brevi: disegno degli oggetti, oggetti e vita, viste, palette e carattere; l'introduzione gira dal nostro avvio fino al frame 185 identica al riferimento su EGA, CGA e VGA, memoria video compresa; 135 test | [Sessione 6](15-sessione-6.md#implementazione) |
 | 2026-12-11 | Piano della sessione 7, diviso in blocchi brevi | [Sessione 7](16-sessione-7.md) |
 | 2026-12-11 | Sessione 7, blocchi 7a-7c: il primo suono e il registro dei suoni, distruzione e scaricamento, messaggi e lettura dei file; tutta l'introduzione e il menu dal nostro avvio, frame 0-1500, identici al riferimento su EGA, CGA e VGA, memoria video e suoni compresi | [Sessione 7](16-sessione-7.md#stato-del-lavoro) |
+| 2026-12-11 | Android, blocco 19a: scelta della cartella del gioco con lo Storage Access Framework; scelte del maintainer registrate | [Versione Android](19-android.md#blocco-19a) |
 | 2026-12-11 | Analisi della versione Android: cosa c'è, cosa manca, blocchi 19a-19e | [Versione Android](19-android.md) |
 | 2026-12-11 | Traduzione del gioco sospesa per decisione del maintainer: le scritte sono poche | [Traduzioni](18-traduzioni.md) |
 | 2026-12-11 | Traduzioni, blocco 18a: `--strings` e `--export-csv`, 262 scritte come nel riferimento; scelte del maintainer registrate | [Traduzioni](18-traduzioni.md#blocco-18a-fatto) |
@@ -55,7 +56,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## Prossimi passi
 
-1. Android, in blocchi brevi 19a-19e: cartella del gioco, suono, comandi a tocco, schermo, APK `0.2.0-test`; dopo il via e le cinque scelte del maintainer (vedi [Versione Android](19-android.md))
+1. Android: blocco 19a scritto (cartella del gioco), da provare sul telefono; poi 19b suono e pausa (vedi [Versione Android](19-android.md#stato-del-lavoro))
 
 ## Decisioni aperte
 
