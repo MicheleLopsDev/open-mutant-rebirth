@@ -43,3 +43,32 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)):
 
 1. La prima versione di prova esce alla fine di questa sessione, prima di Android.
 2. Il blocco 8d (muto, volume, pausa, scelta del display) si fa prima dello zip della versione di prova.
+
+## Stato del lavoro
+
+| Blocco | Stato |
+| --- | --- |
+| 8a | Fatto, 11 dicembre 2026 |
+| 8b | In corso |
+| 8c | Da fare |
+| 8d | Da fare |
+| 8e | Da fare |
+
+### Blocco 8a, fatto
+
+Ho giocato nel riferimento con i tasti dati per frame, guardando le schermate VGA, e ho registrato le letture e le scritture dei file:
+
+| Percorso | Tasti | Cosa succede | Istruzioni mancanti |
+| --- | --- | --- | --- |
+| TRAINING | destra, Invio al frame 1100 | Il livello della giungla | Nessuna fino al frame 1800 |
+| LOAD | destra due volte, Invio | Legge `SOS.FIC` (161 byte, sui floppy) e riparte dal livello arancione | Nessuna fino al frame 5000, con salti, spari, morte e ritorno al menu |
+| START | come nella sessione 7 | Il primo livello | Nessuna fino al frame 4700 |
+| Pausa (Esc) | Esc, poi un tasto qualsiasi | Il gioco riprende; nessun file | Nessuna |
+| Tasti F1-F10 e lettere durante il gioco | | Nessun effetto sui file | Nessuna |
+
+**Il salvataggio** è automatico: nella memoria del menu c'è il codice che, finito il primo livello, scarica le classi, apre `sos.fic` con la modalità `0x202` (crea il file se manca), scrive con `0x75` e chiude prima di caricare `hamlet.IO`. Il caricamento è LOAD, che legge lo stesso file con `0x70`, `0x74`, `0x77`. Non ho trovato altri file scritti (il file `HIGH` dei punteggi non compare nel codice caricato fin qui). Arrivare alla fine del primo livello con i tasti a frame fissi è difficile: le istruzioni di scrittura si provano con i test e si confronteranno con una partita vera quando ci si arriva.
+
+**Confronto** con due registrazioni nuove (fuori da git): TRAINING, frame 0-1799, e LOAD, frame 0-2499, identici al riferimento su EGA, CGA e VGA.
+
+Quindi il blocco 8c (istruzioni misurate) per ora non ha istruzioni da portare: telecamera, disegno e mouse non si usano nei percorsi provati. Il blocco 8b porta la scrittura dei file.
+
