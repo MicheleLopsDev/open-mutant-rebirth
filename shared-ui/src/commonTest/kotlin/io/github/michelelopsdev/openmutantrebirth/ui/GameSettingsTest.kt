@@ -26,6 +26,7 @@ class GameSettingsTest {
     fun `i tasti a schermo spostati tornano dove li ha messi il giocatore`() {
         val settings = GameSettings(
             touchControls = false,
+            touchOpacity = 40,
             touchPositions = mapOf(TouchLayout.DPAD to TouchPosition(0.2f, 0.5f)),
         )
         val read = GameSettings.fromMap(settings.toMap())
@@ -38,5 +39,12 @@ class GameSettingsTest {
     fun `un tasto trascinato resta dentro lo schermo`() {
         assertEquals(TouchPosition(1f, 0f), TouchPosition(0.9f, 0.1f).moved(0.5f, -0.5f))
         assertEquals(null, TouchPosition.parse("mezzo"))
+    }
+
+    @Test
+    fun `la trasparenza dei tasti resta tra 20 e 100 e ogni tasto del menu ha un posto`() {
+        assertEquals(20, GameSettings.fromMap(mapOf("touchOpacity" to "5")).touchOpacity)
+        assertEquals(60, GameSettings().touchOpacity)
+        for (key in TouchLayout.MENU_KEYS) assertEquals(0.2f, TouchLayout.position(key.id, emptyMap()).y)
     }
 }

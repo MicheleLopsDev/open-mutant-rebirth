@@ -58,6 +58,10 @@ class GameWindowTest {
             save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-19c-menu.png")
             onNodeWithText("Sposta").performClick()
             onNodeWithText("Blocca").performClick()
+            // La barra si è nascosta da sola: toccando in alto torna.
+            onNodeWithText("▾").performClick()
+            waitForIdle()
+            save(onRoot().captureToImage().toAwtImage(), "screenshot-sessione-19c-barra.png")
             onNodeWithText("Tasti a schermo: sì").performClick()
             waitForIdle()
             assertEquals(0, onAllNodesWithText("Spazio").fetchSemanticsNodes().size)

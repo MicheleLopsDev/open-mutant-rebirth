@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -35,6 +37,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
 // I comandi a tocco mandano gli stessi scancode della tastiera del PC (PcKeyboard).
 object TouchKeys {
@@ -62,9 +66,6 @@ object TouchKeys {
         if (dy < -DEAD_ZONE * radius) add(UP)
         if (dy > DEAD_ZONE * radius) add(DOWN)
     }
-
-    // I tasti rari, nel menu a comparsa.
-    val MENU_KEYS = listOf("1" to ONE, "2" to TWO, "3" to THREE, "Invio" to ENTER, "Esc" to ESCAPE, "Ctrl" to CTRL, "Alt" to ALT)
 }
 
 // Il centro di un comando, come frazione della larghezza e dell'altezza dello schermo: vale su ogni telefono.
@@ -81,40 +82,76 @@ data class TouchPosition(val x: Float, val y: Float) {
     }
 }
 
-// Dove stanno i comandi se il giocatore non li ha spostati: nelle bande nere ai lati del gioco, in orizzontale.
+// Dove stanno i comandi se il giocatore non li ha spostati: la croce e i due tasti grandi nelle bande nere ai lati
+// del gioco, i tasti del menu "Tasti" in fila al centro in alto.
 object TouchLayout {
     const val DPAD = "croce"
     const val SPACE = "spazio"
     const val SHIFT = "shift"
     const val MENU = "menu"
 
-    val DEFAULTS = mapOf(
-        DPAD to TouchPosition(0.09f, 0.62f),
-        SPACE to TouchPosition(0.93f, 0.72f),
-        SHIFT to TouchPosition(0.93f, 0.44f),
-        MENU to TouchPosition(0.93f, 0.16f),
+    // I tasti del menu, ognuno con il suo nome per le posizioni salvate.
+    val MENU_KEYS = listOf(
+        MenuKey("tasto1", "1", TouchKeys.ONE),
+        MenuKey("tasto2", "2", TouchKeys.TWO),
+        MenuKey("tasto3", "3", TouchKeys.THREE),
+        MenuKey("invio", "Invio", TouchKeys.ENTER),
+        MenuKey("esc", "Esc", TouchKeys.ESCAPE),
+        MenuKey("ctrl", "Ctrl", TouchKeys.CTRL),
+        MenuKey("alt", "Alt", TouchKeys.ALT),
     )
+
+    val DEFAULTS: Map<String, TouchPosition> = buildMap {
+        put(DPAD, TouchPosition(0.09f, 0.62f))
+        put(SPACE, TouchPosition(0.93f, 0.72f))
+        put(SHIFT, TouchPosition(0.93f, 0.44f))
+        put(MENU, TouchPosition(0.93f, 0.16f))
+        MENU_KEYS.forEachIndexed { index, key -> put(key.id, TouchPosition(0.5f + (index - 3) * 0.075f, 0.2f)) }
+    }
 
     fun position(control: String, saved: Map<String, TouchPosition>): TouchPosition =
         saved[control] ?: DEFAULTS.getValue(control)
 }
 
-private val BUTTON_COLOR = Color(0x44FFFFFF)
-private val MOVING_BORDER = Color(0xFFFFD54F)
-private val LABEL_STYLE = TextStyle(color = Color(0xBBFFFFFF), fontSize = 14.sp)
+data class MenuKey(val id: String, val label: String, val scancode: Int)
 
-// La croce, Spazio e Shift, e un pulsante "Tasti" che apre i tasti rari e i comandi per spostarli.
-// Con "Sposta" si trascinano dove si vuole; "Blocca" salva le posizioni con onMoved, "Ripristina" torna a quelle
-// predefinite. Ogni dito si segue da solo, quindi si cammina e intanto si spara o si salta.
+private val BUTTON_COLOR = Color(0x66FFFFFF)
+private val MOVING_BORDER = Color(0xFFFFD54F)
+private val LABEL_STYLE = TextStyle(color = Color.White, fontSize = 14.sp)
+
+// Dopo quanti secondi senza tocchi il menu "Tasti" si chiude.
+private const val MENU_SECONDS = 6
+
+// La croce, Spazio e Shift, e un pulsante "Tasti" che mostra i tasti rari e i comandi per spostarli. Tutti hanno la
+// trasparenza scelta (opacity, da 0.2 a 1). Con "Sposta" ogni tasto si trascina dove si vuole, anche quelli del menu;
+// "Blocca" salva le posizioni con onMoved, "Ripristina" torna a quelle predefinite. Ogni dito si segue da solo,
+// quindi si cammina e intanto si spara o si salta.
 @Composable
 fun TouchControls(
     saved: Map<String, TouchPosition>,
+    opacity: Float,
     onKey: (scancode: Int, down: Boolean) -> Unit,
     onMoved: (Map<String, TouchPosition>) -> Unit,
 ) {
     var positions by remember(saved) { mutableStateOf(TouchLayout.DEFAULTS.keys.associateWith { TouchLayout.position(it, saved) }) }
     var moving by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var menuUses by remember { mutableStateOf(0) }
+    LaunchedEffect(menuOpen, moving, menuUses) {
+        if (menuOpen && !moving) {
+            delay(MENU_SECONDS.seconds)
+            menuOpen = false
+        }
+    }
+    val keyPress: ((Int, Boolean) -> Unit)? = if (moving) null else onKey
+    val menuKeyPress: ((Int, Boolean) -> Unit)? = if (moving) {
+        null
+    } else {
+        { scancode, down ->
+            menuUses++
+            onKey(scancode, down)
+        }
+    }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val width = with(LocalDensity.current) { maxWidth.toPx() }
         val height = with(LocalDensity.current) { maxHeight.toPx() }
@@ -126,6 +163,7 @@ fun TouchControls(
             var modifier = Modifier
                 .offset { IntOffset((position.x * width - half).roundToInt(), (position.y * height - half).roundToInt()) }
                 .size(size)
+                .alpha(opacity)
             if (moving) {
                 modifier = modifier.border(2.dp, MOVING_BORDER, CircleShape).pointerInput(control) {
                     detectDragGestures { change, drag ->
@@ -136,9 +174,9 @@ fun TouchControls(
             }
             content(modifier)
         }
-        Placed(TouchLayout.DPAD, 150.dp) { modifier -> DirectionPad(if (moving) null else onKey, modifier) }
-        Placed(TouchLayout.SPACE, 76.dp) { modifier -> TouchButton("Spazio", TouchKeys.SPACE, if (moving) null else onKey, modifier) }
-        Placed(TouchLayout.SHIFT, 64.dp) { modifier -> TouchButton("Shift", TouchKeys.SHIFT, if (moving) null else onKey, modifier) }
+        Placed(TouchLayout.DPAD, 168.dp) { modifier -> DirectionPad(keyPress, modifier) }
+        Placed(TouchLayout.SPACE, 76.dp) { modifier -> TouchButton("Spazio", TouchKeys.SPACE, keyPress, modifier) }
+        Placed(TouchLayout.SHIFT, 64.dp) { modifier -> TouchButton("Shift", TouchKeys.SHIFT, keyPress, modifier) }
         Placed(TouchLayout.MENU, 52.dp) { modifier ->
             Box(
                 modifier = modifier.background(BUTTON_COLOR, CircleShape).clickable(enabled = !moving) { menuOpen = !menuOpen },
@@ -146,8 +184,11 @@ fun TouchControls(
             ) { BasicText("Tasti", style = LABEL_STYLE.copy(fontSize = 12.sp)) }
         }
         if (menuOpen || moving) {
+            for (key in TouchLayout.MENU_KEYS) {
+                Placed(key.id, 48.dp) { modifier -> TouchButton(key.label, key.scancode, menuKeyPress, modifier) }
+            }
             Row(
-                modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)
                     .background(Color(0xCC202020), RoundedCornerShape(12.dp)).padding(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -161,9 +202,6 @@ fun TouchControls(
                         onMoved(positions)
                     }
                 } else {
-                    for ((label, scancode) in TouchKeys.MENU_KEYS) {
-                        TouchButton(label, scancode, onKey, Modifier.size(48.dp))
-                    }
                     MenuButton("Sposta") { moving = true }
                     MenuButton("Chiudi") { menuOpen = false }
                 }
@@ -176,7 +214,7 @@ fun TouchControls(
 private fun MenuButton(label: String, onClick: () -> Unit) {
     BasicText(
         label,
-        style = LABEL_STYLE.copy(color = Color.White),
+        style = LABEL_STYLE,
         modifier = Modifier.background(Color(0xFF444444), RoundedCornerShape(8.dp)).clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     )
@@ -201,7 +239,8 @@ private fun TouchButton(label: String, scancode: Int, onKey: ((Int, Boolean) -> 
     }
 }
 
-// La croce: le frecce seguono il dito mentre scivola, finché non si alza.
+// La croce: quattro frecce grandi a croce, su e giù sull'asse verticale, sinistra e destra su quello orizzontale.
+// Si tocca tutto il quadrato, così il dito che scivola passa da una freccia all'altra e in diagonale ne preme due.
 @Composable
 private fun DirectionPad(onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
     var pressing = Modifier as Modifier
@@ -228,10 +267,21 @@ private fun DirectionPad(onKey: ((Int, Boolean) -> Unit)?, modifier: Modifier) {
             }
         }
     }
+    Box(modifier = modifier.then(pressing)) {
+        Arrow("▲", Modifier.align(Alignment.TopCenter))
+        Arrow("◀", Modifier.align(Alignment.CenterStart))
+        Arrow("▶", Modifier.align(Alignment.CenterEnd))
+        Arrow("▼", Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+// Una freccia della croce: un terzo del lato della croce.
+@Composable
+private fun Arrow(symbol: String, modifier: Modifier) {
     Box(
-        modifier = modifier.background(BUTTON_COLOR, RoundedCornerShape(24.dp)).then(pressing),
+        modifier = modifier.fillMaxSize(1f / 3f).background(BUTTON_COLOR, RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText("▲\n◀   ▶\n▼", style = LABEL_STYLE.copy(fontSize = 22.sp, lineHeight = 30.sp))
+        BasicText(symbol, style = LABEL_STYLE.copy(fontSize = 26.sp))
     }
 }

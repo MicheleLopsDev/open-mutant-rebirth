@@ -92,3 +92,13 @@ Dopo la prova sul telefono il maintainer ha chiesto tasti a schermo facoltativi,
 - **Barra di stato:** il gioco e la barra stanno dentro l'area sicura (`safeDrawingPadding`), così in orizzontale la barra non finisce sotto quella del telefono.
 - **"INVALID COMMAND / THIS PROGRAM IS NOT INSTALLED"**, visto nella prova: sono scritte del gioco (in `TEXTE.IO`, vicine a quelle del cambio di forma). Il logcat della prova non ha errori dell'app.
 - **Controllo:** build completa, test (`GameSettingsTest` con le posizioni, `TouchKeysTest`) e `:app:assembleDebug` passano. Le schermate della finestra di prova (1100 x 450, come il razr in orizzontale) sono `build/screenshot-sessione-19c-tasti.png` e `-menu.png`. Il telefono era chiuso, quindi da adb non si è potuta fare la schermata.
+
+### Blocco 19c, terzo giro
+
+Dopo la seconda prova il maintainer ha chiesto una croce vera, la trasparenza regolabile, la barra centrata che si nasconde, e anche i tasti del menu spostabili.
+
+- **Croce:** quattro frecce grandi disposte a croce, su e giù sull'asse verticale, sinistra e destra su quello orizzontale, senza riquadro pieno. Si tocca tutto il quadrato, così il dito che scivola passa da una freccia all'altra e in diagonale ne preme due.
+- **Trasparenza:** "Tasti − N% +" nella barra, da 20 a 100 a passi di 10, salvata (`touchOpacity`, predefinita 60). Vale per tutti i tasti a schermo.
+- **Barra in alto:** centrata. Su Android sta sopra il gioco e si nasconde dopo 4 secondi senza tocchi; toccando la striscia in alto, dove resta un piccolo `▾`, ricompare. Sul PC resta fissa sopra il gioco come prima.
+- **Menu "Tasti":** `1`, `2`, `3`, Invio, Esc, Ctrl e Alt compaiono in fila al centro in alto e si spostano uno per uno con "Sposta", come gli altri tasti. "Ripristina" li rimette tutti a posto. Il menu si chiude da solo dopo 6 secondi senza tocchi.
+- **Controllo:** build completa, test e `:app:assembleDebug` passano. Le schermate della finestra di prova sono `build/screenshot-sessione-19c-tasti.png`, `-menu.png` e `-barra.png`.

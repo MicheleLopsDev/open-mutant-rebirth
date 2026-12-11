@@ -11,6 +11,7 @@ data class GameSettings(
     val volume: Int = 80,
     val display: Int = Machine.DISPLAY_VGA,
     val touchControls: Boolean = true,
+    val touchOpacity: Int = 60,
     val touchPositions: Map<String, TouchPosition> = emptyMap(),
 ) {
     fun toMap(): Map<String, String> = buildMap {
@@ -18,6 +19,7 @@ data class GameSettings(
         put("volume", volume.toString())
         put("display", DISPLAY_NAMES[display] ?: "VGA")
         put("touchControls", touchControls.toString())
+        put("touchOpacity", touchOpacity.toString())
         for ((control, position) in touchPositions) put("touch.$control", "${position.x},${position.y}")
     }
 
@@ -33,6 +35,7 @@ data class GameSettings(
                 volume = values["volume"]?.toIntOrNull()?.coerceIn(0, 100) ?: defaults.volume,
                 display = DISPLAY_NAMES.entries.firstOrNull { it.value == values["display"] }?.key ?: defaults.display,
                 touchControls = values["touchControls"]?.toBooleanStrictOrNull() ?: defaults.touchControls,
+                touchOpacity = values["touchOpacity"]?.toIntOrNull()?.coerceIn(20, 100) ?: defaults.touchOpacity,
                 touchPositions = values.mapNotNull { (name, value) ->
                     val control = name.removePrefix("touch.").takeIf { name.startsWith("touch.") }
                     val position = TouchPosition.parse(value)

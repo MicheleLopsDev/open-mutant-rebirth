@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.BasicText
@@ -34,6 +35,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -70,30 +72,50 @@ fun GameScreen(
         settingsPath?.let { newSettings.save(it) }
         focus.requestFocus() // i tasti tornano al gioco
     }
-    Column(modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+    // Su Android la barra sta sopra il gioco e si nasconde dopo qualche secondo senza tocchi; toccando in alto torna.
+    var toolbarShown by remember { mutableStateOf(true) }
+    var toolbarUses by remember { mutableStateOf(0) }
+    fun use(action: () -> Unit) {
+        action()
+        toolbarUses++
+    }
+    LaunchedEffect(toolbarShown, toolbarUses) {
+        if (touchControls && toolbarShown) {
+            delay(TOOLBAR_SECONDS.seconds)
+            toolbarShown = false
+        }
+    }
+    val toolbar: @Composable (Modifier) -> Unit = { modifier ->
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ToolbarButton(if (settings.muted) "Suono: no" else "Suono: sì") { change(settings.copy(muted = !settings.muted)) }
-            ToolbarButton("−") { change(settings.copy(volume = (settings.volume - 10).coerceAtLeast(0))) }
+            ToolbarButton(if (settings.muted) "Suono: no" else "Suono: sì") { use { change(settings.copy(muted = !settings.muted)) } }
+            ToolbarButton("−") { use { change(settings.copy(volume = (settings.volume - 10).coerceAtLeast(0))) } }
             BasicText("Volume ${settings.volume}", style = TOOLBAR_TEXT)
-            ToolbarButton("+") { change(settings.copy(volume = (settings.volume + 10).coerceAtMost(100))) }
+            ToolbarButton("+") { use { change(settings.copy(volume = (settings.volume + 10).coerceAtMost(100))) } }
             ToolbarButton(if (paused) "Riprendi" else "Pausa") {
-                paused = !paused
-                focus.requestFocus()
+                use {
+                    paused = !paused
+                    focus.requestFocus()
+                }
             }
             for ((display, name) in GameSettings.DISPLAY_NAMES) {
-                ToolbarButton(name, selected = settings.display == display) { change(settings.copy(display = display)) }
+                ToolbarButton(name, selected = settings.display == display) { use { change(settings.copy(display = display)) } }
             }
             if (touchControls) {
                 ToolbarButton(if (settings.touchControls) "Tasti a schermo: sì" else "Tasti a schermo: no") {
-                    change(settings.copy(touchControls = !settings.touchControls))
+                    use { change(settings.copy(touchControls = !settings.touchControls)) }
                 }
+                ToolbarButton("−") { use { change(settings.copy(touchOpacity = (settings.touchOpacity - 10).coerceAtLeast(20))) } }
+                BasicText("Tasti ${settings.touchOpacity}%", style = TOOLBAR_TEXT)
+                ToolbarButton("+") { use { change(settings.copy(touchOpacity = (settings.touchOpacity + 10).coerceAtMost(100))) } }
             }
         }
-        // Cambiare scheda video riavvia il gioco, come sul PC vero.
+    }
+    // Cambiare scheda video riavvia il gioco, come sul PC vero.
+    val player: @Composable () -> Unit = {
         key(settings.display) {
             GamePlayer(
                 files, settings, paused || inBackground, focus, touchControls && settings.touchControls, onFileSaved,
@@ -101,7 +123,30 @@ fun GameScreen(
             )
         }
     }
+    if (!touchControls) {
+        Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            toolbar(Modifier)
+            player()
+        }
+        return
+    }
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+        player()
+        if (toolbarShown) {
+            toolbar(Modifier.align(Alignment.TopCenter).background(Color(0xAA000000)))
+        } else {
+            BasicText(
+                "▾",
+                style = TOOLBAR_TEXT.copy(color = Color(0x66FFFFFF), textAlign = TextAlign.Center),
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(32.dp)
+                    .clickable { toolbarShown = true },
+            )
+        }
+    }
 }
+
+// Dopo quanti secondi senza tocchi la barra si nasconde, su Android.
+private const val TOOLBAR_SECONDS = 4
 
 // Avvia il gioco, ne mostra lo schermo frame dopo frame, suona lo speaker e passa i tasti. Quando il motore arriva a
 // qualcosa che non sa ancora fare si ferma sull'ultima immagine e lo scrive sotto.
@@ -183,6 +228,7 @@ private fun GamePlayer(
         if (touchControls) {
             TouchControls(
                 saved = settings.touchPositions,
+                opacity = settings.touchOpacity / 100f,
                 onKey = { scancode, down -> keys.trySend(KeyEvent(game.frame, scancode, down)) },
                 onMoved = onTouchMoved,
             )
