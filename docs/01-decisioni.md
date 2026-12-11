@@ -6,6 +6,7 @@ Registro delle scelte di progetto. Ogni nuova decisione si aggiunge in cima alla
 
 | Data | Decisione | Motivo |
 | --- | --- | --- |
+| 2026-12-11 | Icona dell'app: l'immagine fornita dal maintainer, così com'è, logo di Kotlin compreso (vedi [Licenze e marchi](04-licenze-e-marchi.md#5-icona)) | Scelta del maintainer: il disegno è inventato e il logo dice che il porting è in Kotlin |
 | 2026-12-11 | I file scritti dal gioco (il salvataggio `SOS.FIC`) stanno in `saves/<gioco>/` nella cartella dei dati e al prossimo avvio vanno sopra a quelli installati; le impostazioni della finestra (suono, volume, scheda video) in `settings.properties` | I file installati e verificati non cambiano mai; stesso formato delle impostazioni di Z-Machine Rebirth |
 | 2026-12-11 | Prima versione di prova `0.1.0-test` per PC alla fine della sessione 8; prima dello zip il blocco 8d (muto, volume, pausa, scelta EGA/CGA/VGA) | Scelta del maintainer: una versione per PC presto, ma già con muto e pausa |
 | 2026-12-11 | Il suono sul PC usa `javax.sound.sampled` della libreria standard; su Android per ora nessun suono | Nessuna libreria nuova; la scelta per Android (`AudioTrack` o Oboe) è ancora aperta |

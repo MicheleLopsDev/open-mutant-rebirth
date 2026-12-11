@@ -60,6 +60,9 @@ compose.desktop {
             licenseFile.set(rootProject.file("LICENSE"))
             // Il runtime incluso contiene solo i moduli Java che servono (java.desktop ha anche javax.sound).
             modules("java.desktop", "java.instrument", "jdk.unsupported")
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+            }
         }
     }
 }

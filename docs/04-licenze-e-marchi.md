@@ -37,6 +37,10 @@ Il codice MIT si può includere o tradurre in un progetto GPLv3 a una condizione
 | Asset propri (icona, pulsanti del pad) da archivi open source (CC0, CC BY, OFL) o fatti dal progetto; IA solo se non si trova nulla, e lo si dichiara | Budget zero e licenze chiare |
 | Non si creano immagini che imitano grafica, personaggi o copertina del gioco | Sono del proprietario |
 
+## 5. Icona
+
+L'icona dell'app (`desktop/icons/app-icon.png`, da cui vengono `icon.ico`, `desktop/src/main/resources/icon.png` e le icone di Android) l'ha fornita il maintainer l'11 dicembre 2026. Il disegno è inventato (una casa al neon con tre stelle di cristallo e un ingranaggio) e non riprende grafica né loghi del gioco o di Silmarils. Contiene il logo di Kotlin per dire in che linguaggio è fatto il porting: è una scelta del maintainer.
+
 ## Fonti
 
 - [metal-mutant-web](https://github.com/kznsq/metal-mutant-web)

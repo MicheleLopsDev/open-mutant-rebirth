@@ -1,5 +1,6 @@
 package io.github.michelelopsdev.openmutantrebirth.desktop
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -16,7 +17,12 @@ fun main() {
         val state = rememberWindowState(width = 980.dp, height = 680.dp)
         // La versione arriva dal pacchetto (desktop/build.gradle.kts); avviato da Gradle non c'è.
         val version = System.getProperty("omr.version")?.let { " $it" } ?: ""
-        Window(onCloseRequest = ::exitApplication, title = "Open Mutant Rebirth$version", state = state) {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "Open Mutant Rebirth$version",
+            icon = painterResource("icon.png"),
+            state = state,
+        ) {
             App(
                 dataFolder = dataFolder(),
                 pickGameFolder = { onPicked -> pickFolder(window)?.let { onPicked(readGameFolder(it)) } },
