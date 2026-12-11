@@ -14,7 +14,9 @@ fun main() {
     application {
         // Lo schermo del gioco alla scala 3 (960 x 600) più la barra in alto e il bordo della finestra.
         val state = rememberWindowState(width = 980.dp, height = 680.dp)
-        Window(onCloseRequest = ::exitApplication, title = "Open Mutant Rebirth", state = state) {
+        // La versione arriva dal pacchetto (desktop/build.gradle.kts); avviato da Gradle non c'è.
+        val version = System.getProperty("omr.version")?.let { " $it" } ?: ""
+        Window(onCloseRequest = ::exitApplication, title = "Open Mutant Rebirth$version", state = state) {
             App(
                 dataFolder = dataFolder(),
                 pickGameFolder = { onPicked -> pickFolder(window)?.let { onPicked(readGameFolder(it)) } },

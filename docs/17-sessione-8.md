@@ -52,7 +52,7 @@ Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)):
 | 8b | Fatto, 11 dicembre 2026 |
 | 8c | Niente da portare per ora (vedi 8a) |
 | 8d | Fatto, 11 dicembre 2026 |
-| 8e | Da fare |
+| 8e | Zip pronto in locale; release in attesa dell'ok del maintainer |
 
 ### Blocco 8a, fatto
 
@@ -87,3 +87,29 @@ Quindi il blocco 8c (istruzioni misurate) per ora non ha istruzioni da portare: 
 - La finestra si apre a 980 x 680, così il gioco sta alla scala 3 sotto la barra.
 - Test: `GameSettingsTest` (3 casi); il test della finestra prova anche la pausa e il passaggio a EGA (schermate `build/screenshot-sessione-8-vga.png` e `-ega.png`).
 
+### Blocco 8e, zip pronto (non pubblicato)
+
+- `desktop/build.gradle.kts`: `nativeDistributions` con Temurin 21 (toolchain, come in Z-Machine Rebirth), moduli `java.desktop`, `java.instrument`, `jdk.unsupported`, e il compito `packageZip`. La versione `0.1.0-test` compare nel titolo della finestra.
+- `gradlew.bat :desktop:packageZip` crea `desktop/build/dist/open-mutant-rebirth-0.1.0-test-windows.zip` (57 MB). Dentro ci sono il programma e Java, e nessun file del gioco.
+- Prova: scompattato in una cartella nuova e lanciato con un PATH senza Java, il programma parte e resta aperto.
+- Manca un'icona: per ora quella predefinita di Java.
+- Build completa, `:app:assembleDebug` e **172 test**, tutti verdi.
+
+Bozza delle note della release (da pubblicare solo con l'ok scritto del maintainer, tag `v0.1.0-test`, pre-release):
+
+```
+Open Mutant Rebirth 0.1.0-test (versione di prova per Windows)
+
+Il motore ALIS in Kotlin per giocare la propria copia di Metal Mutant (MS-DOS, versione inglese).
+Il gioco non è incluso: al primo avvio si sceglie la cartella con i file originali, riconosciuti dalle impronte SHA-256.
+
+- Introduzione, menu, START, TRAINING e LOAD identici al motore di riferimento su CGA, EGA e VGA
+- Suono dello speaker, tastiera (frecce, Invio, Shift, spazio, Ctrl, Alt, Esc per la pausa)
+- Salvataggio automatico di fine livello nella cartella dei dati
+- Barra in alto: suono, volume, pausa, scheda video
+
+Uso: scompattare lo zip e avviare "Open Mutant Rebirth.exe" (Java è incluso).
+
+SHA-256
+open-mutant-rebirth-0.1.0-test-windows.zip  33e8295641c77be22f9865b48e3f5127fd1ffa48372dbfad732aa70e692e98f8
+```

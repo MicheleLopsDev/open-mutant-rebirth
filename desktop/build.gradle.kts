@@ -8,6 +8,9 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+// Quella mostrata nel titolo della finestra; jpackage vuole solo numeri, quindi il pacchetto usa packageVersion.
+val appVersion = "0.1.0-test"
+
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -41,5 +44,30 @@ tasks.test {
 compose.desktop {
     application {
         mainClass = "io.github.michelelopsdev.openmutantrebirth.desktop.MainKt"
+        jvmArgs("-Domr.version=$appVersion")
+        // jpackage non c'è nel Java di Android Studio: il pacchetto si fa con Temurin 21 (LTS), come in Z-Machine
+        // Rebirth, che Gradle trova sul PC o scarica da solo.
+        javaHome = javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+            vendor.set(JvmVendorSpec.ADOPTIUM)
+        }.get().metadata.installationPath.asFile.absolutePath
+
+        nativeDistributions {
+            packageName = "Open Mutant Rebirth"
+            packageVersion = "0.1.0"
+            description = "Motore ALIS per giocare la propria copia di Metal Mutant"
+            vendor = "MicheleLopsDev"
+            licenseFile.set(rootProject.file("LICENSE"))
+            // Il runtime incluso contiene solo i moduli Java che servono (java.desktop ha anche javax.sound).
+            modules("java.desktop", "java.instrument", "jdk.unsupported")
+        }
     }
+}
+
+// Lo zip portabile per GitHub: la cartella del programma con Java dentro, da scompattare e lanciare.
+tasks.register<Zip>("packageZip") {
+    dependsOn("createDistributable")
+    from(layout.buildDirectory.dir("compose/binaries/main/app"))
+    archiveFileName.set("open-mutant-rebirth-$appVersion-windows.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("dist"))
 }
