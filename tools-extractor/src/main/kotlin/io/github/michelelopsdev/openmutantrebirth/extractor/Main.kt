@@ -1,10 +1,13 @@
 package io.github.michelelopsdev.openmutantrebirth.extractor
 
 import io.github.michelelopsdev.openmutantrebirth.content.GameVerifier
+import io.github.michelelopsdev.openmutantrebirth.content.TextCatalog
 import io.github.michelelopsdev.openmutantrebirth.content.VerificationResult
 import io.github.michelelopsdev.openmutantrebirth.content.loadSupportedGame
+import io.github.michelelopsdev.openmutantrebirth.content.parseTextCatalog
 import io.github.michelelopsdev.openmutantrebirth.content.readGameFolder
 import io.github.michelelopsdev.openmutantrebirth.content.sha256Hex
+import io.github.michelelopsdev.openmutantrebirth.content.toJson
 import io.github.michelelopsdev.openmutantrebirth.engine.KeyEvent
 import io.github.michelelopsdev.openmutantrebirth.engine.NotPortedYet
 import io.github.michelelopsdev.openmutantrebirth.engine.environmentAndTables
@@ -36,7 +39,11 @@ private const val USAGE = """Uso:
                             [tasti] è "FRAME:SCANCODE:DURATA,...": il tasto si preme prima del frame e si rilascia
                             DURATA frame dopo (lo stesso formato di dump-reference.mjs)
   --reference-screenshot <cartella del gioco> <cartella dei riferimenti> <display> <frame> <png>
-                            salva lo schermo del riferimento dopo la fine del frame <frame>"""
+                            salva lo schermo del riferimento dopo la fine del frame <frame>
+  --strings <cartella del gioco> <strings_en.json>
+                            estrae le scritte del gioco, con il loro contesto (docs/18-traduzioni.md)
+  --export-csv <strings_en.json> <foglio.csv>
+                            crea il foglio di traduzione, con le colonne di Z-Machine Rebirth"""
 
 fun main(args: Array<String>) {
     if (args.size == 3 && args[0] == "--compare-boot") {
@@ -86,6 +93,16 @@ fun main(args: Array<String>) {
         println("Salvato ${args[5]}")
         return
     }
+    if (args.size == 3 && args[0] == "--strings") {
+        exportStrings(folderOrStop(File(args[1])), File(args[2]))
+        return
+    }
+    if (args.size == 3 && args[0] == "--export-csv") {
+        val catalog = parseTextCatalog(fileOrStop(File(args[1])).readText(Charsets.UTF_8))
+        File(args[2]).bufferedWriter(Charsets.UTF_8).use { writeSheet(catalog.strings, it) }
+        println("Foglio con ${catalog.strings.size} righe: ${args[2]}")
+        return
+    }
     if (args.size != 2) stopWith(USAGE)
     val path = File(args[1])
     when (args[0]) {
@@ -106,6 +123,20 @@ private fun folderOrStop(folder: File): File =
 
 private fun fileOrStop(file: File): File =
     if (file.isFile) file else stopWith("Non trovo il file ${file.absolutePath}")
+
+// Solo dalla versione supportata, perché la traduzione vale per quei file.
+private fun exportStrings(gameFolder: File, output: File) {
+    val game = loadSupportedGame()
+    val files = readGameFolder(gameFolder)
+    val result = GameVerifier(game).verify(files)
+    if (result != VerificationResult.Recognized) stopWith("La cartella non contiene la versione supportata: $result")
+    val catalog = TextCatalog(game.id, game.version, "en", extractStrings(files))
+    output.parentFile?.mkdirs()
+    output.writeText(catalog.toJson(), Charsets.UTF_8)
+    val characters = catalog.strings.sumOf { it.text.length }
+    println("${catalog.strings.size} scritte ($characters caratteri): ${output.path}")
+    for (className in TEXT_CLASSES) println("  $className: ${catalog.strings.count { it.address.startsWith(className) }}")
+}
 
 private fun verify(folder: File) {
     val game = loadSupportedGame()

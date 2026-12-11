@@ -19,6 +19,7 @@ kotlin {
 dependencies {
     implementation(project(":engine-alis"))
     implementation(project(":content-pack"))
+    implementation(libs.commons.csv)
     testImplementation(libs.kotlin.test)
 }
 

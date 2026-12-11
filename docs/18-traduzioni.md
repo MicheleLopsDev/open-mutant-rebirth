@@ -55,9 +55,35 @@ Le ho misurate con il motore di riferimento, giocando (START, TRAINING, LOAD) e 
 | 18d | Il foglio (`--export-csv`, bozza con Google Fogli del maintainer) e la revisione in italiano con il glossario (KRONOX, KYO, PROWLER restano come sono); `--import-csv` con il controllo di caratteri e lunghezze | Tutte le stringhe tradotte e nei limiti; prova giocando |
 | 18e | `--pack`, `--index`, repository delle traduzioni, `LEGGIMI` e `LICENSE` | Il pacchetto si scarica e si installa dall'app; pubblicazione solo con l'ok scritto del maintainer |
 
-## 5. Scelte per il maintainer
+## 5. Scelte del maintainer
 
-1. **Repository dei pacchetti:** un nuovo `open-mutant-rebirth-translations` (consigliato: stesso schema, giochi separati) o quello di Zork.
-2. **Chiave:** il testo inglese (consigliato) o l'indirizzo come in Zork.
-3. **Accenti:** apostrofo dopo la vocale, `E'` (consigliato), o lettere senza accento.
-4. **Scaricamento dall'app** già in 18e, come in Zork (consigliato), o per ora solo l'importazione a mano.
+Decise l'11 dicembre 2026 (vedi [Decisioni](01-decisioni.md)): tutte e quattro quelle consigliate.
+
+1. **Repository dei pacchetti:** un nuovo `open-mutant-rebirth-translations`.
+2. **Chiave:** il testo inglese.
+3. **Accenti:** apostrofo dopo la vocale, `E'`.
+4. **Scaricamento dall'app** già in 18e.
+
+Il foglio è il solito CSV di Z-Machine Rebirth.
+
+## Stato del lavoro
+
+| Blocco | Stato |
+| --- | --- |
+| 18a | Fatto, 11 dicembre 2026 |
+| 18b | Da fare |
+| 18c | Da fare |
+| 18d | Da fare |
+| 18e | Da fare |
+
+### Blocco 18a, fatto
+
+- `tools-extractor --strings <cartella del gioco> <strings_en.json>`: controlla che la cartella sia la versione supportata e avvia il nostro motore fino al menu. Poi carica `TEXTE.IO` e `CONSOLE.IO` come fa `0x668c` e raccoglie le stringhe con lo zero finale scritte solo con le lettere del carattere. Ogni testo compare una volta sola.
+- Ogni scritta ha l'indirizzo (classe e posizione), il testo come lo stampa il motore e il contesto (la scritta prima e quella dopo).
+- `tools-extractor --export-csv <strings_en.json> <foglio.csv>`: il foglio con le colonne di Z-Machine Rebirth (`indirizzo`, `tipo`, `oggetto`, `inglese`, `contesto`, `bozza`, `traduzione`). L'inglese è scritto con i segni veri.
+- **Segni del carattere**, confermati da una schermata del pannello: `;` è l'apostrofo (`I;M SCARED` si vede `I'M SCARED`) e `@` è il punto (`SCARED@@@` si vede `SCARED...`). `=` si usa come trattino (`ARMOUR=PLATED`, `AK=48`). La conversione sta in `GameFont` (`content-pack`), che servirà anche a rileggere il foglio.
+- **Pannello:** una riga di 29 caratteri occupa circa due terzi della larghezza, quindi il limite di circa 43 caratteri è confermato.
+- `commons-csv` 1.14.1 nel version catalog, come in Z-Machine Rebirth.
+- File creati (fuori da git, perché contengono il testo del gioco): `games/metal-mutant/catalog/strings_en.json` e `metal-mutant-it.csv`.
+- **Controllo:** **262 scritte**, 260 in `TEXTE.IO` e 2 in `CONSOLE.IO`, 6997 caratteri: le stesse trovate con il motore di riferimento. Test: `StringsExtractorTest`, `GameTextTest` (3 casi).
+
